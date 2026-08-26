@@ -6,37 +6,29 @@
  * modification, distribution, or use of this file, via any medium, is strictly
  * prohibited.
  */
-
 // clang-format off
-#ifndef GFX_SWAPCHAIN_H
-#define GFX_SWAPCHAIN_H
-
+#pragma once
 #include "gfx/VulkanContext.h"
 #include "core/Window.h"
-#include <sn/core/types.hpp>
 #include <vector>
 
-constexpr sn::u32 kFramesInFlight = 2;
+constexpr uint32_t kFramesInFlight = 2;
 
-namespace gfx
+namespace vaeron::gfx
 {
-
 /**
  * @brief Configuration parameters required to create or recreate a swapchain
  */
 struct SwapchainConfig
 {
-  sn::u32 width = 0;
-  sn::u32 height = 0;
-
+  uint32_t width = 0;
+  uint32_t height = 0;
   VkSurfaceFormatKHR preferredFormat = {VK_FORMAT_B8G8R8A8_SRGB, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR};
   VkPresentModeKHR preferredPresentMode = VK_PRESENT_MODE_MAILBOX_KHR;
-
-  sn::u32 minImageCount = 3; // triple buffering
+  uint32_t minImageCount = 3; // triple buffering
   VkImageUsageFlags imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
   VkSwapchainKHR oldSwapchain = VK_NULL_HANDLE;
 };
-
 /**
  * @brief Manages the vulkan swapchain, presentation images and their lifetimes
  *
@@ -54,34 +46,25 @@ public:
    */
   Swapchain(Window& window, VkContext& context, const SwapchainConfig& config);
   ~Swapchain();
-
   // Delete copy operations to prevent handle duplication
   Swapchain(const Swapchain&) = delete;
-  auto operator=(const Swapchain&) -> Swapchain& = delete;
-
+  Swapchain& operator=(const Swapchain&) = delete;
   // Getters
-  [[nodiscard]] auto getSwapchain() const -> VkSwapchainKHR { return swapchain_; }
-  [[nodiscard]] auto getFormat() const -> VkFormat { return swapchainFormat_; }
-  [[nodiscard]] auto getExtent() const -> VkExtent2D { return swapchainExtent_; }
-  [[nodiscard]] auto getImageCount() const -> sn::u32 { return static_cast<sn::u32>(swapchainImages_.size()); }
+  [[nodiscard]] VkSwapchainKHR GetSwapchain() const { return m_swapchain; }
+  [[nodiscard]] VkFormat GetFormat() const { return m_swapchainFormat; }
+  [[nodiscard]] VkExtent2D GetExtent() const { return m_swapchainExtent; }
+  [[nodiscard]] uint32_t GetImageCount() const { return static_cast<uint32_t>(m_swapchainImages.size()); }
 
 private:
-  auto chooseSurfaceExtent() -> VkExtent2D;
-  auto createSwapchain(SwapchainConfig& config) -> void;
-  auto cleanup() -> void;
-
-  Window& window_;
-  VkContext& context_;
-
-  VkSwapchainKHR swapchain_ = VK_NULL_HANDLE;
-
-  std::vector<VkImage> swapchainImages_;
-  std::vector<VkImageView> swapchainImageViews_;
-
-  VkExtent2D swapchainExtent_;
-  VkFormat swapchainFormat_;
+  VkExtent2D chooseSurfaceExtent();
+  void createSwapchain(SwapchainConfig& config);
+  void cleanup();
+  Window& m_window;
+  VkContext& m_context;
+  VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
+  std::vector<VkImage> m_swapchainImages;
+  std::vector<VkImageView> m_swapchainImageViews;
+  VkExtent2D m_swapchainExtent;
+  VkFormat m_swapchainFormat;
 };
-
 } // namespace gfx
-
-#endif

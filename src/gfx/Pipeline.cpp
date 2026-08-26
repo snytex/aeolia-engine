@@ -9,23 +9,3 @@
 
 // clang-format off
 #include "Pipeline.h"
-
-namespace
-{
-
-auto createPipelineLayout() -> void
-{
-  // TODO
-}
-
-} // namespace
-
-namespace gfx
-{
-
-auto Pipeline::createPipeline(const PipelineConfig& config) -> void
-{
-  // TODO
-}
-
-} // namespace gfx

@@ -7,10 +7,12 @@
  * prohibited.
  */
 
+// clang-format off
 #ifndef CORE_APPLICATION_H
 #define CORE_APPLICATION_H
-#include "gfx/VulkanContext.h"
+
 #include "gfx/Swapchain.h"
+#include "gfx/VulkanContext.h"
 #include "core/Window.h"
 
 class Application
@@ -23,8 +25,8 @@ public:
 
 private:
   Window window_;
-  gfx::VkContext context_;
-  gfx::Swapchain swapchain_;
+  vaeron::gfx::VkContext context_;
+  vaeron::gfx::Swapchain swapchain_;
 };
 
 #endif

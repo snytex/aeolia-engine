@@ -1,16 +1,41 @@
 # Build output
 build/
+build-*/
 out/
-cmake-build-*/
+
+# CMake-generated / symlinked
+compile_commands.json
+
+# Nix
+.direnv/
+.envrc
+result
+result-*
+
+# Cache
+.cache/
+
+# Editor / IDE
+.vscode/
+.vs/
+*.swp
+*.swo
+*~
+.idea/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Compiled binaries / objects
 *.o
 *.obj
 *.a
 *.so
 *.dylib
 *.exe
+vaeron
+tests
 
-# Editor / OS
-.DS_Store
-.vscode/
-.idea/
-compile_commands.json
+# Logs
+*.log

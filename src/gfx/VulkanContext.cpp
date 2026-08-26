@@ -8,14 +8,14 @@
  */
 
 // clang-format off
+#define VOLK_IMPLEMENTATION
 #include "VulkanContext.h"
 #include "core/Window.h"
 #include "core/VulkanCheck.h"
+#include "utils/Logger.h"
 
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
-#include <sn/io/log.hpp>
-#include <sn/core/types.hpp>
 #include <stdexcept>
 #include <vector>
 #include <cstring>
@@ -23,18 +23,18 @@
 #include <set>
 #include <optional>
 
-static VKAPI_ATTR auto VKAPI_CALL debugCallback
+using f32 = float;
+using f64 = double;
+
+static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback
 (
  VkDebugUtilsMessageSeverityFlagBitsEXT severity,
  VkDebugUtilsMessageTypeFlagsEXT type,
  const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
  void* pUserData
- )-> VkBool32
+ )
 {
-  if (severity == VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
-    sn::warn("[vulkan] {}", pCallbackData->pMessage);
-  else if (severity == VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
-    sn::err("[vulkan] {}", pCallbackData->pMessage);
+  // TODO
 
   return VK_FALSE;
 }
@@ -57,44 +57,11 @@ const std::vector<const char*> kValidationLayers =
   "VK_LAYER_KHRONOS_validation"
 };
 
-namespace gfx
+namespace vaeron::gfx
 {
-
-struct QueueIndices
+static bool ValidationLayersAvailable()
 {
-  std::optional<sn::u32> graphics;
-  std::optional<sn::u32> present;
-  bool complete() const { return graphics.has_value() && present.has_value(); }
-};
-
-static auto findQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface) -> QueueIndices
-{
-  QueueIndices idx;
-  sn::u32 count = 0;
-  vkGetPhysicalDeviceQueueFamilyProperties(device, &count, nullptr);
-  std::vector<VkQueueFamilyProperties> families(count);
-  vkGetPhysicalDeviceQueueFamilyProperties(device, &count, families.data());
-
-  for (sn::u32 i = 0; i < count; ++i)
-  {
-    if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
-      idx.graphics = i;
-
-    VkBool32 present = VK_FALSE;
-    vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &present);
-
-    if (idx.present.has_value() && idx.graphics == idx.present)
-    {
-      idx.present = i;
-      break;
-    }
-  }
-  return idx;
-}
-
-static auto validationLayersAvailable() -> bool
-{
-  sn::u32 count = 0;
+  uint32_t count = 0;
   vkEnumerateInstanceLayerProperties(&count, nullptr);
   std::vector<VkLayerProperties> available(count);
   vkEnumerateInstanceLayerProperties(&count, available.data());
@@ -113,31 +80,32 @@ static auto validationLayersAvailable() -> bool
 
     if (!found)
     {
-        sn::err("Validation layers not installed. Continuing without.");
+        spdlog::error("Validation layers not installed. Continuing without.");
         return false;
     }
   }
   return true;
 }
 
-static auto debugMessengerCreateInfo() -> VkDebugUtilsMessengerCreateInfoEXT
+static VkDebugUtilsMessengerCreateInfoEXT DebugMessengerCreateInfo()
 {
   VkDebugUtilsMessengerCreateInfoEXT ci{VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT};
   ci.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
   ci.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
                    VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
-  ci.pfnUserCallback = debugCallback;
+  ci.pfnUserCallback = DebugCallback;
   return ci;
 }
 
-static auto deviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface) -> bool
+bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
 {
+
   VkPhysicalDeviceProperties props{};
   vkGetPhysicalDeviceProperties(device, &props);
   if (props.apiVersion < VK_API_VERSION_1_3) return false;
-  if (!findQueueFamilies(device, surface).complete()) return false;
+  if (!VkContext::FindQueueFamilies(device, surface).complete()) return false;
 
-  sn::u32 extCount = 0;
+  uint32_t extCount = 0;
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, nullptr);
   std::vector<VkExtensionProperties> exts(extCount);
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, exts.data());
@@ -146,7 +114,7 @@ static auto deviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface) -> boo
   for (const auto& e : exts) required.erase(e.extensionName);
   if (!required.empty()) return false;
 
-  sn::u32 fmtCount = 0, modeCount = 0;
+  uint32_t fmtCount = 0, modeCount = 0;
   vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &fmtCount, nullptr);
   vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &modeCount, nullptr);
   if (fmtCount == 0 || modeCount == 0) return false;
@@ -159,24 +127,24 @@ static auto deviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface) -> boo
 }
 
 // Class methods
-VkContext::VkContext(Window& window, Engine& engine) : window_(window.getWindow()) { initVulkan(); }
+VkContext::VkContext(Window& window, Engine& engine) : m_window(window.Get()) { InitVulkan(); }
 
-auto VkContext::initVulkan() -> void
+void VkContext::InitVulkan()
 {
   if (volkInitialize() != VK_SUCCESS)
     throw std::runtime_error("Failed to initialize volk");
 
-  createInstance();
-  setupDebugMessenger();
-  createSurface();
-  pickPhysicalDevice();
-  createDevice();
+  CreateInstance();
+  SetupDebugMessenger();
+  CreateSurface();
+  PickPhysicalDevice();
+  CreateDevice();
 }
 
-auto VkContext::createInstance() -> void
+void VkContext::CreateInstance()
 {
   // Check whether the device supports Vulkan 1.3
-  sn::u32 apiVersion = 0;
+  uint32_t apiVersion = 0;
   vkEnumerateInstanceVersion(&apiVersion);
   if (apiVersion < VK_API_VERSION_1_3)
     throw std::runtime_error("Vulkan 1.3 not supported on this machine");
@@ -193,70 +161,70 @@ auto VkContext::createInstance() -> void
   info.apiVersion = VK_API_VERSION_1_3;
 
   // enumerate device extensions
-  sn::u32 glfwExtCount = 0;
+  uint32_t glfwExtCount = 0;
   const char** glfwExts = glfwGetRequiredInstanceExtensions(&glfwExtCount);
   std::vector<const char*> extensions(glfwExts, glfwExts + glfwExtCount);
 
   VkInstanceCreateInfo ci{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
   ci.pNext = nullptr;
   ci.pApplicationInfo = &info;
-  ci.enabledExtensionCount = static_cast<sn::u32>(extensions.size());
+  ci.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
   ci.ppEnabledExtensionNames = extensions.data();
 
-  ci.enabledLayerCount = static_cast<sn::u32>(kValidationLayers.size());
+  ci.enabledLayerCount = static_cast<uint32_t>(kValidationLayers.size());
   ci.ppEnabledLayerNames = kValidationLayers.data();
 
-  VK_CHECK(vkCreateInstance(&ci, nullptr, &instance_));
-  sn::debug("Instance created at {}", instance_);
-  volkLoadInstance(instance_);
+  VK_CHECK(vkCreateInstance(&ci, nullptr, &m_instance));
+  spdlog::info("Instance created at {}", fmt::ptr(m_instance));
+  volkLoadInstance(m_instance);
 }
 
-auto VkContext::setupDebugMessenger() -> void
+void VkContext::SetupDebugMessenger()
 {
   if (!kEnableValidation) return;
-  VkDebugUtilsMessengerCreateInfoEXT ci = debugMessengerCreateInfo();
-  VK_CHECK(vkCreateDebugUtilsMessengerEXT(instance_, &ci, nullptr, &debugMessenger_));
-  sn::debug("Debug Messenger created at {}", debugMessenger_);
+  VkDebugUtilsMessengerCreateInfoEXT ci = DebugMessengerCreateInfo();
+  VK_CHECK(vkCreateDebugUtilsMessengerEXT(m_instance, &ci, nullptr, &m_debugMessenger));
+  spdlog::info("Debug Messenger created at {}", fmt::ptr(m_debugMessenger));
 }
 
-auto VkContext::createSurface() -> void
+void VkContext::CreateSurface()
 {
-  VK_CHECK(glfwCreateWindowSurface(instance_, window_, nullptr, &surface_));
-  sn::debug("Surface created at {}", surface_);
+  VK_CHECK(glfwCreateWindowSurface(m_instance, m_window, nullptr, &m_surface));
+  spdlog::info("Surface created at {}", fmt::ptr(m_surface));
 }
 
-auto VkContext::pickPhysicalDevice() -> void
+void VkContext::PickPhysicalDevice()
 {
-  sn::u32 count = 0;
-  vkEnumeratePhysicalDevices(instance_, &count, nullptr);
+  uint32_t count = 0;
+  vkEnumeratePhysicalDevices(m_instance, &count, nullptr);
   std::vector<VkPhysicalDevice> devices(count);
-  vkEnumeratePhysicalDevices(instance_, &count, devices.data());
+  vkEnumeratePhysicalDevices(m_instance, &count, devices.data());
 
   for (const auto& device : devices)
   {
-    if (!deviceSuitable(device, surface_)) continue;
+    if (!DeviceSuitable(device, m_surface)) continue;
     VkPhysicalDeviceProperties props{};
     vkGetPhysicalDeviceProperties(device, &props);
-    if (device == VK_NULL_HANDLE || props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+    if (m_physicalDevice == VK_NULL_HANDLE || props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
     {
-      physicalDevice_ = device;
+      m_physicalDevice = device;
       if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) break;
     }
   }
 
-  if (physicalDevice_ == VK_NULL_HANDLE) throw std::runtime_error("couldn't find any GPU compatible with dynamic rendering + synchronization2");
+  if (m_physicalDevice == VK_NULL_HANDLE) throw std::runtime_error("couldn't find any GPU compatible with dynamic rendering + synchronization2");
 
   VkPhysicalDeviceProperties props{};
-  vkGetPhysicalDeviceProperties(physicalDevice_, &props);
-  sn::log("selected gpu: {}", props.deviceName);
+  vkGetPhysicalDeviceProperties(m_physicalDevice, &props);
+  spdlog::info("selected gpu: {}", fmt::ptr(props.deviceName));
 }
 
-auto VkContext::createDevice() -> void
+void VkContext::CreateDevice()
 {
-  std::set<sn::u32> uniqueFamilies{graphicsFamily, presentFamily};
+  std::set<uint32_t> uniqueFamilies{m_graphicsFamily, m_presentFamily};
   std::vector<VkDeviceQueueCreateInfo> queueInfos;
-  sn::f32 priority = 1.0f;
-  for (sn::u32 fam : uniqueFamilies)
+  f32 priority = 1.0f;
+  for (uint32_t fam : uniqueFamilies)
   {
     VkDeviceQueueCreateInfo deviceQueueCI{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
     deviceQueueCI.pNext = nullptr;
@@ -275,16 +243,43 @@ auto VkContext::createDevice() -> void
 
   VkDeviceCreateInfo ci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
   ci.pNext = &f2;
-  ci.queueCreateInfoCount = static_cast<sn::u32>(queueInfos.size());
+  ci.queueCreateInfoCount = static_cast<uint32_t>(queueInfos.size());
   ci.pQueueCreateInfos = queueInfos.data();
-  ci.enabledExtensionCount = static_cast<sn::u32>(kDeviceExtensions.size());
+  ci.enabledExtensionCount = static_cast<uint32_t>(kDeviceExtensions.size());
   ci.ppEnabledExtensionNames = kDeviceExtensions.data();
   
-  VK_CHECK(vkCreateDevice(physicalDevice_, &ci, nullptr, &device_));
-  sn::debug("Device created at {}", device_);
-  volkLoadDevice(device_);
-  vkGetDeviceQueue(device_, graphicsFamily, 0, &graphicsQueue);
-  vkGetDeviceQueue(device_, presentFamily, 0, &presentQueue);
+  VK_CHECK(vkCreateDevice(m_physicalDevice, &ci, nullptr, &m_device));
+  spdlog::info("Device created at {}", fmt::ptr(m_device));
+  volkLoadDevice(m_device);
+  vkGetDeviceQueue(m_device, m_graphicsFamily, 0, &m_graphicsQueue);
+  vkGetDeviceQueue(m_device, m_presentFamily, 0, &m_presentQueue);
+}
+
+VkContext::QueueIndices VkContext::FindQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface)
+{
+  QueueIndices idx;
+  uint32_t count = 0;
+  vkGetPhysicalDeviceQueueFamilyProperties(device, &count, nullptr);
+  std::vector<VkQueueFamilyProperties> families(count);
+  vkGetPhysicalDeviceQueueFamilyProperties(device, &count, families.data());
+
+  for (uint32_t i = 0; i < count; ++i)
+  {
+    if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
+    {
+      idx.graphics = i;
+    }
+
+    VkBool32 present = VK_FALSE;
+    vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &present);
+
+    if (present == VK_TRUE)
+    {
+      idx.present = i;
+    }
+  }
+
+  return idx;
 }
 
 } // namespace gfx

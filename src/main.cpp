@@ -8,6 +8,11 @@
  */
 
 #include "core/Window.h"
-#include <sn/core/entry.hpp>
+#include "utils/Logger.h"
 
-auto sn_main(SN_MAIN_ARGS) -> sn::Exit { return sn::Exit::ok(); }
+int main(int argc, char** argv)
+{
+  spdlog::info("Hello from Vaeron Engine");
+
+  return 0;
+}

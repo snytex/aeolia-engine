@@ -8,15 +8,13 @@
  */
 
 // clang-format off
-#ifndef GFX_PIPELINE_H
-#define GFX_PIPELINE_H
+#pragma once
 
 #include "gfx/VulkanContext.h"
-#include <sn/core/types.hpp>
 #include <string>
 #include <vector>
 
-namespace gfx
+namespace vaeron::gfx
 {
 
 struct PipelineConfig
@@ -35,18 +33,16 @@ public:
   ~Pipeline();
 
   Pipeline(const Pipeline&) = delete;
-  auto operator=(const Pipeline&) -> Pipeline& = delete;
+  Pipeline& operator=(const Pipeline&) = delete;
 
-  [[nodiscard]] auto getPipeline() const -> VkPipeline { return pipeline_; }
-  [[nodiscard]] auto getLayout() const -> VkPipelineLayout { return pipelineLayout_; }
+  [[nodiscard]] VkPipeline Get() const { return m_pipeline; }
+  [[nodiscard]] VkPipelineLayout GetLayout() const { return m_pipelineLayout; }
 
 private:
-  auto createPipeline(const PipelineConfig& config) -> void;
+  void CreatePipeline(const PipelineConfig& config);
 
-  VkPipeline pipeline_ = VK_NULL_HANDLE;
-  VkPipelineLayout pipelineLayout_ = VK_NULL_HANDLE;
+  VkPipeline m_pipeline = VK_NULL_HANDLE;
+  VkPipelineLayout m_pipelineLayout = VK_NULL_HANDLE;
 };
 
 } // namespace gfx
-
-#endif

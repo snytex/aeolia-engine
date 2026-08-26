@@ -8,21 +8,17 @@
  */
 
 // clang-format off
-#ifndef GFX_VULKAN_CONTEXT_H
-#define GFX_VULKAN_CONTEXT_H
-
-#define VOLK_IMPLEMENTATION
+#pragma once
+#include "utils/Logger.h"
 #include <volk.h>
-#include <sn/core/types.hpp>
 #include <GLFW/glfw3.h>
 #include <vector>
 
 class Window;
 class Engine;
 
-namespace gfx
+namespace vaeron::gfx
 {
-
 /**
  * @brief Manages the vulkan core objects and their lifetimes
  *
@@ -39,38 +35,44 @@ public:
    */
   VkContext(Window& window, Engine& engine);
   ~VkContext();
-
-  [[nodiscard]] auto getInstance() const -> VkInstance { return instance_; }
-  [[nodiscard]] auto getDebugMessenger() const -> VkDebugUtilsMessengerEXT { return debugMessenger_; }
-  [[nodiscard]] auto getSurface() const -> VkSurfaceKHR { return surface_; }
-  [[nodiscard]] auto getPhysicalDevice() const -> VkPhysicalDevice { return physicalDevice_; }
-  [[nodiscard]] auto getDevice() const -> VkDevice { return device_; }
-  [[nodiscard]] auto getFamilies() const -> std::vector<sn::u32>
+  [[nodiscard]] VkInstance               GetInstance() const { return m_instance; }
+  [[nodiscard]] VkDebugUtilsMessengerEXT GetDebugMessenger() const { return m_debugMessenger; }
+  [[nodiscard]] VkSurfaceKHR             GetSurface() const { return m_surface; }
+  [[nodiscard]] VkPhysicalDevice         GetPhysicalDevice() const { return m_physicalDevice; }
+  [[nodiscard]] VkDevice                 GetDevice() const { return m_device; }
+  [[nodiscard]] std::vector<uint32_t>    GetFamilies() const
   {
-    if (graphicsFamily == presentFamily)
-      return {graphicsFamily};
-    return {graphicsFamily, presentFamily};
+    if (m_graphicsFamily == m_presentFamily)
+      return {m_graphicsFamily};
+    return {m_graphicsFamily, m_presentFamily};
   }
 
+    struct QueueIndices
+  {
+    std::optional<uint32_t> graphics;
+    std::optional<uint32_t> present;
+    bool complete() const { return graphics.has_value() && present.has_value(); }
+  };
+
+  QueueIndices FindQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface);
+  bool DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface);
+
 private:
-  auto initVulkan() -> void;
-  auto createInstance() -> void;
-  auto setupDebugMessenger() -> void;
-  auto createSurface() -> void;
-  auto pickPhysicalDevice() -> void;
-  auto createDevice() -> void;
+  void InitVulkan();
+  void CreateInstance();
+  void SetupDebugMessenger();
+  void CreateSurface();
+  void PickPhysicalDevice();
+  void CreateDevice();
 
-  GLFWwindow* window_ = nullptr;
-
-  VkInstance instance_ = VK_NULL_HANDLE;
-  VkDebugUtilsMessengerEXT debugMessenger_ = VK_NULL_HANDLE;
-  VkSurfaceKHR surface_ = VK_NULL_HANDLE;
-  VkPhysicalDevice physicalDevice_ = VK_NULL_HANDLE;
-  VkDevice device_ = VK_NULL_HANDLE;
-  sn::u32 graphicsFamily = 0, presentFamily = 0;
-  VkQueue graphicsQueue = VK_NULL_HANDLE;
-  VkQueue presentQueue = VK_NULL_HANDLE;
+  GLFWwindow* m_window = nullptr;
+  VkInstance m_instance = VK_NULL_HANDLE;
+  VkDebugUtilsMessengerEXT m_debugMessenger = VK_NULL_HANDLE;
+  VkSurfaceKHR m_surface = VK_NULL_HANDLE;
+  VkPhysicalDevice m_physicalDevice = VK_NULL_HANDLE;
+  VkDevice m_device = VK_NULL_HANDLE;
+  uint32_t m_graphicsFamily = 0, m_presentFamily = 0;
+  VkQueue m_graphicsQueue = VK_NULL_HANDLE;
+  VkQueue m_presentQueue = VK_NULL_HANDLE;
 };
-} // namespace gfx
-
-#endif
+} // namespace vaeron::gfx

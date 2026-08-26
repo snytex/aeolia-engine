@@ -10,9 +10,9 @@
 #ifndef CORE_VULKAN_CHECK_H
 #define CORE_VULKAN_CHECK_H
 
-#include <volk.h>
-#include <string>
 #include <stdexcept>
+#include <string>
+#include <volk.h>
 
 #define VK_CHECK(call)                                                         \
   do                                                                           \
@@ -21,7 +21,7 @@
     if (_res != VK_SUCCESS)                                                    \
     {                                                                          \
       throw std::runtime_error(std::string("Vulkan call failed (") +           \
-                               std::to_string(sn::i32(_res)) + "): " + #call); \
+                               std::to_string(int32_t(_res)) + "): " + #call); \
     }                                                                          \
   } while (0)
 

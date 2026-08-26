@@ -14,9 +14,9 @@ Window::Window(uint32_t width, uint32_t height, const char* title)
 {
   glfwInit();
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-  window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
-  if (window_ == nullptr)
+  m_window = glfwCreateWindow(width, height, title, nullptr, nullptr);
+  if (m_window == nullptr)
     throw std::runtime_error("Error while creating window!");
 }
 
-Window::~Window() { glfwDestroyWindow(window_); }
+Window::~Window() { glfwDestroyWindow(m_window); }

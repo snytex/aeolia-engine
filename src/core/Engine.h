@@ -7,6 +7,7 @@
  * prohibited.
  */
 
+// clang-format off
 #ifndef CORE_ENGINE_H
 #define CORE_ENGINE_H
 
@@ -17,7 +18,7 @@
 struct EngineSpecification
 {
   std::string name = "Alloy Engine";
-  sn::u32 version = VK_MAKE_VERSION(1, 0, 0);
+  uint32_t version = VK_MAKE_VERSION(1, 0, 0);
 };
 
 class Engine
@@ -28,7 +29,7 @@ public:
 
 private:
   Window window;
-  gfx::VkContext context;
+  vaeron::gfx::VkContext context;
 };
 
 #endif

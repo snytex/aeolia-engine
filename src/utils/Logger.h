@@ -6,5 +6,7 @@
  * modification, distribution, or use of this file, via any medium, is strictly
  * prohibited.
  */
-
-#include <sn/io/log.hpp>
+#pragma once
+#include <spdlog/sinks/stdout_color_sinks.h>
+#include <spdlog/spdlog.h>
+#include <string>
