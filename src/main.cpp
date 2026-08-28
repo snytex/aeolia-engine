@@ -7,12 +7,18 @@
  * prohibited.
  */
 
-#include "core/Window.h"
+#include "core/Application.h"
 #include "utils/Logger.h"
 
 int main(int argc, char** argv)
 {
   spdlog::info("Hello from Vaeron Engine");
+
+  const SwapchainConfig cfg = {};
+
+  Window window(900, 600, "Window");
+  VkContext context(window);
+  Swapchain swapchain(window, context, cfg);
 
   return 0;
 }

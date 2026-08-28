@@ -33,7 +33,7 @@ public:
    * @param window Reference to the OS window wrappre
    * @param engine Reference to the engine wrapper
    */
-  VkContext(Window& window, Engine& engine);
+  VkContext(Window& window);
   ~VkContext();
   [[nodiscard]] VkInstance               GetInstance() const { return m_instance; }
   [[nodiscard]] VkDebugUtilsMessengerEXT GetDebugMessenger() const { return m_debugMessenger; }
@@ -51,14 +51,14 @@ public:
   {
     std::optional<uint32_t> graphics;
     std::optional<uint32_t> present;
-    bool complete() const { return graphics.has_value() && present.has_value(); }
+    bool Complete() const { return graphics.has_value() && present.has_value(); }
   };
 
-  QueueIndices FindQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface);
+  void InitVulkan();
   bool DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface);
+  QueueIndices FindQueueFamilies(VkPhysicalDevice device, VkSurfaceKHR surface);
 
 private:
-  void InitVulkan();
   void CreateInstance();
   void SetupDebugMessenger();
   void CreateSurface();

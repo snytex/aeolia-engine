@@ -103,7 +103,7 @@ bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
   VkPhysicalDeviceProperties props{};
   vkGetPhysicalDeviceProperties(device, &props);
   if (props.apiVersion < VK_API_VERSION_1_3) return false;
-  if (!VkContext::FindQueueFamilies(device, surface).complete()) return false;
+  if (!VkContext::FindQueueFamilies(device, surface).Complete()) return false;
 
   uint32_t extCount = 0;
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, nullptr);
@@ -127,7 +127,8 @@ bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
 }
 
 // Class methods
-VkContext::VkContext(Window& window, Engine& engine) : m_window(window.Get()) { InitVulkan(); }
+VkContext::VkContext(Window& window) : m_window(window.Get()) { InitVulkan(); }
+VkContext::~VkContext() = default;
 
 void VkContext::InitVulkan()
 {

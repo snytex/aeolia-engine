@@ -8,6 +8,7 @@
  */
 
 #include "Window.h"
+#include "utils/Logger.h"
 #include <stdexcept>
 
 Window::Window(uint32_t width, uint32_t height, const char* title)
@@ -17,6 +18,7 @@ Window::Window(uint32_t width, uint32_t height, const char* title)
   m_window = glfwCreateWindow(width, height, title, nullptr, nullptr);
   if (m_window == nullptr)
     throw std::runtime_error("Error while creating window!");
+  spdlog::info("Window created");
 }
 
 Window::~Window() { glfwDestroyWindow(m_window); }

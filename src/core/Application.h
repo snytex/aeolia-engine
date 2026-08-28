@@ -15,18 +15,21 @@
 #include "gfx/VulkanContext.h"
 #include "core/Window.h"
 
+using namespace vaeron::gfx;
+
 class Application
 {
 public:
-  Application();
+  Application() = delete;
+  Application(Window& window, VkContext& context, Swapchain& swapchain);
   ~Application();
 
   auto run() -> void;
 
 private:
-  Window window_;
-  vaeron::gfx::VkContext context_;
-  vaeron::gfx::Swapchain swapchain_;
+  Window& window_;
+  VkContext& context_;
+  Swapchain& swapchain_;
 };
 
 #endif

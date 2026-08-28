@@ -8,3 +8,11 @@
  */
 
 #include "Application.h"
+
+Application::Application(Window& window, VkContext& context,
+                         Swapchain& swapchain)
+    : window_(window), context_(context), swapchain_(swapchain)
+{
+}
+
+void Application::run() { context_.InitVulkan(); }
