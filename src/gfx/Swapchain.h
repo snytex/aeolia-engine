@@ -58,6 +58,7 @@ public:
 private:
   VkExtent2D ChooseSurfaceExtent();
   void CreateSwapchain(SwapchainConfig& config);
+  void CreateImageViews();
   void Cleanup();
 
   Window& m_window;

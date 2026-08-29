@@ -54,6 +54,7 @@ Swapchain::Swapchain(Window& window, VkContext& context, SwapchainConfig config)
   : m_window(window), m_context(context), m_config(config)
 {
   CreateSwapchain(m_config);
+  CreateImageViews();
 }
 
 Swapchain::~Swapchain()
@@ -141,6 +142,30 @@ void Swapchain::CreateSwapchain(SwapchainConfig& config)
 
   VK_CHECK(vkCreateSwapchainKHR(device, &ci, nullptr, &m_swapchain));
   spdlog::info("Swapchain created at {}", fmt::ptr(m_swapchain));
+
+  uint32_t actual = 0;
+  vkGetSwapchainImagesKHR(device, m_swapchain, &actual, nullptr);
+  m_swapchainImages.resize(actual);
+  vkGetSwapchainImagesKHR(device, m_swapchain, &actual, m_swapchainImages.data());
+}
+
+void Swapchain::CreateImageViews()
+{
+  uint32_t imageCount = m_swapchainImages.size();
+  m_swapchainImageViews.resize(imageCount);
+
+  for (size_t i = 0; i < m_swapchainImageViews.size(); ++i)
+  {
+    VkImageViewCreateInfo ci{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
+    ci.image = m_swapchainImages[i];
+    ci.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    ci.format = m_swapchainFormat;
+    ci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    ci.subresourceRange.levelCount = 1;
+    ci.subresourceRange.layerCount = 1;
+    VK_CHECK(vkCreateImageView(m_context.GetDevice(), &ci, nullptr, &m_swapchainImageViews[i]));
+  }
+  spdlog::info("Created {} image views", imageCount);
 }
 
 } // namespace gfx
