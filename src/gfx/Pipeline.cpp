@@ -8,4 +8,122 @@
  */
 
 // clang-format off
-#include "Pipeline.h"
+#include "gfx/Pipeline.h"
+#include "core/VulkanCheck.h"
+#include <fstream>
+#include <stdexcept>
+
+namespace vaeron::gfx
+{
+
+Pipeline::Pipeline(VkContext& context, Swapchain& swapchain) : m_context(context), m_swapchain(swapchain)
+{
+}
+
+Pipeline::~Pipeline()
+{
+}
+
+void Pipeline::LoadShaderModules()
+{
+  auto& shaders = m_config.shaderPaths;
+
+  for (auto& shader : shaders)
+  {
+      std::ifstream inFile(shader.path, std::ios::ate | std::ios::binary);
+
+      if (!inFile.is_open())
+          throw std::runtime_error("failed to open file: " + shader.path);
+
+      size_t codeSize = static_cast<size_t>(inFile.tellg());
+
+      shader.code.resize(codeSize);
+
+      inFile.seekg(0);
+      inFile.read(shader.code.data(),
+                  static_cast<std::streamsize>(codeSize));
+  }
+}
+
+void Pipeline::CreatePipelineLayout()
+{
+  VkPipelineLayoutCreateInfo ci{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
+  ci.setLayoutCount = static_cast<uint32_t>(m_config.setLayouts.size());
+  ci.pSetLayouts = m_config.setLayouts.data();
+  ci.pushConstantRangeCount = static_cast<uint32_t>(m_config.pushConstants.size());
+  ci.pPushConstantRanges = m_config.pushConstants.data();
+  VK_CHECK(vkCreatePipelineLayout(m_context.GetDevice(), &ci, nullptr, &m_pipelineLayout));
+}
+
+void Pipeline::CreateGraphicsPipeline()
+{
+  VkPipelineViewportStateCreateInfo vs{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
+  vs.viewportCount = 1;
+  vs.scissorCount = 1;
+
+  VkPipelineVertexInputStateCreateInfo vi{VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
+  vi.vertexAttributeDescriptionCount = 0;
+  vi.vertexBindingDescriptionCount = 0;
+
+  VkPipelineColorBlendAttachmentState blendAttachment;
+  blendAttachment.blendEnable = VK_FALSE;
+  blendAttachment.colorWriteMask =
+    VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+    VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+
+  VkPipelineInputAssemblyStateCreateInfo ia{VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};
+  ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN;
+
+  VkPipelineColorBlendStateCreateInfo bs{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
+  bs.attachmentCount = 1;
+  bs.pAttachments = &blendAttachment;
+
+  VkPipelineRasterizationStateCreateInfo rs{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
+  rs.polygonMode = VK_POLYGON_MODE_FILL;
+  rs.cullMode = VK_CULL_MODE_NONE;
+  rs.frontFace = VK_FRONT_FACE_CLOCKWISE;
+  rs.lineWidth = 1.0f;
+
+  VkPipelineMultisampleStateCreateInfo ms{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
+  ms.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+
+  VkPipelineDepthStencilStateCreateInfo ss{VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};
+  ss.depthTestEnable = VK_FALSE;
+  ss.depthWriteEnable = VK_FALSE;
+  ss.depthCompareOp = VK_COMPARE_OP_LESS;
+  ss.maxDepthBounds = 1.0f;
+
+  VkDynamicState dynamics[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
+  VkPipelineDynamicStateCreateInfo ds{VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO};
+  ds.dynamicStateCount = 2;
+  ds.pDynamicStates = dynamics;
+
+  const VkFormat format = m_swapchain.GetFormat();
+
+  VkPipelineRenderingCreateInfo rendering{VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
+  rendering.colorAttachmentCount = 1;
+  rendering.pColorAttachmentFormats = &format;
+  rendering.depthAttachmentFormat = VK_FORMAT_UNDEFINED;
+
+  VkGraphicsPipelineCreateInfo ci{VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO};
+  ci.pNext = &rendering;
+  ci.pViewportState = &vs;
+  ci.pVertexInputState = &vi;
+  ci.pInputAssemblyState = &ia;
+  ci.pColorBlendState = &bs;
+  ci.pRasterizationState = &rs;
+  ci.pMultisampleState = &ms;
+  ci.pDepthStencilState = &ss;
+  ci.pDynamicState = &ds;
+  ci.renderPass = VK_NULL_HANDLE;
+}
+
+void Pipeline::BuildPipeline()
+{
+  switch (m_type)
+  {
+    case PipelineType::PIPELINE_TYPE_GRAPHICS: CreateGraphicsPipeline();
+  }
+}
+
+}

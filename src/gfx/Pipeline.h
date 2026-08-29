@@ -11,25 +11,38 @@
 #pragma once
 
 #include "gfx/VulkanContext.h"
+#include "gfx/Swapchain.h"
 #include <string>
 #include <vector>
 
 namespace vaeron::gfx
 {
 
+enum class PipelineType
+{
+  PIPELINE_TYPE_GRAPHICS,
+  PIPELINE_TYPE_COMPUTE,
+  PIPELINE_TYPE_RAY_TRACING
+};
+
+struct ShaderModuleInfo
+{
+  std::string path;
+  VkShaderStageFlags stage;
+  std::vector<char> code;
+};
+
 struct PipelineConfig
 {
-  std::string vertexShaderPath;
-  std::string fragmentShaderPath;
-
-  VkExtent2D extent;
-  VkFormat colorAttachmentFormat;
+  std::vector<ShaderModuleInfo> shaderPaths;
+  std::vector<VkPushConstantRange> pushConstants;
+  std::vector<VkDescriptorSetLayout> setLayouts;
 };
 
 class Pipeline
 {
 public:
-  Pipeline(VkContext& context, const PipelineConfig& config);
+  Pipeline(VkContext& context, Swapchain& swapchain);
   ~Pipeline();
 
   Pipeline(const Pipeline&) = delete;
@@ -39,7 +52,21 @@ public:
   [[nodiscard]] VkPipelineLayout GetLayout() const { return m_pipelineLayout; }
 
 private:
-  void CreatePipeline(const PipelineConfig& config);
+  void LoadShaderModules();
+  void CreatePipelineLayout();
+  void CreateGraphicsPipeline();
+  void CreateComputePipeline();
+  void CreateRayTracingPipeline();
+  void BuildPipeline();
+
+  VkContext& m_context;
+  Swapchain& m_swapchain;
+
+  PipelineConfig m_config;
+  PipelineType m_type;
+
+  VkShaderModule m_vertexShaderModule;
+  VkShaderModule m_fragmentShaderModule;
 
   VkPipeline m_pipeline = VK_NULL_HANDLE;
   VkPipelineLayout m_pipelineLayout = VK_NULL_HANDLE;
