@@ -114,10 +114,8 @@ bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
   VkPhysicalDeviceProperties props{};
   vkGetPhysicalDeviceProperties(device, &props);
   if (props.apiVersion < VK_API_VERSION_1_3) return false;
-  spdlog::info("API version 1.3 supported");
 
   if (!VkContext::FindQueueFamilies(device, surface).Complete()) return false;
-  spdlog::info("Queue families found");
 
   uint32_t extCount = 0;
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, nullptr);
@@ -128,21 +126,16 @@ bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
   for (const auto& e : exts) required.erase(e.extensionName);
   if (!required.empty()) return false;
 
-  spdlog::info("Device extensions found");
-
   uint32_t fmtCount = 0, modeCount = 0;
   vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &fmtCount, nullptr);
   vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &modeCount, nullptr);
   if (fmtCount == 0 || modeCount == 0) return false;
-
-  spdlog::info("Formats and Present modes found");
 
   VkPhysicalDeviceVulkan13Features f13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
   VkPhysicalDeviceFeatures2 f2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
   f2.pNext = &f13;
   vkGetPhysicalDeviceFeatures2(device, &f2);
 
-  spdlog::info("queried features");
   return f13.dynamicRendering && f13.synchronization2;
 }
 
@@ -232,7 +225,6 @@ void VkContext::PickPhysicalDevice()
     if (!DeviceSuitable(device, m_surface)) continue;
     VkPhysicalDeviceProperties props{};
     vkGetPhysicalDeviceProperties(device, &props);
-    spdlog::info("Queried GPU: {}", props.deviceName);
 
     if (m_physicalDevice == VK_NULL_HANDLE || props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
     {
@@ -245,7 +237,7 @@ void VkContext::PickPhysicalDevice()
 
   VkPhysicalDeviceProperties props{};
   vkGetPhysicalDeviceProperties(m_physicalDevice, &props);
-  spdlog::info("selected gpu: {}", fmt::ptr(props.deviceName));
+  spdlog::info("Selected GPU: {}", props.deviceName);
 }
 
 void VkContext::CreateDevice()

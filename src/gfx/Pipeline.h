@@ -17,14 +17,7 @@
 namespace vaeron::gfx
 {
 
-struct PipelineConfig
-{
-  std::string vertexShaderPath;
-  std::string fragmentShaderPath;
 
-  VkExtent2D extent;
-  VkFormat colorAttachmentFormat;
-};
 
 class Pipeline
 {

@@ -56,9 +56,9 @@ public:
   [[nodiscard]] uint32_t GetImageCount() const { return static_cast<uint32_t>(m_swapchainImages.size()); }
 
 private:
-  VkExtent2D chooseSurfaceExtent();
-  void createSwapchain(SwapchainConfig& config);
-  void cleanup();
+  VkExtent2D ChooseSurfaceExtent();
+  void CreateSwapchain(SwapchainConfig& config);
+  void Cleanup();
 
   Window& m_window;
   SwapchainConfig m_config;

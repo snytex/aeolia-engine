@@ -18,7 +18,7 @@
 namespace 
 {
 
-VkSurfaceFormatKHR chooseSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats,
+VkSurfaceFormatKHR ChooseSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats,
                                        const vaeron::gfx::SwapchainConfig& config)
 {
   for (const auto& format : availableFormats)
@@ -32,7 +32,7 @@ VkSurfaceFormatKHR chooseSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& av
   return availableFormats[0];
 }
 
-VkPresentModeKHR choosePresentMode(const std::vector<VkPresentModeKHR>& availablePresentModes,
+VkPresentModeKHR ChoosePresentMode(const std::vector<VkPresentModeKHR>& availablePresentModes,
                                    VkPresentModeKHR preferredMode)
 {
     for (const auto& mode : availablePresentModes)
@@ -53,14 +53,14 @@ namespace vaeron::gfx
 Swapchain::Swapchain(Window& window, VkContext& context, SwapchainConfig config)
   : m_window(window), m_context(context), m_config(config)
 {
-  createSwapchain(m_config);
+  CreateSwapchain(m_config);
 }
 
 Swapchain::~Swapchain()
 {
 }
 
-VkExtent2D Swapchain::chooseSurfaceExtent()
+VkExtent2D Swapchain::ChooseSurfaceExtent()
 {
   VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
   VkSurfaceKHR surface = m_context.GetSurface();
@@ -80,7 +80,7 @@ VkExtent2D Swapchain::chooseSurfaceExtent()
   return extent;
 }
 
-void Swapchain::createSwapchain(SwapchainConfig& config)
+void Swapchain::CreateSwapchain(SwapchainConfig& config)
 {
   // Local variables
   VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
@@ -99,13 +99,13 @@ void Swapchain::createSwapchain(SwapchainConfig& config)
   vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &modeCount, presentModes.data());
 
   // Choose Surface Format
-  VkSurfaceFormatKHR surfaceFormat = chooseSurfaceFormat(formats, config);
+  VkSurfaceFormatKHR surfaceFormat = ChooseSurfaceFormat(formats, config);
   m_swapchainFormat = surfaceFormat.format;
 
   // Choose Present Mode
-  VkPresentModeKHR presentMode = choosePresentMode(presentModes, config.preferredPresentMode);
+  VkPresentModeKHR presentMode = ChoosePresentMode(presentModes, config.preferredPresentMode);
 
-  VkExtent2D surfaceExtent = chooseSurfaceExtent();
+  VkExtent2D surfaceExtent = ChooseSurfaceExtent();
   m_swapchainExtent = surfaceExtent;
 
   VkSurfaceCapabilitiesKHR capabilities{};
@@ -140,7 +140,7 @@ void Swapchain::createSwapchain(SwapchainConfig& config)
   }
 
   VK_CHECK(vkCreateSwapchainKHR(device, &ci, nullptr, &m_swapchain));
-  spdlog::info("Swapchain created: {}", fmt::ptr(m_swapchain));
+  spdlog::info("Swapchain created at {}", fmt::ptr(m_swapchain));
 }
 
 } // namespace gfx
