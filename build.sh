@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+set -e
+
+BUILD_TYPE="${1:-Debug}"
+
+case "$BUILD_TYPE" in
+    Debug)
+        BUILD_DIR="build/debug"
+        ;;
+    Release)
+        BUILD_DIR="build/release"
+        ;;
+    RelWithDebInfo)
+        BUILD_DIR="build/relwithdebinfo"
+        ;;
+    *)
+        echo "Usage: $0 [Debug|Release|RelWithDebInfo]"
+        exit 1
+        ;;
+esac
+
+cmake -S . -B "$BUILD_DIR" \
+    -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
+
+cmake --build "$BUILD_DIR" -j"$(nproc)"

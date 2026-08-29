@@ -44,7 +44,7 @@ public:
    * @param context Reference to the core vulkan context wrapper
    * @param config Initial swapchain creation configuration
    */
-  Swapchain(Window& window, VkContext& context, const SwapchainConfig& config);
+  Swapchain(Window& window, VkContext& context, SwapchainConfig config);
   ~Swapchain();
   // Delete copy operations to prevent handle duplication
   Swapchain(const Swapchain&) = delete;
@@ -59,7 +59,9 @@ private:
   VkExtent2D chooseSurfaceExtent();
   void createSwapchain(SwapchainConfig& config);
   void cleanup();
+
   Window& m_window;
+  SwapchainConfig m_config;
   VkContext& m_context;
   VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
   std::vector<VkImage> m_swapchainImages;

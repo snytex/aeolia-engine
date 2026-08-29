@@ -50,6 +50,16 @@ VkPresentModeKHR choosePresentMode(const std::vector<VkPresentModeKHR>& availabl
 namespace vaeron::gfx
 {
 
+Swapchain::Swapchain(Window& window, VkContext& context, SwapchainConfig config)
+  : m_window(window), m_context(context), m_config(config)
+{
+  createSwapchain(m_config);
+}
+
+Swapchain::~Swapchain()
+{
+}
+
 VkExtent2D Swapchain::chooseSurfaceExtent()
 {
   VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();

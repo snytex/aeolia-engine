@@ -34,7 +34,19 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback
  void* pUserData
  )
 {
-  // TODO
+  switch (severity)
+  {
+    case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
+      spdlog::warn("{}", pCallbackData->pMessage);
+      break;
+
+    case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
+      spdlog::error("{}", pCallbackData->pMessage);
+      break;
+
+    default:
+      break;
+  }
 
   return VK_FALSE;
 }
@@ -49,7 +61,6 @@ const std::vector<const char*> kDeviceExtensions =
 {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
-    VK_EXT_DEBUG_UTILS_EXTENSION_NAME
 };
 
 const std::vector<const char*> kValidationLayers =
@@ -103,7 +114,10 @@ bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
   VkPhysicalDeviceProperties props{};
   vkGetPhysicalDeviceProperties(device, &props);
   if (props.apiVersion < VK_API_VERSION_1_3) return false;
+  spdlog::info("API version 1.3 supported");
+
   if (!VkContext::FindQueueFamilies(device, surface).Complete()) return false;
+  spdlog::info("Queue families found");
 
   uint32_t extCount = 0;
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, nullptr);
@@ -114,15 +128,21 @@ bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
   for (const auto& e : exts) required.erase(e.extensionName);
   if (!required.empty()) return false;
 
+  spdlog::info("Device extensions found");
+
   uint32_t fmtCount = 0, modeCount = 0;
   vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &fmtCount, nullptr);
   vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &modeCount, nullptr);
   if (fmtCount == 0 || modeCount == 0) return false;
 
+  spdlog::info("Formats and Present modes found");
+
   VkPhysicalDeviceVulkan13Features f13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
   VkPhysicalDeviceFeatures2 f2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
   f2.pNext = &f13;
   vkGetPhysicalDeviceFeatures2(device, &f2);
+
+  spdlog::info("queried features");
   return f13.dynamicRendering && f13.synchronization2;
 }
 
@@ -161,10 +181,14 @@ void VkContext::CreateInstance()
 
   info.apiVersion = VK_API_VERSION_1_3;
 
-  // enumerate device extensions
+  // enumerate instance extensions
   uint32_t glfwExtCount = 0;
   const char** glfwExts = glfwGetRequiredInstanceExtensions(&glfwExtCount);
   std::vector<const char*> extensions(glfwExts, glfwExts + glfwExtCount);
+
+  #ifdef DEBUG
+  extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+  #endif
 
   VkInstanceCreateInfo ci{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
   ci.pNext = nullptr;
@@ -196,16 +220,20 @@ void VkContext::CreateSurface()
 
 void VkContext::PickPhysicalDevice()
 {
+  spdlog::info("Enumerating physical devices");
   uint32_t count = 0;
   vkEnumeratePhysicalDevices(m_instance, &count, nullptr);
+  spdlog::info("{} devices found", count);
   std::vector<VkPhysicalDevice> devices(count);
   vkEnumeratePhysicalDevices(m_instance, &count, devices.data());
 
   for (const auto& device : devices)
-  {
+  { 
     if (!DeviceSuitable(device, m_surface)) continue;
     VkPhysicalDeviceProperties props{};
     vkGetPhysicalDeviceProperties(device, &props);
+    spdlog::info("Queried GPU: {}", props.deviceName);
+
     if (m_physicalDevice == VK_NULL_HANDLE || props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
     {
       m_physicalDevice = device;
