@@ -8,8 +8,8 @@
  */
 // clang-format off
 #pragma once
-#include "gfx/VulkanContext.h"
-#include "core/Window.h"
+#include "Gfx/VulkanContext.h"
+#include "Core/Window.h"
 #include <vector>
 
 constexpr uint32_t kFramesInFlight = 2;

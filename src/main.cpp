@@ -7,8 +7,8 @@
  * prohibited.
  */
 
-#include "core/Application.h"
-#include "utils/Logger.h"
+#include "Core/Application.h"
+#include "Utils/Logger.h"
 
 int main(int argc, char** argv)
 {

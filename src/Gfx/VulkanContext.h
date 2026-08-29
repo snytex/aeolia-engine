@@ -9,7 +9,7 @@
 
 // clang-format off
 #pragma once
-#include "utils/Logger.h"
+#include "Utils/Logger.h"
 #include <volk.h>
 #include <GLFW/glfw3.h>
 #include <vector>

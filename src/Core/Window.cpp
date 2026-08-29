@@ -8,7 +8,7 @@
  */
 
 #include "Window.h"
-#include "utils/Logger.h"
+#include "Utils/Logger.h"
 #include <stdexcept>
 
 Window::Window(uint32_t width, uint32_t height, const char* title)

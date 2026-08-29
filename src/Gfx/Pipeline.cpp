@@ -8,8 +8,8 @@
  */
 
 // clang-format off
-#include "gfx/Pipeline.h"
-#include "core/VulkanCheck.h"
+#include "Gfx/Pipeline.h"
+#include "Core/VulkanCheck.h"
 #include <fstream>
 #include <stdexcept>
 

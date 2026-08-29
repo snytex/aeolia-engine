@@ -11,9 +11,9 @@
 #ifndef CORE_APPLICATION_H
 #define CORE_APPLICATION_H
 
-#include "gfx/Swapchain.h"
-#include "gfx/VulkanContext.h"
-#include "core/Window.h"
+#include "Gfx/Swapchain.h"
+#include "Gfx/VulkanContext.h"
+#include "Core/Window.h"
 
 using namespace vaeron::gfx;
 

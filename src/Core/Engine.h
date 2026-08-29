@@ -11,8 +11,8 @@
 #ifndef CORE_ENGINE_H
 #define CORE_ENGINE_H
 
-#include "gfx/VulkanContext.h"
-#include "core/Window.h"
+#include "Gfx/VulkanContext.h"
+#include "Core/Window.h"
 #include <string>
 
 struct EngineSpecification

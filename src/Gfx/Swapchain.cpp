@@ -8,9 +8,9 @@
  */
 
 // clang-format off
-#include "core/VulkanCheck.h"
-#include "gfx/Swapchain.h"
-#include "utils/Logger.h"
+#include "Core/VulkanCheck.h"
+#include "Gfx/Swapchain.h"
+#include "Utils/Logger.h"
 
 #include <algorithm>
 #include <limits>

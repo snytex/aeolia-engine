@@ -10,9 +10,9 @@
 // clang-format off
 #define VOLK_IMPLEMENTATION
 #include "VulkanContext.h"
-#include "core/Window.h"
-#include "core/VulkanCheck.h"
-#include "utils/Logger.h"
+#include "Core/Window.h"
+#include "Core/VulkanCheck.h"
+#include "Utils/Logger.h"
 
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>

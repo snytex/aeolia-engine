@@ -10,8 +10,8 @@
 // clang-format off
 #pragma once
 
-#include "gfx/VulkanContext.h"
-#include "gfx/Swapchain.h"
+#include "Gfx/VulkanContext.h"
+#include "Gfx/Swapchain.h"
 #include <string>
 #include <vector>
 
