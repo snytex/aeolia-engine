@@ -28,7 +28,7 @@ namespace vaeron::gfx
   {
     std::string path;
     VkShaderStageFlags stage;
-    std::vector<char> code;
+    std::vector<char> code{};
   };
 
   struct PipelineConfig
@@ -41,7 +41,7 @@ namespace vaeron::gfx
   class Pipeline
   {
   public:
-    Pipeline(VkContext& context, Swapchain& swapchain);
+    Pipeline(VkContext& context, Swapchain& swapchain, PipelineConfig& config);
     ~Pipeline();
 
     Pipeline(const Pipeline&) = delete;

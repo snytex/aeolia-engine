@@ -14,15 +14,20 @@
 
 namespace vaeron::gfx
 {
-  Pipeline::Pipeline(VkContext& context, Swapchain& swapchain)
-      : m_context(context), m_swapchain(swapchain)
+  Pipeline::Pipeline(VkContext& context, Swapchain& swapchain,
+                     PipelineConfig& config)
+      : m_context(context), m_swapchain(swapchain), m_config(config)
   {
+    LoadShaderModules();
+    CreatePipelineLayout();
+    CreateGraphicsPipeline();
   }
 
   Pipeline::~Pipeline()
   {
   }
 
+  // TODO (maybe): use something faster than std::fstream (os-dependent)
   void Pipeline::LoadShaderModules()
   {
     auto& shaders = m_config.shaders;
@@ -54,12 +59,19 @@ namespace vaeron::gfx
     ci.pPushConstantRanges = m_config.pushConstants.data();
     VK_CHECK(vkCreatePipelineLayout(m_context.GetDevice(), &ci, nullptr,
                                     &m_pipelineLayout));
+    spdlog::info("Pipeline layout created at {}", fmt::ptr(m_pipelineLayout));
   }
 
   void Pipeline::CreateGraphicsPipeline()
   {
     for (auto& shader : m_config.shaders)
     {
+      if (shader.code.empty())
+      {
+        spdlog::info("Skipping empty shader: {}", shader.path);
+        continue;
+      }
+
       VkShaderModuleCreateInfo ci{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
       ci.codeSize = static_cast<uint32_t>(shader.code.size());
       ci.pCode = reinterpret_cast<uint32_t*>(shader.code.data());
@@ -81,6 +93,22 @@ namespace vaeron::gfx
         return;
       }
     }
+
+    VkPipelineShaderStageCreateInfo shaderStages[2]{};
+
+    shaderStages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    shaderStages[0].flags = 0;
+    shaderStages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    shaderStages[0].module = m_vertexShaderModule;
+    shaderStages[0].pName = "main";
+    shaderStages[0].pSpecializationInfo = nullptr;
+
+    shaderStages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    shaderStages[1].flags = 0;
+    shaderStages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+    shaderStages[1].module = m_fragmentShaderModule;
+    shaderStages[1].pName = "main";
+    shaderStages[1].pSpecializationInfo = nullptr;
 
     VkPipelineViewportStateCreateInfo vs{
         VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
@@ -152,6 +180,13 @@ namespace vaeron::gfx
     ci.pDepthStencilState = &ss;
     ci.pDynamicState = &ds;
     ci.renderPass = VK_NULL_HANDLE;
+    ci.stageCount = 2;
+    ci.pStages = shaderStages;
+    ci.layout = m_pipelineLayout;
+
+    VK_CHECK(vkCreateGraphicsPipelines(m_context.GetDevice(), VK_NULL_HANDLE, 1,
+                                       &ci, nullptr, &m_pipeline));
+    spdlog::info("Graphics pipeline created at {}", fmt::ptr(m_pipeline));
   }
 
   void Pipeline::BuildPipeline()
