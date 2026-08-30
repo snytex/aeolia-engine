@@ -19,6 +19,7 @@ int main(int argc, char** argv)
   Window window(900, 600, "Window");
   VkContext context(window);
   Swapchain swapchain(window, context, cfg);
+  Pipeline pipeline(context, swapchain);
 
   return 0;
 }

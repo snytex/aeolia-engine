@@ -7,10 +7,10 @@
  * prohibited.
  */
 
-// clang-format off
 #ifndef CORE_APPLICATION_H
 #define CORE_APPLICATION_H
 
+#include "Gfx/Pipeline.h"
 #include "Gfx/Swapchain.h"
 #include "Gfx/VulkanContext.h"
 #include "Core/Window.h"
@@ -21,7 +21,8 @@ class Application
 {
 public:
   Application() = delete;
-  Application(Window& window, VkContext& context, Swapchain& swapchain);
+  Application(Window& window, VkContext& context, Swapchain& swapchain,
+              Pipeline& pipeline);
   ~Application();
 
   auto run() -> void;
@@ -30,6 +31,7 @@ private:
   Window& window_;
   VkContext& context_;
   Swapchain& swapchain_;
+  Pipeline& pipeline_;
 };
 
 #endif

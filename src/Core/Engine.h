@@ -7,7 +7,6 @@
  * prohibited.
  */
 
-// clang-format off
 #ifndef CORE_ENGINE_H
 #define CORE_ENGINE_H
 

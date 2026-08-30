@@ -21,4 +21,7 @@ Window::Window(uint32_t width, uint32_t height, const char* title)
   spdlog::info("Window created");
 }
 
-Window::~Window() { glfwDestroyWindow(m_window); }
+Window::~Window()
+{
+  glfwDestroyWindow(m_window);
+}

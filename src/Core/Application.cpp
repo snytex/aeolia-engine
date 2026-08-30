@@ -10,9 +10,13 @@
 #include "Application.h"
 
 Application::Application(Window& window, VkContext& context,
-                         Swapchain& swapchain)
-    : window_(window), context_(context), swapchain_(swapchain)
+                         Swapchain& swapchain, Pipeline& pipeline)
+    : window_(window), context_(context), swapchain_(swapchain),
+      pipeline_(pipeline)
 {
 }
 
-void Application::run() { context_.InitVulkan(); }
+void Application::run()
+{
+  context_.InitVulkan();
+}

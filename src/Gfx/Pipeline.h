@@ -7,7 +7,6 @@
  * prohibited.
  */
 
-// clang-format off
 #pragma once
 
 #include "Gfx/VulkanContext.h"
@@ -18,58 +17,64 @@
 namespace vaeron::gfx
 {
 
-enum class PipelineType
-{
-  PIPELINE_TYPE_GRAPHICS,
-  PIPELINE_TYPE_COMPUTE,
-  PIPELINE_TYPE_RAY_TRACING
-};
+  enum class PipelineType
+  {
+    PIPELINE_TYPE_GRAPHICS,
+    PIPELINE_TYPE_COMPUTE,
+    PIPELINE_TYPE_RAY_TRACING
+  };
 
-struct ShaderModuleInfo
-{
-  std::string path;
-  VkShaderStageFlags stage;
-  std::vector<char> code;
-};
+  struct ShaderModuleInfo
+  {
+    std::string path;
+    VkShaderStageFlags stage;
+    std::vector<char> code;
+  };
 
-struct PipelineConfig
-{
-  std::vector<ShaderModuleInfo> shaderPaths;
-  std::vector<VkPushConstantRange> pushConstants;
-  std::vector<VkDescriptorSetLayout> setLayouts;
-};
+  struct PipelineConfig
+  {
+    std::vector<ShaderModuleInfo> shaders;
+    std::vector<VkPushConstantRange> pushConstants;
+    std::vector<VkDescriptorSetLayout> setLayouts;
+  };
 
-class Pipeline
-{
-public:
-  Pipeline(VkContext& context, Swapchain& swapchain);
-  ~Pipeline();
+  class Pipeline
+  {
+  public:
+    Pipeline(VkContext& context, Swapchain& swapchain);
+    ~Pipeline();
 
-  Pipeline(const Pipeline&) = delete;
-  Pipeline& operator=(const Pipeline&) = delete;
+    Pipeline(const Pipeline&) = delete;
+    Pipeline& operator=(const Pipeline&) = delete;
 
-  [[nodiscard]] VkPipeline Get() const { return m_pipeline; }
-  [[nodiscard]] VkPipelineLayout GetLayout() const { return m_pipelineLayout; }
+    [[nodiscard]] VkPipeline Get() const
+    {
+      return m_pipeline;
+    }
+    [[nodiscard]] VkPipelineLayout GetLayout() const
+    {
+      return m_pipelineLayout;
+    }
 
-private:
-  void LoadShaderModules();
-  void CreatePipelineLayout();
-  void CreateGraphicsPipeline();
-  void CreateComputePipeline();
-  void CreateRayTracingPipeline();
-  void BuildPipeline();
+  private:
+    void LoadShaderModules();
+    void CreatePipelineLayout();
+    void CreateGraphicsPipeline();
+    void CreateComputePipeline();
+    void CreateRayTracingPipeline();
+    void BuildPipeline();
 
-  VkContext& m_context;
-  Swapchain& m_swapchain;
+    VkContext& m_context;
+    Swapchain& m_swapchain;
 
-  PipelineConfig m_config;
-  PipelineType m_type;
+    PipelineConfig m_config;
+    PipelineType m_type;
 
-  VkShaderModule m_vertexShaderModule;
-  VkShaderModule m_fragmentShaderModule;
+    VkShaderModule m_vertexShaderModule;
+    VkShaderModule m_fragmentShaderModule;
 
-  VkPipeline m_pipeline = VK_NULL_HANDLE;
-  VkPipelineLayout m_pipelineLayout = VK_NULL_HANDLE;
-};
+    VkPipeline m_pipeline = VK_NULL_HANDLE;
+    VkPipelineLayout m_pipelineLayout = VK_NULL_HANDLE;
+  };
 
-} // namespace gfx
+} // namespace vaeron::gfx

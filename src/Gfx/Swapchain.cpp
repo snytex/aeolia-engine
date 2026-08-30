@@ -7,7 +7,6 @@
  * prohibited.
  */
 
-// clang-format off
 #include "Core/VulkanCheck.h"
 #include "Gfx/Swapchain.h"
 #include "Utils/Logger.h"
@@ -15,157 +14,172 @@
 #include <algorithm>
 #include <limits>
 
-namespace 
+namespace
 {
-
-VkSurfaceFormatKHR ChooseSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats,
-                                       const vaeron::gfx::SwapchainConfig& config)
-{
-  for (const auto& format : availableFormats)
+  VkSurfaceFormatKHR
+  ChooseSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats,
+                      const vaeron::gfx::SwapchainConfig& config)
   {
-    if (format.format == config.preferredFormat.format
-        && format.colorSpace == config.preferredFormat.colorSpace)
+    for (const auto& format : availableFormats)
     {
-      return format;
+      if (format.format == config.preferredFormat.format &&
+          format.colorSpace == config.preferredFormat.colorSpace)
+      {
+        return format;
+      }
     }
+    return availableFormats[0];
   }
-  return availableFormats[0];
-}
 
-VkPresentModeKHR ChoosePresentMode(const std::vector<VkPresentModeKHR>& availablePresentModes,
-                                   VkPresentModeKHR preferredMode)
-{
+  VkPresentModeKHR
+  ChoosePresentMode(const std::vector<VkPresentModeKHR>& availablePresentModes,
+                    VkPresentModeKHR preferredMode)
+  {
     for (const auto& mode : availablePresentModes)
     {
-        if (mode == preferredMode)
-        {
-            return mode;
-        }
+      if (mode == preferredMode)
+      {
+        return mode;
+      }
     }
     return VK_PRESENT_MODE_FIFO_KHR;
-}
-
+  }
 } // namespace
 
 namespace vaeron::gfx
 {
-
-Swapchain::Swapchain(Window& window, VkContext& context, SwapchainConfig config)
-  : m_window(window), m_context(context), m_config(config)
-{
-  CreateSwapchain(m_config);
-  CreateImageViews();
-}
-
-Swapchain::~Swapchain()
-{
-}
-
-VkExtent2D Swapchain::ChooseSurfaceExtent()
-{
-  VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
-  VkSurfaceKHR surface = m_context.GetSurface();
-  GLFWwindow* window = m_window.Get();
-
-  VkSurfaceCapabilitiesKHR capabilities{};
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &capabilities);
-
-  VkExtent2D extent = capabilities.currentExtent;
-  if (extent.width == std::numeric_limits<uint32_t>::max())
+  Swapchain::Swapchain(Window& window, VkContext& context,
+                       SwapchainConfig config)
+      : m_window(window), m_context(context), m_config(config)
   {
-    int32_t width = 0, height = 0;
-    glfwGetFramebufferSize(window, &width, &height);
-    extent.width = std::clamp(static_cast<uint32_t>(width), capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
-    extent.height = std::clamp(static_cast<uint32_t>(height), capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
-  }
-  return extent;
-}
-
-void Swapchain::CreateSwapchain(SwapchainConfig& config)
-{
-  // Local variables
-  VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
-  VkSurfaceKHR surface = m_context.GetSurface();
-  VkDevice device = m_context.GetDevice();
-
-  // Format & Present mode
-  uint32_t formatCount = 0;
-  vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &formatCount, nullptr);
-  std::vector<VkSurfaceFormatKHR> formats(formatCount);
-  vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &formatCount, formats.data());
-
-  uint32_t modeCount = 0;
-  vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &modeCount, nullptr);
-  std::vector<VkPresentModeKHR> presentModes(modeCount);
-  vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &modeCount, presentModes.data());
-
-  // Choose Surface Format
-  VkSurfaceFormatKHR surfaceFormat = ChooseSurfaceFormat(formats, config);
-  m_swapchainFormat = surfaceFormat.format;
-
-  // Choose Present Mode
-  VkPresentModeKHR presentMode = ChoosePresentMode(presentModes, config.preferredPresentMode);
-
-  VkExtent2D surfaceExtent = ChooseSurfaceExtent();
-  m_swapchainExtent = surfaceExtent;
-
-  VkSurfaceCapabilitiesKHR capabilities{};
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &capabilities);
-
-  // Image Count
-  uint32_t imageCount = config.minImageCount;
-  if (imageCount < capabilities.minImageCount) imageCount = capabilities.minImageCount;
-  if (capabilities.maxImageCount > 0 && imageCount > capabilities.maxImageCount) imageCount = capabilities.maxImageCount;
-  
-  VkSwapchainCreateInfoKHR ci{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};
-  ci.surface = surface;
-  ci.oldSwapchain = config.oldSwapchain;
-  ci.clipped = VK_TRUE;
-  ci.minImageCount = imageCount;
-  ci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-  ci.imageArrayLayers = 1;
-  ci.imageColorSpace = surfaceFormat.colorSpace;
-  ci.imageFormat = surfaceFormat.format;
-  ci.imageExtent = m_swapchainExtent;
-  ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-  ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-  ci.preTransform = capabilities.currentTransform;
-  ci.presentMode = presentMode;
-
-  std::vector<uint32_t> families = m_context.GetFamilies();
-  if (m_context.GetFamilies().size() == 2)
-  {
-    ci.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
-    ci.queueFamilyIndexCount = 2;
-    ci.pQueueFamilyIndices = families.data();
+    CreateSwapchain(m_config);
+    CreateImageViews();
   }
 
-  VK_CHECK(vkCreateSwapchainKHR(device, &ci, nullptr, &m_swapchain));
-  spdlog::info("Swapchain created at {}", fmt::ptr(m_swapchain));
-
-  uint32_t actual = 0;
-  vkGetSwapchainImagesKHR(device, m_swapchain, &actual, nullptr);
-  m_swapchainImages.resize(actual);
-  vkGetSwapchainImagesKHR(device, m_swapchain, &actual, m_swapchainImages.data());
-}
-
-void Swapchain::CreateImageViews()
-{
-  uint32_t imageCount = m_swapchainImages.size();
-  m_swapchainImageViews.resize(imageCount);
-
-  for (size_t i = 0; i < m_swapchainImageViews.size(); ++i)
+  Swapchain::~Swapchain()
   {
-    VkImageViewCreateInfo ci{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
-    ci.image = m_swapchainImages[i];
-    ci.viewType = VK_IMAGE_VIEW_TYPE_2D;
-    ci.format = m_swapchainFormat;
-    ci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    ci.subresourceRange.levelCount = 1;
-    ci.subresourceRange.layerCount = 1;
-    VK_CHECK(vkCreateImageView(m_context.GetDevice(), &ci, nullptr, &m_swapchainImageViews[i]));
   }
-  spdlog::info("Created {} image views", imageCount);
-}
 
-} // namespace gfx
+  VkExtent2D Swapchain::ChooseSurfaceExtent()
+  {
+    VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
+    VkSurfaceKHR surface = m_context.GetSurface();
+    GLFWwindow* window = m_window.Get();
+
+    VkSurfaceCapabilitiesKHR capabilities{};
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface,
+                                              &capabilities);
+
+    VkExtent2D extent = capabilities.currentExtent;
+    if (extent.width == std::numeric_limits<uint32_t>::max())
+    {
+      int32_t width = 0, height = 0;
+      glfwGetFramebufferSize(window, &width, &height);
+      extent.width = std::clamp(static_cast<uint32_t>(width),
+                                capabilities.minImageExtent.width,
+                                capabilities.maxImageExtent.width);
+      extent.height = std::clamp(static_cast<uint32_t>(height),
+                                 capabilities.minImageExtent.height,
+                                 capabilities.maxImageExtent.height);
+    }
+    return extent;
+  }
+
+  void Swapchain::CreateSwapchain(SwapchainConfig& config)
+  {
+    // Local variables
+    VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
+    VkSurfaceKHR surface = m_context.GetSurface();
+    VkDevice device = m_context.GetDevice();
+
+    // Format & Present mode
+    uint32_t formatCount = 0;
+    vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &formatCount,
+                                         nullptr);
+    std::vector<VkSurfaceFormatKHR> formats(formatCount);
+    vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &formatCount,
+                                         formats.data());
+
+    uint32_t modeCount = 0;
+    vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface,
+                                              &modeCount, nullptr);
+    std::vector<VkPresentModeKHR> presentModes(modeCount);
+    vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface,
+                                              &modeCount, presentModes.data());
+
+    // Choose Surface Format
+    VkSurfaceFormatKHR surfaceFormat = ChooseSurfaceFormat(formats, config);
+    m_swapchainFormat = surfaceFormat.format;
+
+    // Choose Present Mode
+    VkPresentModeKHR presentMode =
+        ChoosePresentMode(presentModes, config.preferredPresentMode);
+
+    VkExtent2D surfaceExtent = ChooseSurfaceExtent();
+    m_swapchainExtent = surfaceExtent;
+
+    VkSurfaceCapabilitiesKHR capabilities{};
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface,
+                                              &capabilities);
+
+    // Image Count
+    uint32_t imageCount = config.minImageCount;
+    if (imageCount < capabilities.minImageCount)
+      imageCount = capabilities.minImageCount;
+    if (capabilities.maxImageCount > 0 &&
+        imageCount > capabilities.maxImageCount)
+      imageCount = capabilities.maxImageCount;
+
+    VkSwapchainCreateInfoKHR ci{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};
+    ci.surface = surface;
+    ci.oldSwapchain = config.oldSwapchain;
+    ci.clipped = VK_TRUE;
+    ci.minImageCount = imageCount;
+    ci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+    ci.imageArrayLayers = 1;
+    ci.imageColorSpace = surfaceFormat.colorSpace;
+    ci.imageFormat = surfaceFormat.format;
+    ci.imageExtent = m_swapchainExtent;
+    ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+    ci.preTransform = capabilities.currentTransform;
+    ci.presentMode = presentMode;
+
+    std::vector<uint32_t> families = m_context.GetFamilies();
+    if (m_context.GetFamilies().size() == 2)
+    {
+      ci.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+      ci.queueFamilyIndexCount = 2;
+      ci.pQueueFamilyIndices = families.data();
+    }
+
+    VK_CHECK(vkCreateSwapchainKHR(device, &ci, nullptr, &m_swapchain));
+    spdlog::info("Swapchain created at {}", fmt::ptr(m_swapchain));
+
+    uint32_t actual = 0;
+    vkGetSwapchainImagesKHR(device, m_swapchain, &actual, nullptr);
+    m_swapchainImages.resize(actual);
+    vkGetSwapchainImagesKHR(device, m_swapchain, &actual,
+                            m_swapchainImages.data());
+  }
+
+  void Swapchain::CreateImageViews()
+  {
+    uint32_t imageCount = m_swapchainImages.size();
+    m_swapchainImageViews.resize(imageCount);
+
+    for (size_t i = 0; i < m_swapchainImageViews.size(); ++i)
+    {
+      VkImageViewCreateInfo ci{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
+      ci.image = m_swapchainImages[i];
+      ci.viewType = VK_IMAGE_VIEW_TYPE_2D;
+      ci.format = m_swapchainFormat;
+      ci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+      ci.subresourceRange.levelCount = 1;
+      ci.subresourceRange.layerCount = 1;
+      VK_CHECK(vkCreateImageView(m_context.GetDevice(), &ci, nullptr,
+                                 &m_swapchainImageViews[i]));
+    }
+    spdlog::info("Created {} image views", imageCount);
+  }
+} // namespace vaeron::gfx

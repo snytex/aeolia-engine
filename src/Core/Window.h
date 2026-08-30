@@ -18,7 +18,10 @@ public:
   Window(uint32_t width, uint32_t height, const char* title);
   ~Window();
 
-  [[nodiscard]] auto Get() const -> GLFWwindow* { return m_window; }
+  [[nodiscard]] auto Get() const -> GLFWwindow*
+  {
+    return m_window;
+  }
 
 private:
   GLFWwindow* m_window = nullptr;
