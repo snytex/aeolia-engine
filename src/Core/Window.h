@@ -7,15 +7,14 @@
  * prohibited.
  */
 
-#ifndef CORE_WINDOW_H
-#define CORE_WINDOW_H
+#pragma once
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
 class Window
 {
 public:
-  Window(uint32_t width, uint32_t height, const char* title);
+  explicit Window(uint32_t width, uint32_t height, const char* title);
   ~Window();
 
   [[nodiscard]] auto Get() const -> GLFWwindow*
@@ -23,8 +22,8 @@ public:
     return m_window;
   }
 
+  void Run();
+
 private:
   GLFWwindow* m_window = nullptr;
 };
-
-#endif

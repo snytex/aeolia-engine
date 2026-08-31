@@ -9,19 +9,44 @@
 
 #include "Window.h"
 #include "Utils/Logger.h"
-#include <stdexcept>
+#include <cstdio>
 
 Window::Window(uint32_t width, uint32_t height, const char* title)
+
 {
-  glfwInit();
+  if (!glfwInit())
+  {
+    fprintf(stderr, "glfwInit() failed!");
+    exit(EXIT_FAILURE);
+  }
+
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-  m_window = glfwCreateWindow(width, height, title, nullptr, nullptr);
+  glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
+  glfwWindowHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+
+  m_window = glfwCreateWindow((int)width, (int)height, title, nullptr, nullptr);
   if (m_window == nullptr)
-    throw std::runtime_error("Error while creating window!");
+  {
+    fprintf(stderr, "glfwCreateWindow() failed");
+    exit(EXIT_FAILURE);
+  }
+
   spdlog::info("Window created");
 }
 
 Window::~Window()
 {
   glfwDestroyWindow(m_window);
+  glfwTerminate();
+}
+
+void Window::Run()
+{
+  glfwShowWindow(m_window);
+
+  spdlog::info("Entering window loop");
+  while (!glfwWindowShouldClose(m_window))
+  {
+    glfwPollEvents();
+  }
 }

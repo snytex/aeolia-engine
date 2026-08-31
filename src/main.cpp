@@ -16,19 +16,30 @@ int main(int argc, char** argv)
 
   const SwapchainConfig swapchainConfig = {};
 
-  ShaderModuleInfo vs = {.path = "../build/release/shaders/Main.vert.spv",
+  ShaderModuleInfo vs = {.path = "./shaders/Main.vert.spv",
                          .stage = VK_SHADER_STAGE_VERTEX_BIT};
 
-  ShaderModuleInfo fs = {.path = "../build/release/shaders/Main.frag.spv",
-                         .stage = VK_SHADER_STAGE_VERTEX_BIT};
+  ShaderModuleInfo fs = {.path = "./shaders/Main.frag.spv",
+                         .stage = VK_SHADER_STAGE_FRAGMENT_BIT};
 
   PipelineConfig pipelineConfig = {.shaders =
                                        std::vector<ShaderModuleInfo>{vs, fs}};
 
+  spdlog::info("BEFORE WINDOW");
   Window window(900, 600, "Window");
+
+  window.Run();
+
+  spdlog::info("BEFORE CONTEXT");
   VkContext context(window);
+
+  spdlog::info("BEFORE SWAPCHAIN");
   Swapchain swapchain(window, context, swapchainConfig);
+
+  spdlog::info("BEFORE PIPELINE");
   Pipeline pipeline(context, swapchain, pipelineConfig);
+
+  spdlog::info("BEFORE RUN");
 
   return 0;
 }
