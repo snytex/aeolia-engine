@@ -8,8 +8,6 @@
  */
 
 #pragma once
-
-#include "Gfx/CommandBuffer.h"
 #include "Gfx/Pipeline.h"
 #include "Gfx/Swapchain.h"
 #include "Gfx/VulkanContext.h"
@@ -22,7 +20,7 @@ class Application
 public:
   Application() = delete;
   explicit Application(Window& window, VkContext& context, Swapchain& swapchain,
-                       Pipeline& pipeline, CommandBuffer& commandBuffer);
+                       Pipeline& pipeline);
   ~Application();
 
   auto Run() -> void;
@@ -32,5 +30,4 @@ private:
   VkContext& m_context;
   Swapchain& m_swapchain;
   Pipeline& m_pipeline;
-  CommandBuffer& m_commandBuffer;
 };

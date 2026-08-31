@@ -17,9 +17,17 @@ public:
   explicit Window(uint32_t width, uint32_t height, const char* title);
   ~Window();
 
-  [[nodiscard]] auto Get() const -> GLFWwindow*
+  [[nodiscard]] GLFWwindow* Get() const noexcept
   {
     return m_window;
+  }
+  [[nodiscard]] bool ShouldClose() const noexcept
+  {
+    return glfwWindowShouldClose(m_window);
+  }
+  void PollEvents() const
+  {
+    glfwPollEvents();
   }
 
   void Run();

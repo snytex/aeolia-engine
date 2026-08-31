@@ -64,6 +64,22 @@ namespace vaeron::gfx
         return {m_graphicsFamily};
       return {m_graphicsFamily, m_presentFamily};
     }
+    [[nodiscard]] VkQueue GetGraphicsQueue() const
+    {
+      return m_graphicsQueue;
+    }
+    [[nodiscard]] VkQueue GetPresentQueue() const
+    {
+      return m_presentQueue;
+    }
+    [[nodiscard]] uint32_t GetGraphicsFamily() const
+    {
+      return m_graphicsFamily;
+    }
+    [[nodiscard]] uint32_t GetPresentFamily() const
+    {
+      return m_presentFamily;
+    }
 
     struct QueueIndices
     {

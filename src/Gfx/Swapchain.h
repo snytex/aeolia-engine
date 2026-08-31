@@ -66,6 +66,18 @@ namespace vaeron::gfx
     {
       return static_cast<uint32_t>(m_swapchainImages.size());
     }
+    [[nodiscard]] VkImageView GetImageView(uint32_t i) const
+    {
+      return m_swapchainImageViews[i];
+    }
+    [[nodiscard]] VkImage GetImage(uint32_t i) const
+    {
+      return m_swapchainImages[i];
+    }
+    [[nodiscard]] VkSemaphore GetRenderFinished(uint32_t i) const
+    {
+      return m_renderFinished[i];
+    }
 
   private:
     VkExtent2D ChooseSurfaceExtent();

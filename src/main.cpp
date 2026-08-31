@@ -10,6 +10,9 @@
 #include "Core/Application.h"
 #include "Utils/Logger.h"
 
+#include "Core/VulkanCheck.h"
+#include <array>
+
 int main(int argc, char** argv)
 {
   spdlog::info("Hello from Vaeron Engine");
@@ -29,7 +32,49 @@ int main(int argc, char** argv)
   VkContext context(window);
   Swapchain swapchain(window, context, swapchainConfig);
   Pipeline pipeline(context, swapchain, pipelineConfig);
-  CommandBuffer commandBuffer(context);
+
+  struct Frame
+  {
+    VkCommandPool commandPool;
+    VkCommandBuffer commandBuffer;
+    VkSemaphore imageAvailable;
+    VkFence inFlight;
+
+    void Init()
+    {
+    }
+  };
+
+  constexpr uint32_t kFramesInFlight = 2;
+  VkDevice device = context.GetDevice();
+
+  std::array<VkCommandPool, kFramesInFlight> pools{};
+  std::array<VkCommandBuffer, kFramesInFlight> cmds{};
+  std::array<VkSemaphore, kFramesInFlight> imageAvailable{};
+  std::array<VkFence, kFramesInFlight> inFlight;
+
+  VkSemaphoreCreateInfo semInfo{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+  VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+  fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+  for (uint32_t i = 0; i < kFramesInFlight; ++i)
+  {
+    VkCommandPoolCreateInfo poolInfo{
+        VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
+    poolInfo.flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
+    poolInfo.queueFamilyIndex = context.GetFamilies()[GRAPHICS_FAMILY];
+    VK_CHECK(vkCreateCommandPool(device, &poolInfo, nullptr, &pools[i]));
+
+    VkCommandBufferAllocateInfo allocInfo{
+        VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
+    allocInfo.commandPool = pools[i];
+    allocInfo.commandBufferCount = 1;
+    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    VK_CHECK(vkAllocateCommandBuffers(device, &allocInfo, &cmds[i]));
+
+    vkCreateSemaphore(device, &semInfo, nullptr, &imageAvailable[i]);
+    vkCreateFence(device, &fenceInfo, nullptr, &inFlight[i]);
+  }
 
   // window.Run();
 
