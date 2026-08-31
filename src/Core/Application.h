@@ -7,9 +7,9 @@
  * prohibited.
  */
 
-#ifndef CORE_APPLICATION_H
-#define CORE_APPLICATION_H
+#pragma once
 
+#include "Gfx/CommandBuffer.h"
 #include "Gfx/Pipeline.h"
 #include "Gfx/Swapchain.h"
 #include "Gfx/VulkanContext.h"
@@ -21,17 +21,16 @@ class Application
 {
 public:
   Application() = delete;
-  Application(Window& window, VkContext& context, Swapchain& swapchain,
-              Pipeline& pipeline);
+  explicit Application(Window& window, VkContext& context, Swapchain& swapchain,
+                       Pipeline& pipeline, CommandBuffer& commandBuffer);
   ~Application();
 
-  auto run() -> void;
+  auto Run() -> void;
 
 private:
-  Window& window_;
-  VkContext& context_;
-  Swapchain& swapchain_;
-  Pipeline& pipeline_;
+  Window& m_window;
+  VkContext& m_context;
+  Swapchain& m_swapchain;
+  Pipeline& m_pipeline;
+  CommandBuffer& m_commandBuffer;
 };
-
-#endif

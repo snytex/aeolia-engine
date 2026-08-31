@@ -146,7 +146,7 @@ namespace vaeron::gfx
     ci.presentMode = presentMode;
 
     std::vector<uint32_t> families = m_context.GetFamilies();
-    if (m_context.GetFamilies().size() == 2)
+    if (m_context.GetFamilies().size() == 1)
     {
       ci.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
       ci.queueFamilyIndexCount = 2;
@@ -180,6 +180,10 @@ namespace vaeron::gfx
       VK_CHECK(vkCreateImageView(m_context.GetDevice(), &ci, nullptr,
                                  &m_swapchainImageViews[i]));
     }
-    spdlog::info("Created {} image views", imageCount);
+    for (uint32_t i = 0; i < m_swapchainImageViews.size(); ++i)
+    {
+      spdlog::info("Image view {} created at {}", i,
+                   fmt::ptr(m_swapchainImageViews[i]));
+    }
   }
 } // namespace vaeron::gfx

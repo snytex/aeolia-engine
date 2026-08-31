@@ -7,8 +7,7 @@
  * prohibited.
  */
 
-#ifndef CORE_ENGINE_H
-#define CORE_ENGINE_H
+#pragma once
 
 #include "Gfx/VulkanContext.h"
 #include "Core/Window.h"
@@ -23,12 +22,10 @@ struct EngineSpecification
 class Engine
 {
 public:
-  Engine();
+  explicit Engine();
   ~Engine();
 
 private:
-  Window window;
-  vaeron::gfx::VkContext context;
+  Window m_window;
+  vaeron::gfx::VkContext m_context;
 };
-
-#endif

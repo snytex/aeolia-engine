@@ -31,7 +31,7 @@ Window::Window(uint32_t width, uint32_t height, const char* title)
     exit(EXIT_FAILURE);
   }
 
-  spdlog::info("Window created");
+  spdlog::info("Window created at {}", fmt::ptr(m_window));
 }
 
 Window::~Window()

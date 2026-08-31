@@ -13,6 +13,9 @@
 #include <GLFW/glfw3.h>
 #include <vector>
 
+#define GRAPHICS_FAMILY 0
+#define PRESENT_FAMILY 1
+
 class Window;
 class Engine;
 

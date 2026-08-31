@@ -25,21 +25,13 @@ int main(int argc, char** argv)
   PipelineConfig pipelineConfig = {.shaders =
                                        std::vector<ShaderModuleInfo>{vs, fs}};
 
-  spdlog::info("BEFORE WINDOW");
   Window window(900, 600, "Window");
-
-  window.Run();
-
-  spdlog::info("BEFORE CONTEXT");
   VkContext context(window);
-
-  spdlog::info("BEFORE SWAPCHAIN");
   Swapchain swapchain(window, context, swapchainConfig);
-
-  spdlog::info("BEFORE PIPELINE");
   Pipeline pipeline(context, swapchain, pipelineConfig);
+  CommandBuffer commandBuffer(context);
 
-  spdlog::info("BEFORE RUN");
+  // window.Run();
 
   return 0;
 }

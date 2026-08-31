@@ -12,8 +12,6 @@
 #include "Core/Window.h"
 #include <vector>
 
-constexpr uint32_t kFramesInFlight = 2;
-
 namespace vaeron::gfx
 {
   /**
@@ -81,6 +79,7 @@ namespace vaeron::gfx
     VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
     std::vector<VkImage> m_swapchainImages;
     std::vector<VkImageView> m_swapchainImageViews;
+    std::vector<VkSemaphore> m_renderFinished;
     VkExtent2D m_swapchainExtent;
     VkFormat m_swapchainFormat;
   };

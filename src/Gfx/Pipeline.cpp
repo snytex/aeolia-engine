@@ -95,8 +95,6 @@ namespace vaeron::gfx
       }
     }
 
-    spdlog::info("Creating shader stages");
-
     VkPipelineShaderStageCreateInfo shaderStages[2]{};
 
     shaderStages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -106,18 +104,12 @@ namespace vaeron::gfx
     shaderStages[0].pName = "main";
     shaderStages[0].pSpecializationInfo = nullptr;
 
-    spdlog::info("Shader Stage 1 created");
-
     shaderStages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     shaderStages[1].flags = 0;
     shaderStages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
     shaderStages[1].module = m_fragmentShaderModule;
     shaderStages[1].pName = "main";
     shaderStages[1].pSpecializationInfo = nullptr;
-
-    spdlog::info("Shader stage 2 created");
-
-    spdlog::info("Creating Pipeline");
 
     VkPipelineViewportStateCreateInfo vs{
         VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
