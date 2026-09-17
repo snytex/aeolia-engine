@@ -47,13 +47,18 @@ namespace vaeron::gfx
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;
 
-    [[nodiscard]] VkPipeline Get() const
+    [[nodiscard]] VkPipeline GetGraphicsPipeline() const noexcept
     {
       return m_pipeline;
     }
-    [[nodiscard]] VkPipelineLayout GetLayout() const
+
+    [[nodiscard]] VkPipelineLayout GetLayout() const noexcept
     {
       return m_pipelineLayout;
+    }
+
+    [[nodiscard]] VkRenderingInfo GetRenderingInfo() const noexcept
+    {
     }
 
   private:

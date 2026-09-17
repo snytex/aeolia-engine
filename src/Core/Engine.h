@@ -15,7 +15,7 @@
 
 struct EngineSpecification
 {
-  std::string name = "Alloy Engine";
+  std::string name = "Vaeron Engine";
   uint32_t version = VK_MAKE_VERSION(1, 0, 0);
 };
 

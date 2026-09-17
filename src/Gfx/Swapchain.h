@@ -50,39 +50,40 @@ namespace vaeron::gfx
     Swapchain(const Swapchain&) = delete;
     Swapchain& operator=(const Swapchain&) = delete;
     // Getters
-    [[nodiscard]] VkSwapchainKHR GetSwapchain() const
+    [[nodiscard]] VkSwapchainKHR GetSwapchain() const noexcept
     {
       return m_swapchain;
     }
-    [[nodiscard]] VkFormat GetFormat() const
+    [[nodiscard]] VkFormat GetFormat() const noexcept
     {
       return m_swapchainFormat;
     }
-    [[nodiscard]] VkExtent2D GetExtent() const
+    [[nodiscard]] VkExtent2D GetExtent() const noexcept
     {
       return m_swapchainExtent;
     }
-    [[nodiscard]] uint32_t GetImageCount() const
+    [[nodiscard]] uint32_t GetImageCount() const noexcept
     {
       return static_cast<uint32_t>(m_swapchainImages.size());
     }
-    [[nodiscard]] VkImageView GetImageView(uint32_t i) const
+    [[nodiscard]] VkImageView GetImageView(uint32_t i) const noexcept
     {
       return m_swapchainImageViews[i];
     }
-    [[nodiscard]] VkImage GetImage(uint32_t i) const
+    [[nodiscard]] VkImage GetImage(uint32_t i) const noexcept
     {
       return m_swapchainImages[i];
     }
-    [[nodiscard]] VkSemaphore GetRenderFinished(uint32_t i) const
+    [[nodiscard]] VkSemaphore GetRenderFinished(uint32_t index) const noexcept
     {
-      return m_renderFinished[i];
+      return m_renderFinished[index];
     }
 
   private:
     VkExtent2D ChooseSurfaceExtent();
     void CreateSwapchain(SwapchainConfig& config);
     void CreateImageViews();
+    void CreateSyncObjects(const vaeron::gfx::SwapchainConfig& config);
     void Cleanup();
 
     Window& m_window;

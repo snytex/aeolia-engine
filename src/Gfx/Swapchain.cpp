@@ -54,10 +54,12 @@ namespace vaeron::gfx
   {
     CreateSwapchain(m_config);
     CreateImageViews();
+    CreateSyncObjects(m_config);
   }
 
   Swapchain::~Swapchain()
   {
+    Cleanup();
   }
 
   VkExtent2D Swapchain::ChooseSurfaceExtent()
@@ -185,5 +187,26 @@ namespace vaeron::gfx
       spdlog::info("Image view {} created at {}", i,
                    fmt::ptr(m_swapchainImageViews[i]));
     }
+  }
+
+  void Swapchain::CreateSyncObjects(const vaeron::gfx::SwapchainConfig& config)
+  {
+    VkDevice device = m_context.GetDevice();
+
+    uint32_t imageCount = config.minImageCount;
+    m_renderFinished.resize(imageCount);
+
+    VkSemaphoreCreateInfo semInfo{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+
+    for (uint32_t i = 0; i < imageCount; ++i)
+    {
+      VK_CHECK(
+          vkCreateSemaphore(device, &semInfo, nullptr, &m_renderFinished[i]));
+    }
+  }
+
+  void Swapchain::Cleanup()
+  {
+    // TODO
   }
 } // namespace vaeron::gfx
