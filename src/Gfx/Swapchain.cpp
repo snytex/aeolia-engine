@@ -54,7 +54,7 @@ namespace vaeron::gfx
   {
     CreateSwapchain(m_config);
     CreateImageViews();
-    CreateSyncObjects(m_config);
+    CreateSyncObjects();
   }
 
   Swapchain::~Swapchain()
@@ -189,11 +189,11 @@ namespace vaeron::gfx
     }
   }
 
-  void Swapchain::CreateSyncObjects(const vaeron::gfx::SwapchainConfig& config)
+  void Swapchain::CreateSyncObjects()
   {
     VkDevice device = m_context.GetDevice();
 
-    uint32_t imageCount = config.minImageCount;
+    uint32_t imageCount = m_swapchainImages.size();
     m_renderFinished.resize(imageCount);
 
     VkSemaphoreCreateInfo semInfo{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
@@ -203,6 +203,11 @@ namespace vaeron::gfx
       VK_CHECK(
           vkCreateSemaphore(device, &semInfo, nullptr, &m_renderFinished[i]));
     }
+  }
+
+  void Swapchain::Recreate()
+  {
+    // TODO
   }
 
   void Swapchain::Cleanup()

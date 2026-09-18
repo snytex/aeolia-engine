@@ -14,6 +14,8 @@
 Window::Window(uint32_t width, uint32_t height, const char* title)
 
 {
+  glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+
   if (!glfwInit())
   {
     fprintf(stderr, "glfwInit() failed!");
@@ -22,7 +24,6 @@ Window::Window(uint32_t width, uint32_t height, const char* title)
 
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
   glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
-  glfwWindowHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
 
   m_window = glfwCreateWindow((int)width, (int)height, title, nullptr, nullptr);
   if (m_window == nullptr)

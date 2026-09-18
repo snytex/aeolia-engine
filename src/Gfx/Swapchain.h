@@ -83,7 +83,8 @@ namespace vaeron::gfx
     VkExtent2D ChooseSurfaceExtent();
     void CreateSwapchain(SwapchainConfig& config);
     void CreateImageViews();
-    void CreateSyncObjects(const vaeron::gfx::SwapchainConfig& config);
+    void CreateSyncObjects();
+    void Recreate();
     void Cleanup();
 
     Window& m_window;

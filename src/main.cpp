@@ -12,6 +12,17 @@
 
 #include "Core/VulkanCheck.h"
 #include <array>
+#include <iostream>
+
+constexpr int kMaxFramesInFlight = 2;
+
+struct Frame
+{
+  VkCommandPool commandPool;
+  VkCommandBuffer commandBuffer;
+  VkFence inFlight;
+  VkSemaphore imageAvailable;
+};
 
 int main(int argc, char** argv)
 {
@@ -33,36 +44,21 @@ int main(int argc, char** argv)
   Swapchain swapchain(window, context, swapchainConfig);
   Pipeline pipeline(context, swapchain, pipelineConfig);
 
-  VkCommandPoolCreateInfo poolInfo{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
-  poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-  poolInfo.queueFamilyIndex = context.GetGraphicsFamily();
-
-  VkCommandPool commandPool;
-  VK_CHECK(vkCreateCommandPool(context.GetDevice(), &poolInfo, nullptr,
-                               &commandPool));
-
-  VkCommandBufferAllocateInfo allocInfo{
-      VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
-  allocInfo.commandPool = commandPool;
-  allocInfo.commandBufferCount = 1;
-
-  std::vector<VkCommandBuffer> commandBuffers(1);
-
-  VK_CHECK(vkAllocateCommandBuffers(context.GetDevice(), &allocInfo,
-                                    commandBuffers.data()));
+  std::vector<Frame> frames(kMaxFramesInFlight);
+  int frameIndex = 0;
 
   VkDevice vkDevice = context.GetDevice();
   VkSwapchainKHR vkSwapchain = swapchain.GetSwapchain();
-  VkCommandBuffer cmd = commandBuffers[0];
-
-  VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
-  fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-  VkFence inFlight;
-  VK_CHECK(vkCreateFence(vkDevice, &fenceInfo, nullptr, &inFlight));
-
-  VkSemaphoreCreateInfo semInfo{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-  VkSemaphore imageAvailable;
-  VK_CHECK(vkCreateSemaphore(vkDevice, &semInfo, nullptr, &imageAvailable));
+  // VkCommandBuffer cmd = commandBuffers[0];
+  //
+  // VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+  // fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+  // VkFence inFlight;
+  // VK_CHECK(vkCreateFence(vkDevice, &fenceInfo, nullptr, &inFlight));
+  //
+  // VkSemaphoreCreateInfo semInfo{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+  // VkSemaphore imageAvailable;
+  // VK_CHECK(vkCreateSemaphore(vkDevice, &semInfo, nullptr, &imageAvailable));
 
   /*
    * RENDER LOOP
@@ -70,9 +66,58 @@ int main(int argc, char** argv)
    * SET UP FOR PRESENTATION
    */
 
+  for (int i = 0; i < kMaxFramesInFlight; ++i)
+  {
+    spdlog::info("=== PASS {} ===", i);
+    VkCommandPoolCreateInfo poolInfo{
+        VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
+    poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+    poolInfo.queueFamilyIndex = context.GetGraphicsFamily();
+
+    VK_CHECK(vkCreateCommandPool(vkDevice, &poolInfo, nullptr,
+                                 &frames[i].commandPool));
+
+    spdlog::info("[{}] Command pool created at {}", i,
+                 fmt::ptr(frames[i].commandPool));
+
+    VkCommandBufferAllocateInfo allocateInfo{
+        VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
+    allocateInfo.commandPool = frames[i].commandPool;
+    allocateInfo.commandBufferCount = 1;
+
+    VK_CHECK(vkAllocateCommandBuffers(vkDevice, &allocateInfo,
+                                      &frames[i].commandBuffer));
+
+    spdlog::info("[{}] Command buffer created at {}", i,
+                 fmt::ptr(frames[i].commandBuffer));
+
+    VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+    VK_CHECK(vkCreateFence(vkDevice, &fenceInfo, nullptr, &frames[i].inFlight));
+
+    spdlog::info("[{}] Fence created at {}", i, fmt::ptr(frames[i].inFlight));
+
+    VkSemaphoreCreateInfo semaphoreInfo{
+        VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+
+    VK_CHECK(vkCreateSemaphore(vkDevice, &semaphoreInfo, nullptr,
+                               &frames[i].imageAvailable));
+
+    spdlog::info("[{}] Semaphore created at {}", i,
+                 fmt::ptr(frames[i].imageAvailable));
+  }
+
   while (!window.ShouldClose())
   {
+    // ++frameIndex;
+    // std::cout << "Frame Index: " << frameIndex << std::endl;
     window.PollEvents();
+
+    VkFence inFlight = frames[frameIndex].inFlight;
+    VkSemaphore imageAvailable = frames[frameIndex].imageAvailable;
+    VkCommandBuffer cmd = frames[frameIndex].commandBuffer;
+    VkCommandPool cmdPool = frames[frameIndex].commandPool;
 
     // 1. wait for last frame
     vkWaitForFences(vkDevice, 1, &inFlight, VK_TRUE, UINT64_MAX);
@@ -193,7 +238,6 @@ int main(int argc, char** argv)
     submitInfo.pSignalSemaphoreInfos = &signalInfo;
     VK_CHECK(
         vkQueueSubmit2(context.GetGraphicsQueue(), 1, &submitInfo, inFlight));
-    spdlog::info("Submit");
 
     VkPresentInfoKHR presentInfo{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
     presentInfo.waitSemaphoreCount = 1;
@@ -203,6 +247,8 @@ int main(int argc, char** argv)
     presentInfo.pImageIndices = &imageIndex;
 
     r = vkQueuePresentKHR(context.GetPresentQueue(), &presentInfo);
+
+    frameIndex = frameIndex % kMaxFramesInFlight;
   }
 
   vkDeviceWaitIdle(vkDevice);
