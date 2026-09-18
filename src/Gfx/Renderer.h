@@ -14,8 +14,6 @@
 
 #pragma once
 
-extern constexpr int kMaxFramesInFlight = 2;
-
 namespace
 {
   struct Frame
@@ -52,7 +50,7 @@ namespace vaeron::gfx
     Pipeline& m_pipeline;
 
     int m_frameIndex = 0;
-    int m_imageIndex;
+    uint32_t m_imageIndex;
     std::vector<Frame> m_frames;
     std::vector<VkSemaphore> m_imageAvailable;
   };

@@ -11,46 +11,52 @@
 #include "Core/VulkanCheck.h"
 #include "Utils/Logger.h"
 
+extern constexpr int kMaxFramesInFlight = 2;
+static int framePassIndex = 0;
+
 namespace
 {
   Frame::Frame(vaeron::gfx::VkContext& context)
   {
-    for (int i = 0; i < kMaxFramesInFlight; ++i)
-    {
-      VkDevice device = context.GetDevice();
 
-      spdlog::info("=== PASS {} ===", i);
+    VkDevice device = context.GetDevice();
 
-      VkCommandPoolCreateInfo poolInfo{
-          VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
-      poolInfo.queueFamilyIndex = context.GetGraphicsFamily();
-      poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+    spdlog::info("=== PASS {} ===", framePassIndex);
 
-      VK_CHECK(vkCreateCommandPool(device, &poolInfo, nullptr, &commandPool));
-      spdlog::info("[{}] Command pool created at {}", i, fmt::ptr(commandPool));
+    VkCommandPoolCreateInfo poolInfo{
+        VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
+    poolInfo.queueFamilyIndex = context.GetGraphicsFamily();
+    poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
 
-      VkCommandBufferAllocateInfo allocateInfo{
-          VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
-      allocateInfo.commandPool = commandPool;
-      allocateInfo.commandBufferCount = 1;
+    VK_CHECK(vkCreateCommandPool(device, &poolInfo, nullptr, &commandPool));
+    spdlog::info("[{}] Command pool created at {}", framePassIndex,
+                 fmt::ptr(commandPool));
 
-      VK_CHECK(vkAllocateCommandBuffers(device, &allocateInfo, &commandBuffer));
-      spdlog::info("[{}] Command buffer allocated at {}", i,
-                   fmt::ptr(commandBuffer));
+    VkCommandBufferAllocateInfo allocateInfo{
+        VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
+    allocateInfo.commandPool = commandPool;
+    allocateInfo.commandBufferCount = 1;
 
-      VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
-      fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+    VK_CHECK(vkAllocateCommandBuffers(device, &allocateInfo, &commandBuffer));
+    spdlog::info("[{}] Command buffer allocated at {}", framePassIndex,
+                 fmt::ptr(commandBuffer));
 
-      VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &inFlight));
-      spdlog::info("[{}] Fence created at {}", i, fmt::ptr(inFlight));
+    VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-      VkSemaphoreCreateInfo semaphoreInfo{
-          VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+    VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &inFlight));
+    spdlog::info("[{}] Fence created at {}", framePassIndex,
+                 fmt::ptr(inFlight));
 
-      VK_CHECK(
-          vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailable));
-      spdlog::info("[{}] Semaphore created at {}", i, fmt::ptr(imageAvailable));
-    }
+    VkSemaphoreCreateInfo semaphoreInfo{
+        VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+
+    VK_CHECK(
+        vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailable));
+    spdlog::info("[{}] Semaphore created at {}", framePassIndex,
+                 fmt::ptr(imageAvailable));
+
+    ++framePassIndex;
   }
 } // namespace
 
@@ -60,6 +66,7 @@ namespace vaeron::gfx
                      Pipeline& pipeline)
       : m_context(context), m_swapchain(swapchain), m_pipeline(pipeline)
   {
+    spdlog::warn("Constructor called!");
     m_frames.reserve(kMaxFramesInFlight);
 
     for (int i = 0; i < kMaxFramesInFlight; ++i)
@@ -70,6 +77,12 @@ namespace vaeron::gfx
 
   Renderer::~Renderer()
   {
+  }
+
+  void Renderer::Run()
+  {
+    RenderFrame();
+    PresentFrame();
   }
 
   void Renderer::RenderFrame()
@@ -201,8 +214,8 @@ namespace vaeron::gfx
     submitInfo.pWaitSemaphoreInfos = &waitInfo;
     submitInfo.signalSemaphoreInfoCount = 1;
     submitInfo.pSignalSemaphoreInfos = &signalInfo;
-    VK_CHECK(
-        vkQueueSubmit2(m_context.GetGraphicsQueue(), 1, &submitInfo, inFlight));
+    VK_CHECK(vkQueueSubmit2(m_context.GetGraphicsQueue(), 1, &submitInfo,
+                            m_frames[m_frameIndex].inFlight));
 
     VkPresentInfoKHR presentInfo{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
     presentInfo.waitSemaphoreCount = 1;
@@ -211,6 +224,6 @@ namespace vaeron::gfx
     presentInfo.pSwapchains = &swapchain;
     presentInfo.pImageIndices = &m_imageIndex;
 
-    r = vkQueuePresentKHR(m_context.GetPresentQueue(), &presentInfo);
+    VkResult r = vkQueuePresentKHR(m_context.GetPresentQueue(), &presentInfo);
   }
 }; // namespace vaeron::gfx

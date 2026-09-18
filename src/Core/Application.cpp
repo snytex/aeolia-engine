@@ -10,9 +10,10 @@
 #include "Application.h"
 
 Application::Application(Window& window, VkContext& context,
-                         Swapchain& swapchain, Pipeline& pipeline)
+                         Swapchain& swapchain, Pipeline& pipeline,
+                         Renderer& renderer)
     : m_window(window), m_context(context), m_swapchain(swapchain),
-      m_pipeline(pipeline)
+      m_pipeline(pipeline), m_renderer(renderer)
 {
 }
 

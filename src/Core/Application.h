@@ -8,6 +8,7 @@
  */
 
 #pragma once
+#include "Gfx/Renderer.h"
 #include "Gfx/Pipeline.h"
 #include "Gfx/Swapchain.h"
 #include "Gfx/VulkanContext.h"
@@ -20,7 +21,7 @@ class Application
 public:
   Application() = delete;
   explicit Application(Window& window, VkContext& context, Swapchain& swapchain,
-                       Pipeline& pipeline);
+                       Pipeline& pipeline, Renderer& renderer);
   ~Application();
 
   auto Run() -> void;
@@ -30,4 +31,5 @@ private:
   VkContext& m_context;
   Swapchain& m_swapchain;
   Pipeline& m_pipeline;
+  Renderer& m_renderer;
 };
