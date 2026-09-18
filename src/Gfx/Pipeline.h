@@ -41,7 +41,8 @@ namespace vaeron::gfx
   class Pipeline
   {
   public:
-    Pipeline(VkContext& context, Swapchain& swapchain, PipelineConfig& config);
+    explicit Pipeline(VkContext& context, Swapchain& swapchain,
+                      PipelineConfig& config);
     ~Pipeline();
 
     Pipeline(const Pipeline&) = delete;

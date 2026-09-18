@@ -44,7 +44,8 @@ namespace vaeron::gfx
      * @param context Reference to the core vulkan context wrapper
      * @param config Initial swapchain creation configuration
      */
-    Swapchain(Window& window, VkContext& context, SwapchainConfig config);
+    explicit Swapchain(Window& window, VkContext& context,
+                       SwapchainConfig config);
     ~Swapchain();
     // Delete copy operations to prevent handle duplication
     Swapchain(const Swapchain&) = delete;

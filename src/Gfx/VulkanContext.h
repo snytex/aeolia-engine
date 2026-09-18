@@ -36,8 +36,12 @@ namespace vaeron::gfx
      * @param window Reference to the OS window wrappre
      * @param engine Reference to the engine wrapper
      */
-    VkContext(Window& window);
+    explicit VkContext(Window& window);
     ~VkContext();
+
+    VkContext(const VkContext&) = delete;
+    VkContext& operator=(const VkContext&) = delete;
+
     [[nodiscard]] VkInstance GetInstance() const
     {
       return m_instance;

@@ -53,22 +53,6 @@ int main(int argc, char** argv)
 
   VkDevice vkDevice = context.GetDevice();
   VkSwapchainKHR vkSwapchain = swapchain.GetSwapchain();
-  // VkCommandBuffer cmd = commandBuffers[0];
-  //
-  // VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
-  // fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-  // VkFence inFlight;
-  // VK_CHECK(vkCreateFence(vkDevice, &fenceInfo, nullptr, &inFlight));
-  //
-  // VkSemaphoreCreateInfo semInfo{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-  // VkSemaphore imageAvailable;
-  // VK_CHECK(vkCreateSemaphore(vkDevice, &semInfo, nullptr, &imageAvailable));
-
-  /*
-   * RENDER LOOP
-   *
-   * SET UP FOR PRESENTATION
-   */
 
   for (int i = 0; i < kMaxFramesInFlight; ++i)
   {

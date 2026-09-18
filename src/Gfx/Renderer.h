@@ -7,4 +7,53 @@
  * prohibited.
  */
 
+#include "VulkanContext.h"
+#include "Swapchain.h"
+#include "Pipeline.h"
+#include <vector>
+
 #pragma once
+
+extern constexpr int kMaxFramesInFlight = 2;
+
+namespace
+{
+  struct Frame
+  {
+    VkCommandPool commandPool;
+    VkCommandBuffer commandBuffer;
+    VkFence inFlight;
+    VkSemaphore imageAvailable;
+
+    explicit Frame(vaeron::gfx::VkContext& context);
+  };
+} // namespace
+
+namespace vaeron::gfx
+{
+  class Renderer
+  {
+  public:
+    explicit Renderer(VkContext& context, Swapchain& swapchain,
+                      Pipeline& pipeline);
+    ~Renderer();
+
+    Renderer(const Renderer&) = delete;
+    Renderer& operator=(const Renderer&) = delete;
+
+    void Run();
+
+  private:
+    void RenderFrame();
+    void PresentFrame();
+
+    VkContext& m_context;
+    Swapchain& m_swapchain;
+    Pipeline& m_pipeline;
+
+    int m_frameIndex = 0;
+    int m_imageIndex;
+    std::vector<Frame> m_frames;
+    std::vector<VkSemaphore> m_imageAvailable;
+  };
+} // namespace vaeron::gfx
