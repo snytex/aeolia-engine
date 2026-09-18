@@ -1,3 +1,12 @@
+/**
+ * @file File.h
+ * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ *
+ * @note This file is part of a proprietary game engine. Unauthorized copying,
+ * modification, distribution, or use of this file, via any medium, is strictly
+ * prohibited.
+ */
+
 #pragma once
 
 #include "File.h"
@@ -6,9 +15,6 @@
 #include <vector>
 #include <string>
 #include <string_view>
-
-// some parts of this core were taken from
-// https://github.com/livinamuk/Hell2025/blob/main/Hell2025/Hell2025/src/Hell/File/File.h
 
 namespace vaeron::file
 {

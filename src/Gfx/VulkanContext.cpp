@@ -7,6 +7,7 @@
  * prohibited.
  */
 
+#define IMGUI_IMPL_VULKAN_USE_VOLK
 #define VOLK_IMPLEMENTATION
 #include "VulkanContext.h"
 #include "Core/Window.h"

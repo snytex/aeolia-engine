@@ -14,7 +14,11 @@
 #include <array>
 #include <iostream>
 
-constexpr int kMaxFramesInFlight = 2;
+#include <imgui.h>
+#include <imgui_impl_vulkan.h>
+#include <imgui_impl_glfw.h>
+
+extern constexpr int kMaxFramesInFlight = 2;
 
 struct Frame
 {

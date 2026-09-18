@@ -1,3 +1,12 @@
+/**
+ * @file Interpolation.h
+ * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ *
+ * @note This file is part of a proprietary game engine. Unauthorized copying,
+ * modification, distribution, or use of this file, via any medium, is strictly
+ * prohibited.
+ */
+
 #pragma once
 
 using f32 = float;
@@ -17,12 +26,14 @@ namespace vaeron::math
 
   inline f32 InterpTo(f32 current, f32 target, f32 deltaTime, f32 interpSpeed)
   {
-    if (interpSpeed <= 0.0f) {
+    if (interpSpeed <= 0.0f)
+    {
       return target;
     }
 
     const f32 distance = target - current;
-    if (distance * distance < 9.99999993922529e-9f) {
+    if (distance * distance < 9.99999993922529e-9f)
+    {
       return target;
     }
 
@@ -46,7 +57,8 @@ namespace vaeron::math
         start.x * end.x + start.y * end.y + start.z * end.z + start.w * end.w;
     glm::quat adjustedEnd = end;
 
-    if (cosom < 0.0f) {
+    if (cosom < 0.0f)
+    {
       cosom = -cosom;
       adjustedEnd.x = -adjustedEnd.x;
       adjustedEnd.y = -adjustedEnd.y;
@@ -56,12 +68,15 @@ namespace vaeron::math
 
     f32 sclp;
     f32 sclq;
-    if ((1.0f - cosom) > 0.0001f) {
+    if ((1.0f - cosom) > 0.0001f)
+    {
       f32 omega = std::acos(cosom);
       f32 sinom = std::sin(omega);
       sclp = std::sin((1.0f - factor) * omega) / sinom;
       sclq = std::sin(factor * omega) / sinom;
-    } else {
+    }
+    else
+    {
       sclp = 1.0f - factor;
       sclq = factor;
     }

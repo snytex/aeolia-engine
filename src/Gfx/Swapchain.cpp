@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <limits>
 
+constexpr int kMaxFramesInFlight = 2;
+
 namespace
 {
   VkSurfaceFormatKHR
@@ -207,11 +209,15 @@ namespace vaeron::gfx
 
   void Swapchain::Recreate()
   {
-    // TODO
+    VkDevice device = m_context.GetDevice();
+
+    for (int i = 0; i < kMaxFramesInFlight; ++i)
+    {
+      // TODO finish
+    }
   }
 
   void Swapchain::Cleanup()
   {
-    // TODO
   }
 } // namespace vaeron::gfx
