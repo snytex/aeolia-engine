@@ -6,11 +6,38 @@
  * modification, distribution, or use of this file, via any medium, is strictly
  * prohibited.
  */
+
 #pragma once
+
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 #include <string>
+#include <memory>
 
-inline void LogAddress(void* pObject)
+namespace vaeron::logger
 {
-}
+  inline void Init()
+  {
+    auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+
+    consoleSink->set_pattern("[%T] [%^%l%$] [%n] %v");
+
+    auto engine = std::make_shared<spdlog::logger>("Engine", consoleSink);
+    auto renderer = std::make_shared<spdlog::logger>("Renderer", consoleSink);
+    auto vulkan = std::make_shared<spdlog::logger>("Vulkan", consoleSink);
+
+    spdlog::register_logger(engine);
+    spdlog::register_logger(renderer);
+    spdlog::register_logger(vulkan);
+  }
+
+  inline void Shutdown()
+  {
+    spdlog::shutdown();
+  }
+
+  inline std::shared_ptr<spdlog::logger> Get(const char* name)
+  {
+    return spdlog::get(name);
+  }
+} // namespace vaeron::logger

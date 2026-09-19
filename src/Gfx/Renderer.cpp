@@ -21,7 +21,7 @@ namespace
 
     VkDevice device = context.GetDevice();
 
-    spdlog::info("=== PASS {} ===", framePassIndex);
+    vaeron::logger::Get("Renderer")->info("=== PASS {} ===", framePassIndex);
 
     VkCommandPoolCreateInfo poolInfo{
         VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
@@ -29,8 +29,9 @@ namespace
     poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
 
     VK_CHECK(vkCreateCommandPool(device, &poolInfo, nullptr, &commandPool));
-    spdlog::info("[{}] Command pool created at {}", framePassIndex,
-                 fmt::ptr(commandPool));
+    vaeron::logger::Get("Renderer")
+        ->info("[{}] Command pool created at {}", framePassIndex,
+               fmt::ptr(commandPool));
 
     VkCommandBufferAllocateInfo allocateInfo{
         VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
@@ -38,23 +39,25 @@ namespace
     allocateInfo.commandBufferCount = 1;
 
     VK_CHECK(vkAllocateCommandBuffers(device, &allocateInfo, &commandBuffer));
-    spdlog::info("[{}] Command buffer allocated at {}", framePassIndex,
-                 fmt::ptr(commandBuffer));
+    vaeron::logger::Get("Renderer")
+        ->info("[{}] Command buffer allocated at {}", framePassIndex,
+               fmt::ptr(commandBuffer));
 
     VkFenceCreateInfo fenceInfo{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
     VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &inFlight));
-    spdlog::info("[{}] Fence created at {}", framePassIndex,
-                 fmt::ptr(inFlight));
+    vaeron::logger::Get("Renderer")
+        ->info("[{}] Fence created at {}", framePassIndex, fmt::ptr(inFlight));
 
     VkSemaphoreCreateInfo semaphoreInfo{
         VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
 
     VK_CHECK(
         vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailable));
-    spdlog::info("[{}] Semaphore created at {}", framePassIndex,
-                 fmt::ptr(imageAvailable));
+    vaeron::logger::Get("Renderer")
+        ->info("[{}] Semaphore created at {}", framePassIndex,
+               fmt::ptr(imageAvailable));
 
     ++framePassIndex;
   }

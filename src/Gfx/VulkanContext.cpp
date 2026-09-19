@@ -34,11 +34,11 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
   switch (severity)
   {
   case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
-    spdlog::warn("{}", pCallbackData->pMessage);
+    vaeron::logger::Get("Vulkan")->warn("{}", pCallbackData->pMessage);
     break;
 
   case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
-    spdlog::error("{}", pCallbackData->pMessage);
+    vaeron::logger::Get("Vulkan")->error("{}", pCallbackData->pMessage);
     break;
 
   default:
@@ -85,7 +85,8 @@ namespace vaeron::gfx
 
       if (!found)
       {
-        spdlog::error("Validation layers not installed. Continuing without.");
+        vaeron::logger::Get("Vulkan")->error(
+            "Validation layers not installed. Continuing without.");
         return false;
       }
     }
@@ -203,7 +204,8 @@ namespace vaeron::gfx
     ci.ppEnabledLayerNames = kValidationLayers.data();
 
     VK_CHECK(vkCreateInstance(&ci, nullptr, &m_instance));
-    spdlog::info("Instance created at {}", fmt::ptr(m_instance));
+    vaeron::logger::Get("Vulkan")->info("Instance created at {}",
+                                        fmt::ptr(m_instance));
     volkLoadInstance(m_instance);
   }
 
@@ -214,22 +216,24 @@ namespace vaeron::gfx
     VkDebugUtilsMessengerCreateInfoEXT ci = DebugMessengerCreateInfo();
     VK_CHECK(vkCreateDebugUtilsMessengerEXT(m_instance, &ci, nullptr,
                                             &m_debugMessenger));
-    spdlog::info("Debug Messenger created at {}", fmt::ptr(m_debugMessenger));
+    vaeron::logger::Get("Vulkan")->info("Debug Messenger created at {}",
+                                        fmt::ptr(m_debugMessenger));
   }
 
   void VkContext::CreateSurface()
   {
     VK_CHECK(
         glfwCreateWindowSurface(m_instance, m_glfwWindow, nullptr, &m_surface));
-    spdlog::info("Surface created at {}", fmt::ptr(m_surface));
+    vaeron::logger::Get("Vulkan")->info("Surface created at {}",
+                                        fmt::ptr(m_surface));
   }
 
   void VkContext::PickPhysicalDevice()
   {
-    spdlog::info("Enumerating physical devices");
+    vaeron::logger::Get("Vulkan")->info("Enumerating physical devices");
     uint32_t count = 0;
     vkEnumeratePhysicalDevices(m_instance, &count, nullptr);
-    spdlog::info("{} devices found", count);
+    vaeron::logger::Get("Vulkan")->info("{} devices found", count);
     std::vector<VkPhysicalDevice> devices(count);
     vkEnumeratePhysicalDevices(m_instance, &count, devices.data());
 
@@ -255,7 +259,7 @@ namespace vaeron::gfx
 
     VkPhysicalDeviceProperties props{};
     vkGetPhysicalDeviceProperties(m_physicalDevice, &props);
-    spdlog::info("Selected GPU: {}", props.deviceName);
+    vaeron::logger::Get("Vulkan")->info("Selected GPU: {}", props.deviceName);
   }
 
   void VkContext::CreateDevice()
@@ -290,7 +294,8 @@ namespace vaeron::gfx
     ci.ppEnabledExtensionNames = kDeviceExtensions.data();
 
     VK_CHECK(vkCreateDevice(m_physicalDevice, &ci, nullptr, &m_device));
-    spdlog::info("Device created at {}", fmt::ptr(m_device));
+    vaeron::logger::Get("Vulkan")->info("Device created at {}",
+                                        fmt::ptr(m_device));
     volkLoadDevice(m_device);
     vkGetDeviceQueue(m_device, m_graphicsFamily, 0, &m_graphicsQueue);
     vkGetDeviceQueue(m_device, m_presentFamily, 0, &m_presentQueue);

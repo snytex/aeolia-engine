@@ -20,6 +20,7 @@ Application::~Application()
 
 void Application::Run()
 {
+
   m_engine.Init();
   m_engine.Run();
 }

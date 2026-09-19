@@ -9,6 +9,7 @@
 
 #include "Gfx/Pipeline.h"
 #include "Core/VulkanCheck.h"
+
 #include <fstream>
 #include <stdexcept>
 
@@ -59,7 +60,8 @@ namespace vaeron::gfx
     ci.pPushConstantRanges = m_config.pushConstants.data();
     VK_CHECK(vkCreatePipelineLayout(m_context.GetDevice(), &ci, nullptr,
                                     &m_pipelineLayout));
-    spdlog::info("Pipeline layout created at {}", fmt::ptr(m_pipelineLayout));
+    vaeron::logger::Get("Vulkan")->info("Pipeline layout created at {}",
+                                        fmt::ptr(m_pipelineLayout));
   }
 
   void Pipeline::CreateGraphicsPipeline()
@@ -68,7 +70,8 @@ namespace vaeron::gfx
     {
       if (shader.code.empty())
       {
-        spdlog::info("Skipping empty shader: {}", shader.path);
+        vaeron::logger::Get("Vulkan")->info("Skipping empty shader: {}",
+                                            shader.path);
         continue;
       }
 
@@ -80,16 +83,18 @@ namespace vaeron::gfx
       {
         VK_CHECK(vkCreateShaderModule(m_context.GetDevice(), &ci, nullptr,
                                       &m_vertexShaderModule));
-        spdlog::info("Vertex shader module created at {}",
-                     fmt::ptr(m_vertexShaderModule));
+        vaeron::logger::Get("Vulkan")->info(
+            "Vertex shader module created at {}",
+            fmt::ptr(m_vertexShaderModule));
         continue;
       }
       else if (shader.stage & VK_SHADER_STAGE_FRAGMENT_BIT)
       {
         VK_CHECK(vkCreateShaderModule(m_context.GetDevice(), &ci, nullptr,
                                       &m_fragmentShaderModule));
-        spdlog::info("Fragment shader module created at {}",
-                     fmt::ptr(m_fragmentShaderModule));
+        vaeron::logger::Get("Vulkan")->info(
+            "Fragment shader module created at {}",
+            fmt::ptr(m_fragmentShaderModule));
         continue;
         ;
       }
@@ -187,7 +192,8 @@ namespace vaeron::gfx
 
     VK_CHECK(vkCreateGraphicsPipelines(m_context.GetDevice(), VK_NULL_HANDLE, 1,
                                        &ci, nullptr, &m_pipeline));
-    spdlog::info("Graphics pipeline created at {}", fmt::ptr(m_pipeline));
+    vaeron::logger::Get("Vulkan")->info("Graphics pipeline created at {}",
+                                        fmt::ptr(m_pipeline));
   }
 
   void Pipeline::BuildPipeline()

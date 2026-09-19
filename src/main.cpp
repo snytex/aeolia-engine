@@ -9,9 +9,12 @@
 
 #include "Core/Application.h"
 #include "Core/Engine.h"
+#include "Utils/Logger.h"
 
 int main(int argc, char** argv)
 {
+  vaeron::logger::Init();
+
   vaeron::core::EngineSpecification specs = {"Vaeron Engine",
                                              VK_MAKE_VERSION(1, 0, 0)};
   Application app(specs);

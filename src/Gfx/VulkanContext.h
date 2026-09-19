@@ -8,6 +8,7 @@
  */
 
 #pragma once
+
 #include "Utils/Logger.h"
 
 #include <volk.h>

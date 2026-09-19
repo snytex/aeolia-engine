@@ -20,11 +20,6 @@ public:
   explicit Window(uint32_t width, uint32_t height, std::string title);
   ~Window();
 
-  [[deprecated("Use 'GetWindow()' instead")]] [[nodiscard]] GLFWwindow*
-  Get() const noexcept
-  {
-    return m_window;
-  }
   [[nodiscard]] GLFWwindow* GetWindow() const noexcept
   {
     return m_window;

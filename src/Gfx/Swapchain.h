@@ -8,8 +8,10 @@
  */
 
 #pragma once
+
 #include "Gfx/VulkanContext.h"
 #include "Core/Window.h"
+
 #include <vector>
 
 namespace vaeron::gfx

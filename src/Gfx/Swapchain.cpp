@@ -158,7 +158,8 @@ namespace vaeron::gfx
     }
 
     VK_CHECK(vkCreateSwapchainKHR(device, &ci, nullptr, &m_swapchain));
-    spdlog::info("Swapchain created at {}", fmt::ptr(m_swapchain));
+    vaeron::logger::Get("Vulkan")->info("Swapchain created at {}",
+                                        fmt::ptr(m_swapchain));
 
     uint32_t actual = 0;
     vkGetSwapchainImagesKHR(device, m_swapchain, &actual, nullptr);
@@ -186,8 +187,8 @@ namespace vaeron::gfx
     }
     for (uint32_t i = 0; i < m_swapchainImageViews.size(); ++i)
     {
-      spdlog::info("Image view {} created at {}", i,
-                   fmt::ptr(m_swapchainImageViews[i]));
+      vaeron::logger::Get("Vulkan")->info("Image view {} created at {}", i,
+                                          fmt::ptr(m_swapchainImageViews[i]));
     }
   }
 
