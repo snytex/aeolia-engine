@@ -12,6 +12,7 @@
 
 #include <fstream>
 #include <stdexcept>
+#include <glm/glm.hpp>
 
 namespace vaeron::gfx
 {

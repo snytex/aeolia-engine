@@ -12,6 +12,11 @@ vec3 colors[3] = vec3[](
     vec3(0.0, 0.0, 1.0)
 );
 
+// layout(push_constant) uniform PushConstants
+// {
+//   mat4 model;
+// } pc;
+
 layout(location = 0) out vec3 color;
 
 void main()

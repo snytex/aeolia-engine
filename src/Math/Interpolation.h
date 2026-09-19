@@ -13,6 +13,7 @@ using f32 = float;
 using f64 = double;
 
 #include <cmath>
+#include <algorithm>
 #include <glm/common.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
@@ -37,7 +38,9 @@ namespace vaeron::math
       return target;
     }
 
-    return current + distance * glm::clamp(deltaTime * interpSpeed, 0.0f, 1.0f);
+    const f32 alpha = std::clamp(deltaTime * interpSpeed, 0.0f, 1.0f);
+
+    return current + distance * alpha;
   }
 
   inline glm::vec3 InterpTo(const glm::vec3& current, const glm::vec3& target,

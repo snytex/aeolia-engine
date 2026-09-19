@@ -82,12 +82,13 @@ namespace vaeron::gfx
       return m_renderFinished[index];
     }
 
+    void Recreate();
+
   private:
     VkExtent2D ChooseSurfaceExtent();
     void CreateSwapchain(SwapchainConfig& config);
     void CreateImageViews();
     void CreateSyncObjects();
-    void Recreate();
     void Cleanup();
 
     Window& m_window;

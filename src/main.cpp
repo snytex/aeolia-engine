@@ -10,6 +10,7 @@
 #include "Core/Application.h"
 #include "Core/Engine.h"
 #include "Utils/Logger.h"
+#include "Math/Interpolation.h"
 
 int main(int argc, char** argv)
 {

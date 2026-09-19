@@ -34,7 +34,7 @@ namespace vaeron::gfx
   {
   public:
     explicit Renderer(VkContext& context, Swapchain& swapchain,
-                      Pipeline& pipeline);
+                      Pipeline& pipeline, PipelineConfig& pipelineConfig);
     ~Renderer();
 
     Renderer(const Renderer&) = delete;
@@ -57,6 +57,7 @@ namespace vaeron::gfx
 
     VkContext& m_context;
     Swapchain& m_swapchain;
+    PipelineConfig& m_pipelineConfig;
     Pipeline& m_pipeline;
 
     int m_frameIndex = 0;

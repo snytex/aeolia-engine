@@ -98,7 +98,7 @@ add_dependencies(vaeron vaeron_shaders)
 
 # --- tests ------------------------------------------------------------------
 enable_testing()
-add_executable(tests tests/test_main.cpp)
+add_executable(tests tests/test_main.cpp tests/interpolation.test.cpp)
 target_link_libraries(tests PRIVATE doctest::doctest)
 target_compile_features(tests PRIVATE cxx_std_23)
 add_test(NAME tests COMMAND tests)

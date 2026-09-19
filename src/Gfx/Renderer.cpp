@@ -11,11 +11,24 @@
 #include "Core/VulkanCheck.h"
 #include "Utils/Logger.h"
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 extern constexpr int kMaxFramesInFlight = 2;
 static int framePassIndex = 0;
 
 namespace
 {
+  // struct PushConstants
+  // {
+  //   glm::mat4 model;
+  // };
+  //
+  // VkPushConstantRange range{.stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
+  //                           .offset = 0,
+  //                           .size = sizeof(PushConstants)};
+
   Frame::Frame(vaeron::gfx::VkContext& context)
   {
     VkDevice device = context.GetDevice();
@@ -65,8 +78,9 @@ namespace
 namespace vaeron::gfx
 {
   Renderer::Renderer(VkContext& context, Swapchain& swapchain,
-                     Pipeline& pipeline)
-      : m_context(context), m_swapchain(swapchain), m_pipeline(pipeline)
+                     Pipeline& pipeline, PipelineConfig& pipelineConfig)
+      : m_context(context), m_swapchain(swapchain), m_pipeline(pipeline),
+        m_pipelineConfig(pipelineConfig)
   {
     m_frames.reserve(kMaxFramesInFlight);
 
@@ -88,6 +102,12 @@ namespace vaeron::gfx
 
   void Renderer::RenderFrame()
   {
+    // m_pipelineConfig.pushConstants.push_back(range);
+    //
+    // PushConstants pc{
+    //     .model = glm::translate(glm::mat4(1.0f), glm::vec3{5.0f, 0.0f,
+    //     0.0f})};
+
     VkDevice device = m_context.GetDevice();
     VkSwapchainKHR swapchain = m_swapchain.GetSwapchain();
 
@@ -105,7 +125,7 @@ namespace vaeron::gfx
 
     if (r == VK_ERROR_OUT_OF_DATE_KHR)
     {
-      // recreate swapchain
+      m_swapchain.Recreate();
     }
 
     VkImage image = m_swapchain.GetImage(m_imageIndex);
@@ -164,6 +184,10 @@ namespace vaeron::gfx
     vkCmdBeginRendering(cmdBuffer, &renderInfo);
     vkCmdBindPipeline(cmdBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
                       m_pipeline.GetGraphicsPipeline());
+
+    // vkCmdPushConstants(cmdBuffer, m_pipeline.GetLayout(),
+    //                    VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(PushConstants),
+    //                    &pc);
 
     VkExtent2D extent = m_swapchain.GetExtent();
     VkRect2D scissor = {{0, 0}, extent};
