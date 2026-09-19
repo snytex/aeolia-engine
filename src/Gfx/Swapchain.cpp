@@ -68,7 +68,7 @@ namespace vaeron::gfx
   {
     VkPhysicalDevice physicalDevice = m_context.GetPhysicalDevice();
     VkSurfaceKHR surface = m_context.GetSurface();
-    GLFWwindow* window = m_window.Get();
+    GLFWwindow* window = m_window.GetWindow();
 
     VkSurfaceCapabilitiesKHR capabilities{};
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface,
@@ -210,14 +210,30 @@ namespace vaeron::gfx
   void Swapchain::Recreate()
   {
     VkDevice device = m_context.GetDevice();
+    vkDeviceWaitIdle(device);
 
-    for (int i = 0; i < kMaxFramesInFlight; ++i)
-    {
-      // TODO finish
-    }
+    Cleanup();
+
+    CreateSwapchain(m_config);
+    CreateImageViews();
+    CreateSyncObjects();
   }
 
   void Swapchain::Cleanup()
   {
+    VkDevice device = m_context.GetDevice();
+    vkDeviceWaitIdle(device);
+
+    for (auto& sem : m_renderFinished)
+    {
+      vkDestroySemaphore(device, sem, nullptr);
+    }
+
+    for (auto& iv : m_swapchainImageViews)
+    {
+      vkDestroyImageView(device, iv, nullptr);
+    }
+
+    vkDestroySwapchainKHR(device, m_swapchain, nullptr);
   }
 } // namespace vaeron::gfx

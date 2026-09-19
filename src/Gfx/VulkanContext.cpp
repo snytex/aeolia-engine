@@ -7,14 +7,14 @@
  * prohibited.
  */
 
-#define IMGUI_IMPL_VULKAN_USE_VOLK
 #define VOLK_IMPLEMENTATION
+#define GLFW_INCLUDE_VULKAN
+
 #include "VulkanContext.h"
 #include "Core/Window.h"
 #include "Core/VulkanCheck.h"
 #include "Utils/Logger.h"
 
-#define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 #include <stdexcept>
 #include <vector>
@@ -146,7 +146,8 @@ namespace vaeron::gfx
   }
 
   // Class methods
-  VkContext::VkContext(Window& window) : m_window(window.Get())
+  VkContext::VkContext(Window& window)
+      : m_glfwWindow(window.GetWindow()), m_window(window)
   {
     InitVulkan();
   }
@@ -219,7 +220,7 @@ namespace vaeron::gfx
   void VkContext::CreateSurface()
   {
     VK_CHECK(
-        glfwCreateWindowSurface(m_instance, m_window, nullptr, &m_surface));
+        glfwCreateWindowSurface(m_instance, m_glfwWindow, nullptr, &m_surface));
     spdlog::info("Surface created at {}", fmt::ptr(m_surface));
   }
 
@@ -321,5 +322,13 @@ namespace vaeron::gfx
     }
 
     return idx;
+  }
+
+  void VkContext::Cleanup()
+  {
+    vkDestroyDevice(m_device, nullptr);
+    vkDestroySurfaceKHR(m_instance, m_surface, nullptr);
+    vkDestroyDebugUtilsMessengerEXT(m_instance, m_debugMessenger, nullptr);
+    vkDestroyInstance(m_instance, nullptr);
   }
 } // namespace vaeron::gfx

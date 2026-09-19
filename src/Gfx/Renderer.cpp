@@ -66,7 +66,6 @@ namespace vaeron::gfx
                      Pipeline& pipeline)
       : m_context(context), m_swapchain(swapchain), m_pipeline(pipeline)
   {
-    spdlog::warn("Constructor called!");
     m_frames.reserve(kMaxFramesInFlight);
 
     for (int i = 0; i < kMaxFramesInFlight; ++i)

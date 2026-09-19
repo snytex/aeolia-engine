@@ -9,15 +9,17 @@
 
 #include "Application.h"
 
-Application::Application(Window& window, VkContext& context,
-                         Swapchain& swapchain, Pipeline& pipeline,
-                         Renderer& renderer)
-    : m_window(window), m_context(context), m_swapchain(swapchain),
-      m_pipeline(pipeline), m_renderer(renderer)
+Application::Application(vaeron::core::EngineSpecification& engineSpecs)
+    : m_engine(engineSpecs)
+{
+}
+
+Application::~Application()
 {
 }
 
 void Application::Run()
 {
-  m_context.InitVulkan();
+  m_engine.Init();
+  m_engine.Run();
 }

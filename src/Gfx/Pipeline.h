@@ -45,7 +45,7 @@ namespace vaeron::gfx
                       PipelineConfig& config);
     ~Pipeline();
 
-    Pipeline(const Pipeline&) = delete;
+    explicit Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;
 
     [[nodiscard]] VkPipeline GetGraphicsPipeline() const noexcept
@@ -69,6 +69,7 @@ namespace vaeron::gfx
     void CreateComputePipeline();
     void CreateRayTracingPipeline();
     void BuildPipeline();
+    void Cleanup();
 
     VkContext& m_context;
     Swapchain& m_swapchain;

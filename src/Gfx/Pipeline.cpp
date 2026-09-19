@@ -198,4 +198,8 @@ namespace vaeron::gfx
       CreateGraphicsPipeline();
     }
   }
+
+  void Pipeline::Cleanup()
+  {
+  }
 } // namespace vaeron::gfx

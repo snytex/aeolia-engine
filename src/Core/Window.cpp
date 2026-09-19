@@ -11,7 +11,7 @@
 #include "Utils/Logger.h"
 #include <cstdio>
 
-Window::Window(uint32_t width, uint32_t height, const char* title)
+Window::Window(uint32_t width, uint32_t height, std::string title)
 
 {
   glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
@@ -25,7 +25,8 @@ Window::Window(uint32_t width, uint32_t height, const char* title)
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
   glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
 
-  m_window = glfwCreateWindow((int)width, (int)height, title, nullptr, nullptr);
+  m_window = glfwCreateWindow((int)width, (int)height, title.c_str(), nullptr,
+                              nullptr);
   if (m_window == nullptr)
   {
     fprintf(stderr, "glfwCreateWindow() failed");

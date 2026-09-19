@@ -67,13 +67,13 @@ namespace vaeron::gfx
     {
       return static_cast<uint32_t>(m_swapchainImages.size());
     }
-    [[nodiscard]] VkImageView GetImageView(uint32_t i) const noexcept
+    [[nodiscard]] VkImageView GetImageView(uint32_t index) const noexcept
     {
-      return m_swapchainImageViews[i];
+      return m_swapchainImageViews[index];
     }
-    [[nodiscard]] VkImage GetImage(uint32_t i) const noexcept
+    [[nodiscard]] VkImage GetImage(uint32_t index) const noexcept
     {
-      return m_swapchainImages[i];
+      return m_swapchainImages[index];
     }
     [[nodiscard]] VkSemaphore GetRenderFinished(uint32_t index) const noexcept
     {

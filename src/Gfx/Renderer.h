@@ -39,6 +39,15 @@ namespace vaeron::gfx
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
+    [[nodiscard]] VkCommandPool GetActiveCommandPool() const noexcept
+    {
+      return m_frames[m_frameIndex].commandPool;
+    }
+    [[nodiscard]] VkCommandBuffer GetActiveCommandBuffer() const noexcept
+    {
+      return m_frames[m_frameIndex].commandBuffer;
+    }
+
     void Run();
 
   private:

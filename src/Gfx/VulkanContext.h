@@ -9,6 +9,7 @@
 
 #pragma once
 #include "Utils/Logger.h"
+
 #include <volk.h>
 #include <GLFW/glfw3.h>
 #include <vector>
@@ -106,8 +107,10 @@ namespace vaeron::gfx
     void CreateSurface();
     void PickPhysicalDevice();
     void CreateDevice();
+    void Cleanup();
 
-    GLFWwindow* m_window = nullptr;
+    GLFWwindow* m_glfwWindow = nullptr;
+    Window& m_window;
     VkInstance m_instance = VK_NULL_HANDLE;
     VkDebugUtilsMessengerEXT m_debugMessenger = VK_NULL_HANDLE;
     VkSurfaceKHR m_surface = VK_NULL_HANDLE;

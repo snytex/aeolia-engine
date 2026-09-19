@@ -8,16 +8,24 @@
  */
 
 #pragma once
+
 #define GLFW_INCLUDE_VULKAN
+
 #include <GLFW/glfw3.h>
+#include <string>
 
 class Window
 {
 public:
-  explicit Window(uint32_t width, uint32_t height, const char* title);
+  explicit Window(uint32_t width, uint32_t height, std::string title);
   ~Window();
 
-  [[nodiscard]] GLFWwindow* Get() const noexcept
+  [[deprecated("Use 'GetWindow()' instead")]] [[nodiscard]] GLFWwindow*
+  Get() const noexcept
+  {
+    return m_window;
+  }
+  [[nodiscard]] GLFWwindow* GetWindow() const noexcept
   {
     return m_window;
   }

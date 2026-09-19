@@ -8,11 +8,7 @@
  */
 
 #pragma once
-#include "Gfx/Renderer.h"
-#include "Gfx/Pipeline.h"
-#include "Gfx/Swapchain.h"
-#include "Gfx/VulkanContext.h"
-#include "Core/Window.h"
+#include "Core/Engine.h"
 
 using namespace vaeron::gfx;
 
@@ -20,16 +16,11 @@ class Application
 {
 public:
   Application() = delete;
-  explicit Application(Window& window, VkContext& context, Swapchain& swapchain,
-                       Pipeline& pipeline, Renderer& renderer);
+  explicit Application(vaeron::core::EngineSpecification& engineSpecs);
   ~Application();
 
-  auto Run() -> void;
+  void Run();
 
 private:
-  Window& m_window;
-  VkContext& m_context;
-  Swapchain& m_swapchain;
-  Pipeline& m_pipeline;
-  Renderer& m_renderer;
+  vaeron::core::Engine m_engine;
 };
