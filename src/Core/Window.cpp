@@ -14,7 +14,9 @@
 Window::Window(uint32_t width, uint32_t height, std::string title)
 
 {
+#ifdef PLATFORM_X11
   glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+#endif
 
   if (!glfwInit())
   {
@@ -33,7 +35,7 @@ Window::Window(uint32_t width, uint32_t height, std::string title)
     exit(EXIT_FAILURE);
   }
 
-  spdlog::info("Window created at {}", fmt::ptr(m_window));
+  vaeron::logger::Get("Glfw")->info("Window created at {}", fmt::ptr(m_window));
 }
 
 Window::~Window()
@@ -44,11 +46,4 @@ Window::~Window()
 
 void Window::Run()
 {
-  glfwShowWindow(m_window);
-
-  spdlog::info("Entering window loop");
-  while (!glfwWindowShouldClose(m_window))
-  {
-    glfwPollEvents();
-  }
 }

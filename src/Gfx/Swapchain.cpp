@@ -150,7 +150,7 @@ namespace vaeron::gfx
     ci.presentMode = presentMode;
 
     std::vector<uint32_t> families = m_context.GetFamilies();
-    if (m_context.GetFamilies().size() == 1)
+    if (m_context.GetFamilies().size() == 2)
     {
       ci.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
       ci.queueFamilyIndexCount = 2;

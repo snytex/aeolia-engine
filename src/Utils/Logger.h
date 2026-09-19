@@ -22,10 +22,12 @@ namespace vaeron::logger
 
     consoleSink->set_pattern("[%T] [%^%l%$] [%n] %v");
 
+    auto glfw = std::make_shared<spdlog::logger>("Glfw", consoleSink);
     auto engine = std::make_shared<spdlog::logger>("Engine", consoleSink);
     auto renderer = std::make_shared<spdlog::logger>("Renderer", consoleSink);
     auto vulkan = std::make_shared<spdlog::logger>("Vulkan", consoleSink);
 
+    spdlog::register_logger(glfw);
     spdlog::register_logger(engine);
     spdlog::register_logger(renderer);
     spdlog::register_logger(vulkan);

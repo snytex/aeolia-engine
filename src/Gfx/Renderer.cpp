@@ -18,7 +18,6 @@ namespace
 {
   Frame::Frame(vaeron::gfx::VkContext& context)
   {
-
     VkDevice device = context.GetDevice();
 
     vaeron::logger::Get("Renderer")->info("=== PASS {} ===", framePassIndex);
@@ -177,6 +176,7 @@ namespace vaeron::gfx
 
     vkCmdSetScissor(cmdBuffer, 0, 1, &scissor);
     vkCmdSetViewport(cmdBuffer, 0, 1, &viewport);
+
     vkCmdDraw(cmdBuffer, 3, 1, 0, 0);
 
     vkCmdEndRendering(cmdBuffer);
