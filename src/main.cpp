@@ -47,11 +47,13 @@ int main(int argc, char** argv)
   Pipeline pipeline(context, swapchain, pipelineConfig);
   Renderer renderer(context, swapchain, pipeline);
 
+  VkDevice device = context.GetDevice();
+
   while (!window.ShouldClose())
   {
     window.PollEvents();
     renderer.Run();
   }
-  // vkDeviceWaitIdle();
+  vkDeviceWaitIdle(device);
   return 0;
 }

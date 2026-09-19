@@ -98,17 +98,16 @@ namespace vaeron::gfx
     vkWaitForFences(device, 1, &inFlight, VK_TRUE, UINT64_MAX);
     vkResetFences(device, 1, &inFlight);
 
-    uint32_t imageIndex;
     VkResult r =
         vkAcquireNextImageKHR(device, m_swapchain.GetSwapchain(), UINT64_MAX,
-                              imageAvailable, VK_NULL_HANDLE, &imageIndex);
+                              imageAvailable, VK_NULL_HANDLE, &m_imageIndex);
 
     if (r == VK_ERROR_OUT_OF_DATE_KHR)
     {
       // recreate swapchain
     }
 
-    VkImage image = m_swapchain.GetImage(imageIndex);
+    VkImage image = m_swapchain.GetImage(m_imageIndex);
 
     // 3. record
     vkResetCommandBuffer(cmdBuffer, 0);
@@ -149,7 +148,7 @@ namespace vaeron::gfx
 
     VkRenderingAttachmentInfo colorInfo{
         VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-    colorInfo.imageView = m_swapchain.GetImageView(imageIndex);
+    colorInfo.imageView = m_swapchain.GetImageView(m_imageIndex);
     colorInfo.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
     colorInfo.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
     colorInfo.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -192,11 +191,10 @@ namespace vaeron::gfx
   void Renderer::PresentFrame()
   {
     VkSwapchainKHR swapchain = m_swapchain.GetSwapchain();
-
     VkSemaphore renderFinished = m_swapchain.GetRenderFinished(m_imageIndex);
 
     VkSemaphoreSubmitInfo waitInfo{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
-    waitInfo.semaphore = m_imageAvailable[m_frameIndex];
+    waitInfo.semaphore = m_frames[m_frameIndex].imageAvailable;
     waitInfo.stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
 
     VkSemaphoreSubmitInfo signalInfo{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
@@ -205,7 +203,7 @@ namespace vaeron::gfx
 
     VkCommandBufferSubmitInfo cmdInfo{
         VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};
-    cmdInfo.commandBuffer = m_frames[m_imageIndex].commandBuffer;
+    cmdInfo.commandBuffer = m_frames[m_frameIndex].commandBuffer;
 
     VkSubmitInfo2 submitInfo{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
     submitInfo.commandBufferInfoCount = 1;
@@ -225,5 +223,7 @@ namespace vaeron::gfx
     presentInfo.pImageIndices = &m_imageIndex;
 
     VkResult r = vkQueuePresentKHR(m_context.GetPresentQueue(), &presentInfo);
+
+    m_frameIndex = (m_frameIndex + 1) % kMaxFramesInFlight;
   }
 }; // namespace vaeron::gfx

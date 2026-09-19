@@ -50,8 +50,7 @@ namespace vaeron::gfx
     Pipeline& m_pipeline;
 
     int m_frameIndex = 0;
-    uint32_t m_imageIndex;
+    uint32_t m_imageIndex = 0;
     std::vector<Frame> m_frames;
-    std::vector<VkSemaphore> m_imageAvailable;
   };
 } // namespace vaeron::gfx
