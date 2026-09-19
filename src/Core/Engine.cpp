@@ -24,7 +24,8 @@ namespace vaeron::core
     {
       std::cout << ch;
     }
-    std::cout << std::endl;
+    std::cout << std::endl << std::endl;
+    vaeron::logger::Get("Engine")->info("Initialized successfully");
   }
 
   Engine::~Engine()
