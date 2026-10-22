@@ -13,6 +13,7 @@
 #include "Gfx/Swapchain.h"
 #include "Gfx/Pipeline.h"
 #include "Gfx/Renderer.h"
+#include "Gfx/ShaderRegistry.h"
 
 #include "Core/Window.h"
 #include "Utils/Logger.h"
@@ -20,7 +21,7 @@
 #include <string>
 #include <string_view>
 
-#include <string_view>
+#include <optional>
 
 static constexpr std::string_view kVaeronArt = R"(
   _   __                         ____          _         
@@ -31,36 +32,5 @@ static constexpr std::string_view kVaeronArt = R"(
 
 namespace vaeron::core
 {
-  struct EngineSpecification
-  {
-    std::string name = "Vaeron Engine";
-    uint32_t version = VK_MAKE_VERSION(1, 0, 0);
-  };
 
-  class Engine
-  {
-  public:
-    explicit Engine(const EngineSpecification& specs);
-    ~Engine();
-
-    void Init();
-    void Run();
-
-  private:
-    vaeron::gfx::ShaderModuleInfo vs = {.path = "./shaders/Main.vert.spv",
-                                        .stage = VK_SHADER_STAGE_VERTEX_BIT};
-
-    vaeron::gfx::ShaderModuleInfo fs = {.path = "./shaders/Main.frag.spv",
-                                        .stage = VK_SHADER_STAGE_FRAGMENT_BIT};
-
-    vaeron::gfx::PipelineConfig m_pipelineConfig = {
-        .shaders = std::vector<vaeron::gfx::ShaderModuleInfo>{vs, fs}};
-
-    Window m_window;
-    vaeron::gfx::VkContext m_context;
-    vaeron::gfx::Swapchain m_swapchain;
-    vaeron::gfx::SwapchainConfig m_swapchainConfig;
-    vaeron::gfx::Pipeline m_pipeline;
-    vaeron::gfx::Renderer m_renderer;
-  };
 } // namespace vaeron::core

@@ -48,7 +48,7 @@ namespace vaeron::gfx
      */
     explicit Swapchain(Window& window, VkContext& context,
                        SwapchainConfig config);
-    ~Swapchain();
+    virtual ~Swapchain();
     // Delete copy operations to prevent handle duplication
     Swapchain(const Swapchain&) = delete;
     Swapchain& operator=(const Swapchain&) = delete;

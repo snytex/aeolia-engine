@@ -39,53 +39,35 @@ namespace vaeron::gfx
      * @param engine Reference to the engine wrapper
      */
     explicit VkContext(Window& window);
-    ~VkContext();
+    virtual ~VkContext();
 
     VkContext(const VkContext&) = delete;
     VkContext& operator=(const VkContext&) = delete;
 
-    [[nodiscard]] VkInstance GetInstance() const
-    {
-      return m_instance;
-    }
+    [[nodiscard]] VkInstance GetInstance() const { return m_instance; }
     [[nodiscard]] VkDebugUtilsMessengerEXT GetDebugMessenger() const
     {
       return m_debugMessenger;
     }
-    [[nodiscard]] VkSurfaceKHR GetSurface() const
-    {
-      return m_surface;
-    }
+    [[nodiscard]] VkSurfaceKHR GetSurface() const { return m_surface; }
     [[nodiscard]] VkPhysicalDevice GetPhysicalDevice() const
     {
       return m_physicalDevice;
     }
-    [[nodiscard]] VkDevice GetDevice() const
-    {
-      return m_device;
-    }
+    [[nodiscard]] VkDevice GetDevice() const { return m_device; }
     [[nodiscard]] std::vector<uint32_t> GetFamilies() const
     {
       if (m_graphicsFamily == m_presentFamily)
         return {m_graphicsFamily};
       return {m_graphicsFamily, m_presentFamily};
     }
-    [[nodiscard]] VkQueue GetGraphicsQueue() const
-    {
-      return m_graphicsQueue;
-    }
-    [[nodiscard]] VkQueue GetPresentQueue() const
-    {
-      return m_presentQueue;
-    }
+    [[nodiscard]] VkQueue GetGraphicsQueue() const { return m_graphicsQueue; }
+    [[nodiscard]] VkQueue GetPresentQueue() const { return m_presentQueue; }
     [[nodiscard]] uint32_t GetGraphicsFamily() const
     {
       return m_graphicsFamily;
     }
-    [[nodiscard]] uint32_t GetPresentFamily() const
-    {
-      return m_presentFamily;
-    }
+    [[nodiscard]] uint32_t GetPresentFamily() const { return m_presentFamily; }
 
     struct QueueIndices
     {

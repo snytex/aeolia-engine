@@ -26,17 +26,17 @@ namespace vaeron::logger
     auto engine = std::make_shared<spdlog::logger>("Engine", consoleSink);
     auto renderer = std::make_shared<spdlog::logger>("Renderer", consoleSink);
     auto vulkan = std::make_shared<spdlog::logger>("Vulkan", consoleSink);
+    auto shaderRegistry =
+        std::make_shared<spdlog::logger>("ShaderRegistry", consoleSink);
 
     spdlog::register_logger(glfw);
     spdlog::register_logger(engine);
     spdlog::register_logger(renderer);
     spdlog::register_logger(vulkan);
+    spdlog::register_logger(shaderRegistry);
   }
 
-  inline void Shutdown()
-  {
-    spdlog::shutdown();
-  }
+  inline void Shutdown() { spdlog::shutdown(); }
 
   inline std::shared_ptr<spdlog::logger> Get(const char* name)
   {

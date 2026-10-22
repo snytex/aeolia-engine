@@ -11,202 +11,161 @@
 #include "Core/VulkanCheck.h"
 
 #include <fstream>
+
+#ifdef __linux__
+
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <fcntl.h>
+
+#endif
+
 #include <stdexcept>
 #include <glm/glm.hpp>
 
+constexpr uint32_t kDynamicStateCount = 2;
+
 namespace vaeron::gfx
 {
-  Pipeline::Pipeline(VkContext& context, Swapchain& swapchain,
-                     PipelineConfig& config)
-      : m_context(context), m_swapchain(swapchain), m_config(config)
+  Pipeline::Pipeline(VkPipeline rawHandle, VkDevice device)
+      : m_handle(rawHandle), m_device(device)
   {
-    LoadShaderModules();
-    CreatePipelineLayout();
-    CreateGraphicsPipeline();
   }
 
   Pipeline::~Pipeline()
   {
+    if (m_handle != VK_NULL_HANDLE)
+      vkDestroyPipeline(m_device, m_handle, nullptr);
   }
 
-  // TODO (maybe): use something faster than std::fstream (os-dependent)
-  void Pipeline::LoadShaderModules()
+  Pipeline::Pipeline(Pipeline&& other) noexcept
+      : m_handle(other.m_handle), m_device(other.m_device)
   {
-    auto& shaders = m_config.shaders;
-
-    for (auto& shader : shaders)
-    {
-      std::ifstream inFile(shader.path, std::ios::ate | std::ios::binary);
-
-      if (!inFile.is_open())
-        throw std::runtime_error("failed to open file: " + shader.path);
-
-      size_t codeSize = static_cast<size_t>(inFile.tellg());
-
-      shader.code.resize(codeSize);
-
-      inFile.seekg(0);
-      inFile.read(shader.code.data(), static_cast<std::streamsize>(codeSize));
-    }
+    other.m_handle = VK_NULL_HANDLE;
+    other.m_device = VK_NULL_HANDLE;
   }
 
-  void Pipeline::CreatePipelineLayout()
+  Pipeline& Pipeline::operator=(Pipeline&& other) noexcept
   {
-    VkPipelineLayoutCreateInfo ci{
-        VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
-    ci.setLayoutCount = static_cast<uint32_t>(m_config.setLayouts.size());
-    ci.pSetLayouts = m_config.setLayouts.data();
-    ci.pushConstantRangeCount =
-        static_cast<uint32_t>(m_config.pushConstants.size());
-    ci.pPushConstantRanges = m_config.pushConstants.data();
-    VK_CHECK(vkCreatePipelineLayout(m_context.GetDevice(), &ci, nullptr,
-                                    &m_pipelineLayout));
-    vaeron::logger::Get("Vulkan")->info("Pipeline layout created at {}",
-                                        fmt::ptr(m_pipelineLayout));
+    if (this == &other)
+      return *this;
+
+    if (this->m_handle != VK_NULL_HANDLE)
+      vkDestroyPipeline(this->m_device, this->m_handle, nullptr);
+
+    this->m_handle = other.m_handle;
+    this->m_device = other.m_device;
+
+    other.m_handle = VK_NULL_HANDLE;
+    other.m_device = VK_NULL_HANDLE;
+
+    return *this;
   }
 
-  void Pipeline::CreateGraphicsPipeline()
+  PipelineFactory::PipelineFactory(VkDevice device,
+                                   ShaderRegistry& shaderRegistry)
+      : m_device(device), m_shaderRegistry(shaderRegistry)
   {
-    for (auto& shader : m_config.shaders)
-    {
-      if (shader.code.empty())
-      {
-        vaeron::logger::Get("Vulkan")->info("Skipping empty shader: {}",
-                                            shader.path);
-        continue;
-      }
+  }
 
-      VkShaderModuleCreateInfo ci{VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
-      ci.codeSize = static_cast<uint32_t>(shader.code.size());
-      ci.pCode = reinterpret_cast<uint32_t*>(shader.code.data());
+  Pipeline
+  PipelineFactory::CreateGraphicsPipeline(const GraphicsPipelineConfig& config)
+  {
 
-      if (shader.stage & VK_SHADER_STAGE_VERTEX_BIT)
-      {
-        VK_CHECK(vkCreateShaderModule(m_context.GetDevice(), &ci, nullptr,
-                                      &m_vertexShaderModule));
-        vaeron::logger::Get("Vulkan")->info(
-            "Vertex shader module created at {}",
-            fmt::ptr(m_vertexShaderModule));
-        continue;
-      }
-      else if (shader.stage & VK_SHADER_STAGE_FRAGMENT_BIT)
-      {
-        VK_CHECK(vkCreateShaderModule(m_context.GetDevice(), &ci, nullptr,
-                                      &m_fragmentShaderModule));
-        vaeron::logger::Get("Vulkan")->info(
-            "Fragment shader module created at {}",
-            fmt::ptr(m_fragmentShaderModule));
-        continue;
-        ;
-      }
-    }
+    VkPipelineRenderingCreateInfo renderingInfo{};
+    renderingInfo.colorAttachmentCount = 1;
+    renderingInfo.pColorAttachmentFormats = &config.colorAttachmentFormat;
+    renderingInfo.depthAttachmentFormat = config.depthAttachmentFormat;
 
-    VkPipelineShaderStageCreateInfo shaderStages[2]{};
-
-    shaderStages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    shaderStages[0].flags = 0;
-    shaderStages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
-    shaderStages[0].module = m_vertexShaderModule;
-    shaderStages[0].pName = "main";
-    shaderStages[0].pSpecializationInfo = nullptr;
-
-    shaderStages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    shaderStages[1].flags = 0;
-    shaderStages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-    shaderStages[1].module = m_fragmentShaderModule;
-    shaderStages[1].pName = "main";
-    shaderStages[1].pSpecializationInfo = nullptr;
-
-    VkPipelineViewportStateCreateInfo vs{
-        VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
-    vs.viewportCount = 1;
-    vs.scissorCount = 1;
-
-    VkPipelineVertexInputStateCreateInfo vi{
-        VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
-    vi.vertexAttributeDescriptionCount = 0;
-    vi.vertexBindingDescriptionCount = 0;
-
-    VkPipelineColorBlendAttachmentState blendAttachment;
-    blendAttachment.blendEnable = VK_FALSE;
-    blendAttachment.colorWriteMask =
+    VkPipelineColorBlendAttachmentState colorAttachment{};
+    colorAttachment.blendEnable = config.blendEnable;
+    colorAttachment.colorWriteMask =
         VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
         VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
 
-    VkPipelineInputAssemblyStateCreateInfo ia{
-        VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};
-    ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN;
-
-    VkPipelineColorBlendStateCreateInfo bs{
+    VkPipelineColorBlendStateCreateInfo blendState{
         VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
-    bs.attachmentCount = 1;
-    bs.pAttachments = &blendAttachment;
+    blendState.attachmentCount = 1;
+    blendState.pAttachments = &colorAttachment;
 
-    VkPipelineRasterizationStateCreateInfo rs{
-        VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
-    rs.polygonMode = VK_POLYGON_MODE_FILL;
-    rs.cullMode = VK_CULL_MODE_NONE;
-    rs.frontFace = VK_FRONT_FACE_CLOCKWISE;
-    rs.lineWidth = 1.0f;
-
-    VkPipelineMultisampleStateCreateInfo ms{
-        VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
-    ms.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
-
-    VkPipelineDepthStencilStateCreateInfo ss{
+    VkPipelineDepthStencilStateCreateInfo stencilState{
         VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};
-    ss.depthTestEnable = VK_FALSE;
-    ss.depthWriteEnable = VK_FALSE;
-    ss.depthCompareOp = VK_COMPARE_OP_LESS;
-    ss.maxDepthBounds = 1.0f;
+    stencilState.depthTestEnable = config.depthTestEnable;
+    stencilState.depthWriteEnable = config.depthWriteEnable;
+    stencilState.maxDepthBounds = 1.0f;
+    stencilState.depthCompareOp = VK_COMPARE_OP_LESS;
 
-    VkDynamicState dynamics[] = {VK_DYNAMIC_STATE_VIEWPORT,
-                                 VK_DYNAMIC_STATE_SCISSOR};
-    VkPipelineDynamicStateCreateInfo ds{
+    VkPipelineInputAssemblyStateCreateInfo assemblyState{
+        VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};
+    assemblyState.topology = config.topology;
+
+    VkPipelineVertexInputStateCreateInfo inputState{
+        VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};
+    inputState.vertexAttributeDescriptionCount = 0;
+    inputState.pVertexAttributeDescriptions = nullptr;
+    inputState.vertexBindingDescriptionCount = 0;
+    inputState.pVertexBindingDescriptions = nullptr;
+
+    VkPipelineMultisampleStateCreateInfo sampleState{
+        VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
+    sampleState.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    sampleState.sampleShadingEnable = VK_FALSE;
+    sampleState.minSampleShading = 1.0f;
+    sampleState.pSampleMask = nullptr;
+    sampleState.alphaToCoverageEnable = VK_FALSE;
+    sampleState.alphaToOneEnable = VK_FALSE;
+
+    VkPipelineRasterizationStateCreateInfo rasterizationState{
+        VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
+    rasterizationState.cullMode = config.cullMode;
+    rasterizationState.polygonMode = config.polygonMode;
+    rasterizationState.lineWidth = 1.0f;
+    rasterizationState.frontFace = VK_FRONT_FACE_CLOCKWISE;
+
+    const VkDynamicState dynamics[kDynamicStateCount] = {
+        VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_VIEWPORT};
+
+    VkPipelineDynamicStateCreateInfo dynamicState{
         VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO};
-    ds.dynamicStateCount = 2;
-    ds.pDynamicStates = dynamics;
+    dynamicState.dynamicStateCount = kDynamicStateCount;
+    dynamicState.pDynamicStates = dynamics;
 
-    const VkFormat format = m_swapchain.GetFormat();
+    VkPipelineViewportStateCreateInfo viewportState{
+        VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
+    viewportState.viewportCount = 1;
+    viewportState.scissorCount = 1;
 
-    VkPipelineRenderingCreateInfo rendering{
-        VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
-    rendering.colorAttachmentCount = 1;
-    rendering.pColorAttachmentFormats = &format;
-    rendering.depthAttachmentFormat = VK_FORMAT_UNDEFINED;
+    VkShaderModule vertexShader = m_shaderRegistry.Get(config.vertexShaderId);
+    VkShaderModule fragmentShader =
+        m_shaderRegistry.Get(config.fragmentShaderId);
 
-    VkGraphicsPipelineCreateInfo ci{
+    VkPipelineShaderStageCreateInfo stages[2]{};
+    stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stages[0].flags = 0;
+    stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
+    stages[0].pName = "main";
+    stages[0].module = vertexShader;
+    stages[0].pSpecializationInfo = nullptr;
+
+    VkGraphicsPipelineCreateInfo pipelineInfo{
         VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO};
-    ci.pNext = &rendering;
-    ci.pViewportState = &vs;
-    ci.pVertexInputState = &vi;
-    ci.pInputAssemblyState = &ia;
-    ci.pColorBlendState = &bs;
-    ci.pRasterizationState = &rs;
-    ci.pMultisampleState = &ms;
-    ci.pDepthStencilState = &ss;
-    ci.pDynamicState = &ds;
-    ci.renderPass = VK_NULL_HANDLE;
-    ci.stageCount = 2;
-    ci.pStages = shaderStages;
-    ci.layout = m_pipelineLayout;
+    pipelineInfo.pNext = &renderingInfo;
+    pipelineInfo.pColorBlendState = &blendState;
+    pipelineInfo.pDepthStencilState = &stencilState;
+    pipelineInfo.pInputAssemblyState = &assemblyState;
+    pipelineInfo.pVertexInputState = &inputState;
+    pipelineInfo.pMultisampleState = &sampleState;
+    pipelineInfo.pRasterizationState = &rasterizationState;
+    pipelineInfo.pDynamicState = &dynamicState;
+    pipelineInfo.pViewportState = &viewportState;
+    pipelineInfo.stageCount = 2;
+    pipelineInfo.pStages = stages;
 
-    VK_CHECK(vkCreateGraphicsPipelines(m_context.GetDevice(), VK_NULL_HANDLE, 1,
-                                       &ci, nullptr, &m_pipeline));
-    vaeron::logger::Get("Vulkan")->info("Graphics pipeline created at {}",
-                                        fmt::ptr(m_pipeline));
-  }
+    VkPipeline pipelineHandle = VK_NULL_HANDLE;
+    VK_CHECK(vkCreateGraphicsPipelines(m_device, nullptr, 1, &pipelineInfo,
+                                       nullptr, &pipelineHandle));
 
-  void Pipeline::BuildPipeline()
-  {
-    switch (m_type)
-    {
-    case PipelineType::PIPELINE_TYPE_GRAPHICS:
-      CreateGraphicsPipeline();
-    }
-  }
-
-  void Pipeline::Cleanup()
-  {
+    return Pipeline{pipelineHandle, m_device};
   }
 } // namespace vaeron::gfx
