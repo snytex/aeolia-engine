@@ -9,98 +9,71 @@
 
 #pragma once
 
-#include "Utils/Logger.h"
+#include <volk.h> // VK_NO_PROTOTYPES / GLFW_INCLUDE_NONE are set in CMake
+#include <cstdint>
+#include <functional>
+#include <span>
 
-#include <volk.h>
-#include <GLFW/glfw3.h>
-#include <vector>
+namespace vaeron::gfx {
 
-#define GRAPHICS_FAMILY 0
-#define PRESENT_FAMILY 1
+    struct QueueFamilies {
+        static constexpr uint32_t kInvalid = UINT32_MAX;
 
-class Window;
-class Engine;
+        uint32_t graphics = kInvalid;
+        uint32_t present  = kInvalid;
 
-namespace vaeron::gfx
-{
-  /**
-   * @brief Manages the vulkan core objects and their lifetimes
-   *
-   * The VkContext handles the instance, debug messenger, surface, physical
-   * device selection and the logical device
-   */
-  class VkContext
-  {
-  public:
-    /**
-     * @brief Construct a new context object and initialize the vulkan core
-     * resources
-     * @param window Reference to the OS window wrappre
-     * @param engine Reference to the engine wrapper
-     */
-    explicit VkContext(Window& window);
-    virtual ~VkContext();
-
-    VkContext(const VkContext&) = delete;
-    VkContext& operator=(const VkContext&) = delete;
-
-    [[nodiscard]] VkInstance GetInstance() const { return m_instance; }
-    [[nodiscard]] VkDebugUtilsMessengerEXT GetDebugMessenger() const
-    {
-      return m_debugMessenger;
-    }
-    [[nodiscard]] VkSurfaceKHR GetSurface() const { return m_surface; }
-    [[nodiscard]] VkPhysicalDevice GetPhysicalDevice() const
-    {
-      return m_physicalDevice;
-    }
-    [[nodiscard]] VkDevice GetDevice() const { return m_device; }
-    [[nodiscard]] std::vector<uint32_t> GetFamilies() const
-    {
-      if (m_graphicsFamily == m_presentFamily)
-        return {m_graphicsFamily};
-      return {m_graphicsFamily, m_presentFamily};
-    }
-    [[nodiscard]] VkQueue GetGraphicsQueue() const { return m_graphicsQueue; }
-    [[nodiscard]] VkQueue GetPresentQueue() const { return m_presentQueue; }
-    [[nodiscard]] uint32_t GetGraphicsFamily() const
-    {
-      return m_graphicsFamily;
-    }
-    [[nodiscard]] uint32_t GetPresentFamily() const { return m_presentFamily; }
-
-    struct QueueIndices
-    {
-      std::optional<uint32_t> graphics;
-      std::optional<uint32_t> present;
-      bool Complete() const
-      {
-        return graphics.has_value() && present.has_value();
-      }
+        [[nodiscard]] bool Complete() const noexcept { return graphics != kInvalid && present != kInvalid; }
     };
 
-    void InitVulkan();
-    bool DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface);
-    QueueIndices FindQueueFamilies(VkPhysicalDevice device,
-                                   VkSurfaceKHR surface);
+    struct VkContextDesc {
+        std::span<const char* const> instanceExtensions;
 
-  private:
-    void CreateInstance();
-    void SetupDebugMessenger();
-    void CreateSurface();
-    void PickPhysicalDevice();
-    void CreateDevice();
-    void Cleanup();
+        // Called once the instance exists. The returned surface is owned by VkContext.
+        std::function<VkSurfaceKHR(VkInstance)> createSurface;
 
-    GLFWwindow* m_glfwWindow = nullptr;
-    Window& m_window;
-    VkInstance m_instance = VK_NULL_HANDLE;
-    VkDebugUtilsMessengerEXT m_debugMessenger = VK_NULL_HANDLE;
-    VkSurfaceKHR m_surface = VK_NULL_HANDLE;
-    VkPhysicalDevice m_physicalDevice = VK_NULL_HANDLE;
-    VkDevice m_device = VK_NULL_HANDLE;
-    uint32_t m_graphicsFamily = 0, m_presentFamily = 0;
-    VkQueue m_graphicsQueue = VK_NULL_HANDLE;
-    VkQueue m_presentQueue = VK_NULL_HANDLE;
-  };
+#ifdef NDEBUG
+        bool enableValidation = false;
+#else
+        bool enableValidation = true;
+#endif
+    };
+
+    class VkContext {
+    public:
+        explicit VkContext(const VkContextDesc& desc);
+        ~VkContext();
+
+        VkContext(const VkContext&)            = delete;
+        VkContext& operator=(const VkContext&) = delete;
+        VkContext(VkContext&& other) noexcept;
+        VkContext& operator=(VkContext&& other) noexcept;
+
+        [[nodiscard]] VkInstance           Instance() const noexcept { return instance_; }
+        [[nodiscard]] VkSurfaceKHR         Surface() const noexcept { return surface_; }
+        [[nodiscard]] VkPhysicalDevice     PhysicalDevice() const noexcept { return physicalDevice_; }
+        [[nodiscard]] VkDevice             Device() const noexcept { return device_; }
+        [[nodiscard]] VkQueue              GraphicsQueue() const noexcept { return graphicsQueue_; }
+        [[nodiscard]] VkQueue              PresentQueue() const noexcept { return presentQueue_; }
+        [[nodiscard]] const QueueFamilies& Families() const noexcept { return families_; }
+
+    private:
+        void CreateInstance(std::span<const char* const> extensions, bool validation);
+        void CreateDebugMessenger();
+        void PickPhysicalDevice();
+        void CreateDevice();
+        void Destroy() noexcept;
+
+        [[nodiscard]] QueueFamilies FindQueueFamilies(VkPhysicalDevice device) const;
+        [[nodiscard]] bool          IsDeviceSuitable(VkPhysicalDevice device) const;
+
+        VkInstance               instance_       = VK_NULL_HANDLE;
+        VkDebugUtilsMessengerEXT debugMessenger_ = VK_NULL_HANDLE;
+        VkSurfaceKHR             surface_        = VK_NULL_HANDLE;
+        VkPhysicalDevice         physicalDevice_ = VK_NULL_HANDLE; // not owned, no destroy
+        VkDevice                 device_         = VK_NULL_HANDLE;
+        VkQueue                  graphicsQueue_  = VK_NULL_HANDLE; // owned by device_
+        VkQueue                  presentQueue_   = VK_NULL_HANDLE; // owned by device_
+        QueueFamilies            families_;
+    };
+
 } // namespace vaeron::gfx

@@ -7,333 +7,282 @@
  * prohibited.
  */
 
-#define VOLK_IMPLEMENTATION
-#define GLFW_INCLUDE_VULKAN
-
-#include "VulkanContext.h"
-#include "Core/Window.h"
-#include "Core/VulkanCheck.h"
-#include "Utils/Logger.h"
+#include <Gfx/VulkanContext.h>
+#include <Utils/VulkanCheck.h>
+#include <Utils/Logger.h>
 
 #include <GLFW/glfw3.h>
-#include <stdexcept>
-#include <vector>
-#include <cstring>
-#include <string>
+#include <iterator>
 #include <set>
-#include <optional>
+#include <string>
+#include <vector>
+#include <utility>
+#include <new>
 
-using f32 = float;
-using f64 = double;
-
-static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
-    VkDebugUtilsMessageSeverityFlagBitsEXT severity,
-    VkDebugUtilsMessageTypeFlagsEXT type,
-    const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData, void* pUserData)
-{
-  switch (severity)
-  {
-  case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
-    vaeron::logger::Get("Vulkan")->warn("{}", pCallbackData->pMessage);
-    break;
-
-  case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
-    vaeron::logger::Get("Vulkan")->error("{}", pCallbackData->pMessage);
-    break;
-
-  default:
-    break;
-  }
-
-  return VK_FALSE;
-}
-
-#if DEBUG
-constexpr bool kEnableValidation = true;
-#else
-constexpr bool kEnableValidation = false;
-#endif
+const std::vector<const char*> kInstanceExtensions = {
+    VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
+};
 
 const std::vector<const char*> kDeviceExtensions = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-    VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
 };
 
-const std::vector<const char*> kValidationLayers = {
-    "VK_LAYER_KHRONOS_validation"};
+constexpr static const char* kEnabledLayers[] = {
+    "VK_LAYER_KHRONOS_validation",
+};
 
-namespace vaeron::gfx
-{
-  static bool ValidationLayersAvailable()
-  {
-    uint32_t count = 0;
-    vkEnumerateInstanceLayerProperties(&count, nullptr);
-    std::vector<VkLayerProperties> available(count);
-    vkEnumerateInstanceLayerProperties(&count, available.data());
-    for (const char* wanted : kValidationLayers)
-    {
-      bool found = false;
+static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
+    VkDebugUtilsMessageSeverityFlagBitsEXT      severity,
+    VkDebugUtilsMessageTypeFlagsEXT             type,
+    const VkDebugUtilsMessengerCallbackDataEXT* data,
+    void*                                       userData
+) {
+    switch (severity) {
+        case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
+            vaeron::logger::Get("Vulkan")->warn("{}", data->pMessage);
+            break;
 
-      for (const auto& props : available)
-      {
-        if (strcmp(wanted, props.layerName) == 0)
-        {
-          found = true;
-          break;
+        case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
+            vaeron::logger::Get("Vulkan")->error("{}", data->pMessage);
+            break;
+
+        default:
+            break;
+    }
+    return VK_FALSE;
+}
+
+namespace vaeron::gfx {
+    VkContext::VkContext(const VkContextDesc& desc) {
+        VK_CHECK(volkInitialize());
+
+        CreateInstance(desc.instanceExtensions, desc.enableValidation);
+        if (desc.enableValidation)
+            CreateDebugMessenger();
+
+        surface_ = desc.createSurface(instance_);
+        CreateDevice();
+    }
+    VkContext::~VkContext() {
+        Destroy();
+    }
+
+    VkContext::VkContext(VkContext&& o) noexcept :
+        instance_      (std::exchange(o.instance_, VK_NULL_HANDLE)),
+        debugMessenger_(std::exchange(o.debugMessenger_, VK_NULL_HANDLE)),
+        surface_       (std::exchange(o.surface_, VK_NULL_HANDLE)),
+        physicalDevice_(std::exchange(o.physicalDevice_, VK_NULL_HANDLE)),
+        device_        (std::exchange(o.device_, VK_NULL_HANDLE)),
+        graphicsQueue_ (std::exchange(o.graphicsQueue_, VK_NULL_HANDLE)),
+        presentQueue_  (std::exchange(o.presentQueue_, VK_NULL_HANDLE)),
+        families_      (std::exchange(o.families_, {})) {}
+
+    VkContext& VkContext::operator=(VkContext&& o) noexcept {
+        if (this != &o) {
+            std::swap(instance_, o.instance_);
+            std::swap(debugMessenger_, o.debugMessenger_);
+            std::swap(surface_, o.surface_);
+            std::swap(physicalDevice_, o.physicalDevice_);
+            std::swap(device_, o.device_);
+            std::swap(graphicsQueue_, o.graphicsQueue_);
+            std::swap(presentQueue_, o.presentQueue_);
+            std::swap(families_, o.families_);
         }
-      }
-
-      if (!found)
-      {
-        vaeron::logger::Get("Vulkan")->error(
-            "Validation layers not installed. Continuing without.");
-        return false;
-      }
-    }
-    return true;
-  }
-
-  static VkDebugUtilsMessengerCreateInfoEXT DebugMessengerCreateInfo()
-  {
-    VkDebugUtilsMessengerCreateInfoEXT ci{
-        VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT};
-    ci.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
-                         VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
-    ci.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
-                     VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
-                     VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
-    ci.pfnUserCallback = DebugCallback;
-    return ci;
-  }
-
-  bool VkContext::DeviceSuitable(VkPhysicalDevice device, VkSurfaceKHR surface)
-  {
-
-    VkPhysicalDeviceProperties props{};
-    vkGetPhysicalDeviceProperties(device, &props);
-    if (props.apiVersion < VK_API_VERSION_1_3)
-      return false;
-
-    if (!VkContext::FindQueueFamilies(device, surface).Complete())
-      return false;
-
-    uint32_t extCount = 0;
-    vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, nullptr);
-    std::vector<VkExtensionProperties> exts(extCount);
-    vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount,
-                                         exts.data());
-    std::set<std::string> required(kDeviceExtensions.begin(),
-                                   kDeviceExtensions.end());
-
-    for (const auto& e : exts)
-      required.erase(e.extensionName);
-    if (!required.empty())
-      return false;
-
-    uint32_t fmtCount = 0, modeCount = 0;
-    vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &fmtCount, nullptr);
-    vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &modeCount,
-                                              nullptr);
-    if (fmtCount == 0 || modeCount == 0)
-      return false;
-
-    VkPhysicalDeviceVulkan13Features f13{
-        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
-    VkPhysicalDeviceFeatures2 f2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
-    f2.pNext = &f13;
-    vkGetPhysicalDeviceFeatures2(device, &f2);
-
-    return f13.dynamicRendering && f13.synchronization2;
-  }
-
-  // Class methods
-  VkContext::VkContext(Window& window)
-      : m_glfwWindow(window.GetWindow()), m_window(window)
-  {
-    InitVulkan();
-  }
-  VkContext::~VkContext() = default;
-
-  void VkContext::InitVulkan()
-  {
-    if (volkInitialize() != VK_SUCCESS)
-      throw std::runtime_error("Failed to initialize volk");
-
-    CreateInstance();
-    SetupDebugMessenger();
-    CreateSurface();
-    PickPhysicalDevice();
-    CreateDevice();
-  }
-
-  void VkContext::CreateInstance()
-  {
-    // Check whether the device supports Vulkan 1.3
-    uint32_t apiVersion = 0;
-    vkEnumerateInstanceVersion(&apiVersion);
-    if (apiVersion < VK_API_VERSION_1_3)
-      throw std::runtime_error("Vulkan 1.3 not supported on this machine");
-
-    VkApplicationInfo info{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-    info.pNext = nullptr;
-    info.pApplicationName = "AlloyEngine Test";
-    info.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
-
-    // TODO: get these from the Engine class itself
-    info.pEngineName = "Alloy Engine";
-    info.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-
-    info.apiVersion = VK_API_VERSION_1_3;
-
-    // enumerate instance extensions
-    uint32_t glfwExtCount = 0;
-    const char** glfwExts = glfwGetRequiredInstanceExtensions(&glfwExtCount);
-    std::vector<const char*> extensions(glfwExts, glfwExts + glfwExtCount);
-
-#ifdef DEBUG
-    extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
-#endif
-
-    VkInstanceCreateInfo ci{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
-    ci.pNext = nullptr;
-    ci.pApplicationInfo = &info;
-    ci.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
-    ci.ppEnabledExtensionNames = extensions.data();
-
-    ci.enabledLayerCount = static_cast<uint32_t>(kValidationLayers.size());
-    ci.ppEnabledLayerNames = kValidationLayers.data();
-
-    VK_CHECK(vkCreateInstance(&ci, nullptr, &m_instance));
-    vaeron::logger::Get("Vulkan")->info("Instance created at {}",
-                                        fmt::ptr(m_instance));
-    volkLoadInstance(m_instance);
-  }
-
-  void VkContext::SetupDebugMessenger()
-  {
-    if (!kEnableValidation)
-      return;
-    VkDebugUtilsMessengerCreateInfoEXT ci = DebugMessengerCreateInfo();
-    VK_CHECK(vkCreateDebugUtilsMessengerEXT(m_instance, &ci, nullptr,
-                                            &m_debugMessenger));
-    vaeron::logger::Get("Vulkan")->info("Debug Messenger created at {}",
-                                        fmt::ptr(m_debugMessenger));
-  }
-
-  void VkContext::CreateSurface()
-  {
-    VK_CHECK(
-        glfwCreateWindowSurface(m_instance, m_glfwWindow, nullptr, &m_surface));
-    vaeron::logger::Get("Vulkan")->info("Surface created at {}",
-                                        fmt::ptr(m_surface));
-  }
-
-  void VkContext::PickPhysicalDevice()
-  {
-    vaeron::logger::Get("Vulkan")->info("Enumerating physical devices");
-    uint32_t count = 0;
-    vkEnumeratePhysicalDevices(m_instance, &count, nullptr);
-    vaeron::logger::Get("Vulkan")->info("{} devices found", count);
-    std::vector<VkPhysicalDevice> devices(count);
-    vkEnumeratePhysicalDevices(m_instance, &count, devices.data());
-
-    for (const auto& device : devices)
-    {
-      if (!DeviceSuitable(device, m_surface))
-        continue;
-      VkPhysicalDeviceProperties props{};
-      vkGetPhysicalDeviceProperties(device, &props);
-
-      if (m_physicalDevice == VK_NULL_HANDLE ||
-          props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
-      {
-        m_physicalDevice = device;
-        if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
-          break;
-      }
+        return *this;
     }
 
-    if (m_physicalDevice == VK_NULL_HANDLE)
-      throw std::runtime_error("couldn't find any GPU compatible with dynamic "
-                               "rendering + synchronization2");
+    void VkContext::CreateInstance(std::span<const char* const> extensions, bool validation) {
+        uint32_t apiVersion = VK_API_VERSION_1_0;
+        vkEnumerateInstanceVersion(&apiVersion);
 
-    VkPhysicalDeviceProperties props{};
-    vkGetPhysicalDeviceProperties(m_physicalDevice, &props);
-    vaeron::logger::Get("Vulkan")->info("Selected GPU: {}", props.deviceName);
-  }
+        if (apiVersion < VK_API_VERSION_1_3) {
+            logger::Get("Vulkan")->error("Vulkan API version 1.3 required, but only version {} was found", apiVersion);
+        }
 
-  void VkContext::CreateDevice()
-  {
-    std::set<uint32_t> uniqueFamilies{m_graphicsFamily, m_presentFamily};
-    std::vector<VkDeviceQueueCreateInfo> queueInfos;
-    f32 priority = 1.0f;
-    for (uint32_t fam : uniqueFamilies)
-    {
-      VkDeviceQueueCreateInfo deviceQueueCI{
-          VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
-      deviceQueueCI.pNext = nullptr;
-      deviceQueueCI.queueCount = 1;
-      deviceQueueCI.pQueuePriorities = &priority;
-      deviceQueueCI.queueFamilyIndex = fam;
-      queueInfos.push_back(deviceQueueCI);
+        VkApplicationInfo applicationInfo{};
+        applicationInfo.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        applicationInfo.pApplicationName   = "Vaeron Sandbox";
+        applicationInfo.applicationVersion = VK_MAKE_VERSION(0, 1, 0);
+        applicationInfo.pEngineName        = "Vaeron";
+        applicationInfo.engineVersion      = VK_MAKE_VERSION(0, 1, 0);
+        applicationInfo.apiVersion         = VK_API_VERSION_1_3;
+
+        VkInstanceCreateInfo instanceCreateInfo{};
+        instanceCreateInfo.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+        instanceCreateInfo.pApplicationInfo        = &applicationInfo;
+        instanceCreateInfo.enabledExtensionCount   = static_cast<uint32_t>(extensions.size());
+        instanceCreateInfo.ppEnabledExtensionNames = extensions.data();
+        instanceCreateInfo.ppEnabledLayerNames     = kEnabledLayers;
+        instanceCreateInfo.enabledLayerCount       = std::size(kEnabledLayers);
+
+        VK_CHECK(vkCreateInstance(&instanceCreateInfo, nullptr, &instance_));
+        logger::Get("Vulkan")->info("Instance created at {}", fmt::ptr(instance_));
+
+        volkLoadInstance(instance_);
     }
 
-    VkPhysicalDeviceVulkan13Features f13{
-        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
-    f13.dynamicRendering = VK_TRUE;
-    f13.synchronization2 = VK_TRUE;
+    void VkContext::CreateDebugMessenger() {
+        VkDebugUtilsMessengerCreateInfoEXT debugUtilsMessengerCreateInfoEXT{};
+        debugUtilsMessengerCreateInfoEXT.sType       = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+        debugUtilsMessengerCreateInfoEXT.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
+            | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT;
+        debugUtilsMessengerCreateInfoEXT.messageSeverity =
+            VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+        debugUtilsMessengerCreateInfoEXT.pfnUserCallback = DebugCallback;
 
-    VkPhysicalDeviceFeatures2 f2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
-    f2.pNext = &f13;
-
-    VkDeviceCreateInfo ci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
-    ci.pNext = &f2;
-    ci.queueCreateInfoCount = static_cast<uint32_t>(queueInfos.size());
-    ci.pQueueCreateInfos = queueInfos.data();
-    ci.enabledExtensionCount = static_cast<uint32_t>(kDeviceExtensions.size());
-    ci.ppEnabledExtensionNames = kDeviceExtensions.data();
-
-    VK_CHECK(vkCreateDevice(m_physicalDevice, &ci, nullptr, &m_device));
-    vaeron::logger::Get("Vulkan")->info("Device created at {}",
-                                        fmt::ptr(m_device));
-    volkLoadDevice(m_device);
-    vkGetDeviceQueue(m_device, m_graphicsFamily, 0, &m_graphicsQueue);
-    vkGetDeviceQueue(m_device, m_presentFamily, 0, &m_presentQueue);
-  }
-
-  VkContext::QueueIndices VkContext::FindQueueFamilies(VkPhysicalDevice device,
-                                                       VkSurfaceKHR surface)
-  {
-    QueueIndices idx;
-    uint32_t count = 0;
-    vkGetPhysicalDeviceQueueFamilyProperties(device, &count, nullptr);
-    std::vector<VkQueueFamilyProperties> families(count);
-    vkGetPhysicalDeviceQueueFamilyProperties(device, &count, families.data());
-
-    for (uint32_t i = 0; i < count; ++i)
-    {
-      if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
-      {
-        idx.graphics = i;
-      }
-
-      VkBool32 present = VK_FALSE;
-      vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &present);
-
-      if (present == VK_TRUE)
-      {
-        idx.present = i;
-      }
+        VK_CHECK(
+            vkCreateDebugUtilsMessengerEXT(instance_, &debugUtilsMessengerCreateInfoEXT, nullptr, &debugMessenger_)
+        );
+        logger::Get("Vulkan")->info("Debug messenger created at {}", fmt::ptr(debugMessenger_));
     }
 
-    return idx;
-  }
+    QueueFamilies FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
+        if (surface == VK_NULL_HANDLE) {
+            logger::Get("Vulkan")->error("Tried to access surface, but it was never created");
+            return {};
+        }
 
-  void VkContext::Cleanup()
-  {
-    vkDestroyDevice(m_device, nullptr);
-    vkDestroySurfaceKHR(m_instance, m_surface, nullptr);
-    vkDestroyDebugUtilsMessengerEXT(m_instance, m_debugMessenger, nullptr);
-    vkDestroyInstance(m_instance, nullptr);
-  }
+        QueueFamilies queueFamilies{};
+
+        uint32_t familyCount = 0;
+        vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, &familyCount, nullptr);
+        std::vector<VkQueueFamilyProperties> families(familyCount);
+        vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, &familyCount, families.data());
+
+        for (uint32_t i = 0; i < familyCount; ++i) {
+            if (families[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
+                queueFamilies.graphics = i;
+
+            VkBool32 canPresent = VK_FALSE;
+            vkGetPhysicalDeviceSurfaceSupportKHR(physicalDevice, i, surface, &canPresent);
+
+            if (canPresent == VK_TRUE)
+                queueFamilies.present = i;
+        }
+        return queueFamilies;
+    }
+
+    bool DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
+        VkPhysicalDeviceProperties physicalDeviceProperties{};
+        vkGetPhysicalDeviceProperties(physicalDevice, &physicalDeviceProperties);
+
+        if (physicalDeviceProperties.apiVersion < VK_API_VERSION_1_3)
+            return false;
+
+        QueueFamilies queueFamilies = FindQueueFamilies(physicalDevice, surface);
+        if (!queueFamilies.Complete())
+            return false;
+
+        uint32_t extensionCount = 0;
+        vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &extensionCount, nullptr);
+        std::vector<VkExtensionProperties> extensions(extensionCount);
+        vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &extensionCount, extensions.data());
+
+        std::set<std::string> required(kDeviceExtensions.begin(), kDeviceExtensions.end());
+
+        for (const auto& e : extensions)
+            required.erase(e.extensionName);
+
+        if (!required.empty())
+            return false;
+
+        uint32_t formatCount, presentModeCount = 0;
+        vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &formatCount, nullptr);
+        vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &presentModeCount, nullptr);
+
+        if (formatCount == 0 || presentModeCount == 0)
+            return false;
+
+        VkPhysicalDeviceVulkan13Features vulkanFeatures13{};
+        vulkanFeatures13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+
+        VkPhysicalDeviceFeatures2 features2{};
+        features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+        features2.pNext = &vulkanFeatures13;
+
+        vkGetPhysicalDeviceFeatures2(physicalDevice, &features2);
+
+        return vulkanFeatures13.dynamicRendering && vulkanFeatures13.synchronization2;
+    }
+
+    void VkContext::PickPhysicalDevice() {
+        uint32_t physicalDeviceCount = 0;
+        vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, nullptr);
+        logger::Get("Vulkan")->info("{} devices found", physicalDeviceCount);
+
+        std::vector<VkPhysicalDevice> physicalDevices(physicalDeviceCount);
+        vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, physicalDevices.data());
+
+        for (const auto& physicalDevice : physicalDevices) {
+            if (!DeviceSuitable(physicalDevice, surface_))
+                continue;
+            VkPhysicalDeviceProperties physicalDeviceProperties{};
+            vkGetPhysicalDeviceProperties(physicalDevice, &physicalDeviceProperties);
+
+            if (physicalDevice_ == VK_NULL_HANDLE
+                || physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
+                physicalDevice_ = physicalDevice;
+                if (physicalDeviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+                    break;
+            }
+        }
+
+        if (physicalDevice_ == VK_NULL_HANDLE) {
+            logger::Get("Vulkan")->error("could not find any gpu compatible with dynamic rendering + synchronization2");
+            return;
+        }
+
+        VkPhysicalDeviceProperties physicalDeviceProperties{};
+        vkGetPhysicalDeviceProperties(physicalDevice_, &physicalDeviceProperties);
+        vaeron::logger::Get("Vulkan")->info("Selected GPU: {}", physicalDeviceProperties.deviceName);
+    }
+
+    void VkContext::CreateDevice() {
+        PickPhysicalDevice();
+        families_ = gfx::FindQueueFamilies(physicalDevice_, surface_);
+
+        std::set<uint32_t>                   uniqueFamilies{families_.graphics, families_.present};
+        std::vector<VkDeviceQueueCreateInfo> queueInfos;
+
+        float priority = 1.0f;
+        for (uint32_t family : uniqueFamilies) {
+            VkDeviceQueueCreateInfo deviceQueueCI{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
+            deviceQueueCI.pNext            = nullptr;
+            deviceQueueCI.queueCount       = 1;
+            deviceQueueCI.pQueuePriorities = &priority;
+            deviceQueueCI.queueFamilyIndex = family;
+            queueInfos.push_back(deviceQueueCI);
+        }
+
+        VkPhysicalDeviceVulkan13Features vulkanFeatures13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
+        vulkanFeatures13.dynamicRendering = VK_TRUE;
+        vulkanFeatures13.synchronization2 = VK_TRUE;
+
+        VkPhysicalDeviceFeatures2 features2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+        features2.pNext = &vulkanFeatures13;
+
+        VkDeviceCreateInfo deviceCreateInfo{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
+        deviceCreateInfo.pNext                   = &features2;
+        deviceCreateInfo.queueCreateInfoCount    = static_cast<uint32_t>(queueInfos.size());
+        deviceCreateInfo.pQueueCreateInfos       = queueInfos.data();
+        deviceCreateInfo.enabledExtensionCount   = static_cast<uint32_t>(kDeviceExtensions.size());
+        deviceCreateInfo.ppEnabledExtensionNames = kDeviceExtensions.data();
+
+        VK_CHECK(vkCreateDevice(physicalDevice_, &deviceCreateInfo, nullptr, &device_));
+        vaeron::logger::Get("Vulkan")->info("Device created at {}", fmt::ptr(device_));
+        volkLoadDevice(device_);
+        vkGetDeviceQueue(device_, families_.graphics, 0, &graphicsQueue_);
+        vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
+    }
+
+    void VkContext::Destroy() noexcept {
+        if (device_)
+            vkDestroyDevice(device_, nullptr);
+        if (surface_)
+            vkDestroySurfaceKHR(instance_, surface_, nullptr);
+        if (debugMessenger_)
+            vkDestroyDebugUtilsMessengerEXT(instance_, debugMessenger_, nullptr);
+        if (instance_)
+            vkDestroyInstance(instance_, nullptr);
+    }
 } // namespace vaeron::gfx

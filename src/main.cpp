@@ -7,18 +7,22 @@
  * prohibited.
  */
 
-#include "Core/Application.h"
-#include "Core/Engine.h"
-#include "Utils/Logger.h"
-#include "Math/Interpolation.h"
+#include <Utils/Logger.h>
 
-int main(int argc, char** argv)
-{
-  vaeron::logger::Init();
+#include <Gfx/VulkanContext.h>
+#include <Core/Window.h>
 
-  vaeron::core::EngineSpecification specs = {"Vaeron Engine",
-                                             VK_MAKE_VERSION(1, 0, 0)};
-  Application app(specs);
-  app.Run();
-  return 0;
+int main(int argc, char** argv) {
+    vaeron::logger::Init();
+
+    vaeron::core::Window window{1920, 1080, "Vaeron Sandbox"};
+
+    auto                       extensions = vaeron::core::Window::RequiredVulkanExtensions();
+    vaeron::gfx::VkContextDesc ctxDesc    = {.instanceExtensions = extensions, .createSurface = [&](VkInstance i) {
+                                              return window.CreateSurface(i);
+                                             }};
+
+    vaeron::gfx::VkContext ctx(ctxDesc);
+
+    return 0;
 }

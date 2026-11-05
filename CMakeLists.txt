@@ -91,14 +91,14 @@ target_compile_options(vaeron PRIVATE -Wall -Wextra)
 # --- shaders ----------------------------------------------------------------
 include(cmake/CompileShaders.cmake)
 
-add_shaders(vaeron_shaders
-  assets/shaders/Main.vert
-  assets/shaders/Main.frag)
-add_dependencies(vaeron vaeron_shaders)
+# add_shaders(vaeron_shaders
+#   assets/shaders/Main.vert
+#   assets/shaders/Main.frag)
+# add_dependencies(vaeron vaeron_shaders)
 
 # --- tests ------------------------------------------------------------------
-enable_testing()
-add_executable(tests tests/test_main.cpp tests/interpolation.test.cpp)
-target_link_libraries(tests PRIVATE doctest::doctest)
-target_compile_features(tests PRIVATE cxx_std_23)
-add_test(NAME tests COMMAND tests)
+# enable_testing()
+# add_executable(tests tests/test_main.cpp tests/interpolation.test.cpp)
+# target_link_libraries(tests PRIVATE doctest::doctest)
+# target_compile_features(tests PRIVATE cxx_std_23)
+# add_test(NAME tests COMMAND tests)

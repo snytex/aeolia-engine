@@ -12,29 +12,28 @@
 #define GLFW_INCLUDE_VULKAN
 
 #include <GLFW/glfw3.h>
-#include <string>
+#include <vector>
 
-class Window
-{
-public:
-  explicit Window(uint32_t width, uint32_t height, std::string title);
-  ~Window();
+namespace vaeron::core {
+    class Window {
+    public:
+        explicit Window(uint32_t width, uint32_t height, const char* title);
+        ~Window();
 
-  [[nodiscard]] GLFWwindow* GetWindow() const noexcept
-  {
-    return m_window;
-  }
-  [[nodiscard]] bool ShouldClose() const noexcept
-  {
-    return glfwWindowShouldClose(m_window);
-  }
-  void PollEvents() const
-  {
-    glfwPollEvents();
-  }
+        Window(const Window&) noexcept            = delete;
+        Window& operator=(const Window&) noexcept = delete;
 
-  void Run();
+        Window(Window&&) noexcept;
+        Window& operator=(Window&&) noexcept;
 
-private:
-  GLFWwindow* m_window = nullptr;
-};
+        GLFWwindow* Handle() const noexcept { return window_; }
+
+        void                            Init();
+        void                            CreateWindow(uint32_t width, uint32_t height, const char* title);
+        VkSurfaceKHR                    CreateSurface(VkInstance instance);
+        static std::vector<const char*> RequiredVulkanExtensions();
+
+    private:
+        GLFWwindow* window_ = nullptr;
+    };
+} // namespace vaeron::core

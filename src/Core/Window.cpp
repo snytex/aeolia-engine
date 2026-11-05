@@ -7,43 +7,49 @@
  * prohibited.
  */
 
-#include "Window.h"
-#include "Utils/Logger.h"
-#include <cstdio>
+#include <Utils/VulkanCheck.h>
+#include <Core/Window.h>
+#include <Utils/Logger.h>
+#include <volk.h>
 
-Window::Window(uint32_t width, uint32_t height, std::string title)
+namespace vaeron::core {
+    Window::Window(uint32_t width, uint32_t height, const char* title) {
+        Init();
+        CreateWindow(width, height, title);
+    }
+    Window::~Window() {}
 
-{
-#ifdef PLATFORM_X11
-  glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
-#endif
+    void Window::Init() {
+        glfwInit();
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    }
 
-  if (!glfwInit())
-  {
-    fprintf(stderr, "glfwInit() failed!");
-    exit(EXIT_FAILURE);
-  }
+    void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
+        window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
+        if (!window_) {
+            logger::Get("Glfw")->info("Couldn't create GLFW window");
+        }
+        logger::Get("Glfw")->info("Window created at {}", fmt::ptr(window_));
+    }
 
-  glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-  glfwWindowHint(GLFW_VISIBLE, GLFW_TRUE);
+    VkSurfaceKHR Window::CreateSurface(VkInstance instance) {
+        // The owner should still be VkContext!
+        VkSurfaceKHR surface = VK_NULL_HANDLE;
 
-  m_window = glfwCreateWindow((int)width, (int)height, title.c_str(), nullptr,
-                              nullptr);
-  if (m_window == nullptr)
-  {
-    fprintf(stderr, "glfwCreateWindow() failed");
-    exit(EXIT_FAILURE);
-  }
+        VK_CHECK(glfwCreateWindowSurface(instance, window_, nullptr, &surface));
+        logger::Get("Glfw")->info("Surface created at {}", fmt::ptr(surface));
 
-  vaeron::logger::Get("Glfw")->info("Window created at {}", fmt::ptr(m_window));
-}
+        return surface;
+    }
 
-Window::~Window()
-{
-  glfwDestroyWindow(m_window);
-  glfwTerminate();
-}
+    std::vector<const char*> Window::RequiredVulkanExtensions() {
+        uint32_t     glfwExtensionCount = 0;
+        const char** glfwExtensions     = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
 
-void Window::Run()
-{
-}
+        std::vector<const char*> extensions{glfwExtensions, glfwExtensions + glfwExtensionCount};
+
+        extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+        return extensions;
+    }
+} // namespace vaeron::core
