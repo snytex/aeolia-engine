@@ -27,7 +27,9 @@ namespace vaeron::gfx {
     }
 
     Swapchain::Swapchain(Swapchain&& o) noexcept : swapchain_(o.swapchain_) {}
-    Swapchain& Swapchain::operator=(Swapchain&& o) noexcept {}
+    Swapchain& Swapchain::operator=(Swapchain&& o) noexcept {
+        return o;
+    }
 
     void Swapchain::Create(VkSwapchainKHR oldSwapchain) {
         VkPhysicalDevice physicalDevice = ctx_->PhysicalDevice();

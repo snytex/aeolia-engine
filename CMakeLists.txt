@@ -41,6 +41,7 @@ FetchContent_Declare(glfw
   GIT_REPOSITORY https://github.com/glfw/glfw.git
   GIT_TAG        3.5.1)
 FetchContent_MakeAvailable(glfw)
+target_compile_definitions(glfw INTERFACE GLFW_INCLUDE_NONE)
 
 # glm - math library for
 FetchContent_Declare(glm
@@ -77,8 +78,6 @@ target_link_libraries(imgui PUBLIC
 target_compile_definitions(imgui PUBLIC 
   IMGUI_IMPL_VULKAN_USE_VOLK)
 
-target_compile_definitions(imgui PRIVATE GLFW_INCLUDE_NONE)
-
 # Doctest
 FetchContent_Declare(doctest
   GIT_REPOSITORY https://github.com/doctest/doctest.git
@@ -97,13 +96,13 @@ target_include_directories(vaeron PRIVATE
 target_link_libraries(vaeron PRIVATE
   volk
   imgui
-  Vulkan::Vulkan
+  Vulkan::Headers
   glfw
   glm::glm
   GPUOpen::VulkanMemoryAllocator
   spdlog::spdlog)
 
-target_compile_options(vaeron PRIVATE -Wall -Wextra)
+target_compile_options(vaeron PRIVATE -Wall -Wextra -Werror=return-type)
 
 # --- shaders ----------------------------------------------------------------
 include(cmake/CompileShaders.cmake)
