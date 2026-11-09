@@ -74,7 +74,10 @@ target_link_libraries(imgui PUBLIC
   volk)
 
 # Route the Vulkan backend's calls through volk's function pointers
-target_compile_definitions(imgui PUBLIC IMGUI_IMPL_VULKAN_USE_VOLK)
+target_compile_definitions(imgui PUBLIC 
+  IMGUI_IMPL_VULKAN_USE_VOLK)
+
+target_compile_definitions(imgui PRIVATE GLFW_INCLUDE_NONE)
 
 # Doctest
 FetchContent_Declare(doctest
