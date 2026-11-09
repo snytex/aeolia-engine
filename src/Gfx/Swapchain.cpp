@@ -7,16 +7,177 @@
  * prohibited.
  */
 
+#include <Utils/Logger.h>
+#include <Utils/VulkanCheck.h>
 #include <Gfx/Swapchain.h>
+#include <algorithm>
 
 namespace vaeron::gfx {
-    Swapchain::Swapchain() {}
-    Swapchain::~Swapchain() {}
+    Swapchain::Swapchain(VkContext& ctx, const SwapchainDesc& desc) : ctx_(&ctx), desc_(desc) {
+        Create(VK_NULL_HANDLE);
+        CreateImageViews();
+    }
+
+    Swapchain::~Swapchain() {
+        VkDevice device = ctx_->Device();
+
+        vkDeviceWaitIdle(device);
+        DestroyImageViews();
+        Destroy();
+    }
 
     Swapchain::Swapchain(Swapchain&& o) noexcept : swapchain_(o.swapchain_) {}
     Swapchain& Swapchain::operator=(Swapchain&& o) noexcept {}
 
-    void Swapchain::CreateSwapchain() {
+    void Swapchain::Create(VkSwapchainKHR oldSwapchain) {
+        VkPhysicalDevice physicalDevice = ctx_->PhysicalDevice();
+        VkSurfaceKHR     surface        = ctx_->Surface();
+        VkDevice         device         = ctx_->Device();
+
+        VkSurfaceCapabilitiesKHR surfaceCapabilities;
+        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
+
+        VkSurfaceFormatKHR surfaceFormat = ChooseSurfaceFormat();
+        VkPresentModeKHR   presentMode   = ChoosePresentMode();
+        VkExtent2D         extent        = ChooseExtent(surfaceCapabilities);
+
+        // choose our image count based on what the capabilities allow; take the
+        // closest one to what we want
+        uint32_t imageCount = std::max(desc_.minImageCount, surfaceCapabilities.minImageCount);
+        if (surfaceCapabilities.maxImageCount > 0)
+            imageCount = std::min(imageCount, surfaceCapabilities.maxImageCount);
+
         VkSwapchainCreateInfoKHR swapchainCreateInfo{};
+        swapchainCreateInfo.sType            = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+        swapchainCreateInfo.surface          = surface;
+        swapchainCreateInfo.imageFormat      = surfaceFormat.format;
+        swapchainCreateInfo.imageColorSpace  = surfaceFormat.colorSpace;
+        swapchainCreateInfo.imageExtent      = extent;
+        swapchainCreateInfo.imageArrayLayers = 1;
+        swapchainCreateInfo.imageUsage       = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        swapchainCreateInfo.preTransform     = surfaceCapabilities.currentTransform;
+        swapchainCreateInfo.compositeAlpha   = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+        swapchainCreateInfo.presentMode      = presentMode;
+        swapchainCreateInfo.clipped          = VK_TRUE;
+        swapchainCreateInfo.oldSwapchain     = oldSwapchain;
+
+        const QueueFamilies& families  = ctx_->Families();
+        uint32_t             indices[] = {families.graphics, families.present};
+        if (families.graphics != families.present) {
+            swapchainCreateInfo.imageSharingMode      = VK_SHARING_MODE_CONCURRENT;
+            swapchainCreateInfo.queueFamilyIndexCount = 2;
+            swapchainCreateInfo.pQueueFamilyIndices   = indices;
+        } else {
+            swapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        }
+
+        VK_CHECK(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain_));
+        logger::Get("Vulkan")->info("Swapchain created at {}", fmt::ptr(swapchain_));
+
+        format_ = surfaceFormat.format;
+        extent_ = extent;
+
+        uint32_t swapchainImageCount = 0;
+        vkGetSwapchainImagesKHR(device, swapchain_, &swapchainImageCount, nullptr);
+        images_.resize(swapchainImageCount);
+        vkGetSwapchainImagesKHR(device, swapchain_, &swapchainImageCount, images_.data());
+    }
+
+    VkSurfaceFormatKHR Swapchain::ChooseSurfaceFormat() const {
+        VkPhysicalDevice physicalDevice = ctx_->PhysicalDevice();
+        VkSurfaceKHR     surface        = ctx_->Surface();
+
+        uint32_t surfaceFormatCount = 0;
+        vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &surfaceFormatCount, nullptr);
+        std::vector<VkSurfaceFormatKHR> surfaceFormats(surfaceFormatCount);
+        vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &surfaceFormatCount, surfaceFormats.data());
+
+        if (surfaceFormatCount == 0 || surfaceFormats.size() == 0)
+            logger::Get("Vulkan")->error("Could not find any supported surface format");
+
+        for (const auto& surfaceFormat : surfaceFormats) {
+            if (surfaceFormat.format == desc_.preferredFormat && surfaceFormat.colorSpace == desc_.preferredColorSpace)
+                return surfaceFormat;
+        }
+        return surfaceFormats.at(0);
+    }
+
+    VkPresentModeKHR Swapchain::ChoosePresentMode() const {
+        VkPhysicalDevice physicalDevice = ctx_->PhysicalDevice();
+        VkSurfaceKHR     surface        = ctx_->Surface();
+
+        uint32_t presentModeCount = 0;
+        vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &presentModeCount, nullptr);
+        std::vector<VkPresentModeKHR> presentModes(presentModeCount);
+        vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &presentModeCount, presentModes.data());
+
+        if (presentModeCount == 0 || presentModes.size() == 0)
+            logger::Get("Vulkan")->error("Could not find any supported present mode");
+
+        for (const auto& presentMode : presentModes) {
+            if (presentMode == desc_.preferredPresentMode)
+                return presentMode;
+        }
+        return VK_PRESENT_MODE_FIFO_KHR;
+    }
+
+    VkExtent2D Swapchain::ChooseExtent(const VkSurfaceCapabilitiesKHR& surfaceCapabilities) const {
+        // normal case: the surface decides what size to use
+        if (surfaceCapabilities.currentExtent.width != UINT32_MAX)
+            return surfaceCapabilities.currentExtent;
+
+        // special case: surfac leaves it to us
+        return {
+            std::clamp(
+                desc_.extent.width,
+                surfaceCapabilities.minImageExtent.width,
+                surfaceCapabilities.maxImageExtent.width
+            ),
+            std::clamp(
+                desc_.extent.height,
+                surfaceCapabilities.minImageExtent.height,
+                surfaceCapabilities.maxImageExtent.height
+            )
+        };
+    }
+
+    void Swapchain::DestroyImageViews() noexcept {
+        VkDevice device = ctx_->Device();
+
+        for (auto& imageView : imageViews_)
+            vkDestroyImageView(device, imageView, nullptr);
+
+        logger::Get("Vulakn")->info("{} image view(s) destroyed", ImageCount());
+    }
+
+    void Swapchain::Destroy() noexcept {
+        VkDevice device = ctx_->Device();
+
+        vkDestroySwapchainKHR(device, swapchain_, nullptr);
+
+        logger::Get("Vulkan")->info("Swapchain destroyed");
+    }
+
+    void Swapchain::CreateImageViews() {
+        VkDevice device = ctx_->Device();
+
+        size_t imageCount = images_.size();
+        imageViews_.resize(imageCount);
+
+        for (size_t i = 0; i < imageCount; ++i) {
+            VkImageViewCreateInfo imageViewCreateInfo{};
+            imageViewCreateInfo.sType                           = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+            imageViewCreateInfo.viewType                        = VK_IMAGE_VIEW_TYPE_2D;
+            imageViewCreateInfo.image                           = images_.at(i);
+            imageViewCreateInfo.format                          = format_;
+            imageViewCreateInfo.subresourceRange.aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT;
+            imageViewCreateInfo.subresourceRange.baseArrayLayer = 0;
+            imageViewCreateInfo.subresourceRange.layerCount     = 1;
+            imageViewCreateInfo.subresourceRange.baseMipLevel   = 0;
+            imageViewCreateInfo.subresourceRange.levelCount     = 1;
+
+            VK_CHECK(vkCreateImageView(device, &imageViewCreateInfo, nullptr, &imageViews_.at(i)));
+            logger::Get("Vulkan")->info("Image view {} created at {}", i, fmt::ptr(imageViews_.at(i)));
+        }
     }
 } // namespace vaeron::gfx

@@ -11,8 +11,6 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
 find_package(Vulkan REQUIRED)      # Vulkan::Vulkan
-find_package(glfw3 3.3 REQUIRED)   # glfw
-find_package(glm REQUIRED)         # glm::glm
 
 include(FetchContent)
 
@@ -33,6 +31,22 @@ FetchContent_Declare(spdlog
   GIT_REPOSITORY https://github.com/gabime/spdlog.git
   GIT_TAG        v1.15.3)
 FetchContent_MakeAvailable(spdlog)
+
+# glfw - window management
+set(GLFW_BUILD_EXAMPLES OFF)
+set(GLFW_BUILD_TESTS OFF)
+set(GLFW_BUILD_DOCS OFF)
+
+FetchContent_Declare(glfw
+  GIT_REPOSITORY https://github.com/glfw/glfw.git
+  GIT_TAG        3.5.1)
+FetchContent_MakeAvailable(glfw)
+
+# glm - math library for
+FetchContent_Declare(glm
+  GIT_REPOSITORY https://github.com/g-truc/glm.git
+  GIT_TAG        0af55ccecd98d4e5a8d1fad7de25ba429d60e863)
+FetchContent_MakeAvailable(glm)
 
 # imgui - immediate ui overlay
 # imgui has no CMakeLists.txt upstream, so FetchContent only downloads it.

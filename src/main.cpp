@@ -9,6 +9,7 @@
 
 #include <Utils/Logger.h>
 
+#include <Gfx/Swapchain.h>
 #include <Gfx/VulkanContext.h>
 #include <Core/Window.h>
 
@@ -23,6 +24,9 @@ int main(int argc, char** argv) {
                                              }};
 
     vaeron::gfx::VkContext ctx(ctxDesc);
+
+    vaeron::gfx::SwapchainDesc swapchainDesc;
+    vaeron::gfx::Swapchain     swapchain(ctx, swapchainDesc);
 
     return 0;
 }

@@ -11,14 +11,15 @@
 
 #define VK_NO_PROTOTYPES
 #include <volk.h>
+#include <string>
+#include <stdexcept>
 
 #define VK_CHECK(call) \
     do { \
         VkResult _res = (call); \
         if (_res != VK_SUCCESS) { \
             throw std::runtime_error( \
-                std::string("Vulkan call failed (") + std::to_string(int32_t(_res)) \
-                + "): " + #call \
+                std::string("Vulkan call failed (") + std::to_string(int32_t(_res)) + "): " + #call \
             ); \
         } \
     } while (0)

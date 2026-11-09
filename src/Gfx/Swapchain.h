@@ -8,12 +8,21 @@
  */
 
 #pragma once
+#include <Gfx/VulkanContext.h>
 #include <volk.h>
 
 namespace vaeron::gfx {
+    struct SwapchainDesc {
+        VkExtent2D       extent;
+        VkFormat         preferredFormat      = VK_FORMAT_B8G8R8A8_SRGB;
+        VkColorSpaceKHR  preferredColorSpace  = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+        VkPresentModeKHR preferredPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+        uint32_t         minImageCount        = 3;
+    };
+
     class Swapchain {
     public:
-        explicit Swapchain();
+        explicit Swapchain(VkContext& ctx, const SwapchainDesc& desc);
         ~Swapchain();
 
         Swapchain(const Swapchain&) noexcept            = delete;
@@ -22,10 +31,28 @@ namespace vaeron::gfx {
         Swapchain& operator=(Swapchain&& other) noexcept;
 
         [[nodiscard]] VkSwapchainKHR Handle() const noexcept { return swapchain_; }
+        [[nodiscard]] VkFormat       Format() const noexcept { return format_; }
+        [[nodiscard]] VkExtent2D     Extent() const noexcept { return extent_; }
+        [[nodiscard]] uint32_t       ImageCount() const noexcept { return static_cast<uint32_t>(images_.size()); }
+        [[nodiscard]] VkImageView    ImageView(uint32_t i) const noexcept { return imageViews_[i]; }
 
     private:
-        void CreateSwapchain();
+        void Create(VkSwapchainKHR oldSwapchain);
+        void DestroyImageViews() noexcept;
+        void Destroy() noexcept;
 
-        VkSwapchainKHR swapchain_ = VK_NULL_HANDLE;
+        [[nodiscard]] VkSurfaceFormatKHR ChooseSurfaceFormat() const;
+        [[nodiscard]] VkPresentModeKHR   ChoosePresentMode() const;
+        [[nodiscard]] VkExtent2D         ChooseExtent(const VkSurfaceCapabilitiesKHR& surfaceCapabilities) const;
+        void                             CreateImageViews();
+
+        const VkContext* ctx_ = nullptr;
+        SwapchainDesc    desc_;
+
+        VkSwapchainKHR           swapchain_ = VK_NULL_HANDLE;
+        VkFormat                 format_    = VK_FORMAT_UNDEFINED;
+        VkExtent2D               extent_    = {};
+        std::vector<VkImage>     images_;
+        std::vector<VkImageView> imageViews_;
     };
 } // namespace vaeron::gfx
