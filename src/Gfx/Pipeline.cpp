@@ -48,11 +48,11 @@ namespace vaeron::gfx {
 
         std::array<VkShaderModuleCreateInfo, 2> shaderInfos{};
         shaderInfos[0].sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-        shaderInfos[0].codeSize = vertShaderData.size() * 4;
+        shaderInfos[0].codeSize = vertShaderData.size() * sizeof(uint32_t);
         shaderInfos[0].pCode    = vertShaderData.data();
 
         shaderInfos[1].sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-        shaderInfos[1].codeSize = fragShaderData.size() * 4;
+        shaderInfos[1].codeSize = fragShaderData.size() * sizeof(uint32_t);
         shaderInfos[1].pCode    = fragShaderData.data();
 
         VK_CHECK(vkCreateShaderModule(device, &shaderInfos[0], nullptr, &vertModule));
