@@ -52,6 +52,7 @@ namespace vaeron::gfx {
         VkSwapchainCreateInfoKHR swapchainCreateInfo{};
         swapchainCreateInfo.sType            = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
         swapchainCreateInfo.surface          = surface;
+        swapchainCreateInfo.minImageCount    = imageCount;
         swapchainCreateInfo.imageFormat      = surfaceFormat.format;
         swapchainCreateInfo.imageColorSpace  = surfaceFormat.colorSpace;
         swapchainCreateInfo.imageExtent      = extent;
@@ -149,7 +150,8 @@ namespace vaeron::gfx {
         for (auto& imageView : imageViews_)
             vkDestroyImageView(device, imageView, nullptr);
 
-        logger::Get("Vulakn")->info("{} image view(s) destroyed", ImageCount());
+        logger::Get("Vulkan")->info("{} image view(s) destroyed", ImageCount());
+        imageViews_.clear();
     }
 
     void Swapchain::Destroy() noexcept {
@@ -181,5 +183,6 @@ namespace vaeron::gfx {
             VK_CHECK(vkCreateImageView(device, &imageViewCreateInfo, nullptr, &imageViews_.at(i)));
             logger::Get("Vulkan")->info("Image view {} created at {}", i, fmt::ptr(imageViews_.at(i)));
         }
+        logger::Get("Vulkan")->info("All image views created");
     }
 } // namespace vaeron::gfx
