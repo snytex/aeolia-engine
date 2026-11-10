@@ -45,8 +45,8 @@ namespace vaeron::gfx {
 
         VkContext(const VkContext&)            = delete;
         VkContext& operator=(const VkContext&) = delete;
-        VkContext(VkContext&& other) noexcept;
-        VkContext& operator=(VkContext&& other) noexcept;
+        VkContext(VkContext&& o) noexcept;
+        VkContext& operator=(VkContext&& o) noexcept;
 
         [[nodiscard]] VkInstance           Instance() const noexcept { return instance_; }
         [[nodiscard]] VkSurfaceKHR         Surface() const noexcept { return surface_; }
