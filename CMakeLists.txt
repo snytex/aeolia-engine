@@ -107,10 +107,10 @@ target_compile_options(vaeron PRIVATE -Wall -Wextra -Werror=return-type)
 # --- shaders ----------------------------------------------------------------
 include(cmake/CompileShaders.cmake)
 
-# add_shaders(vaeron_shaders
-#   assets/shaders/Main.vert
-#   assets/shaders/Main.frag)
-# add_dependencies(vaeron vaeron_shaders)
+add_shaders(vaeron_shaders
+  assets/shaders/Main.vert
+  assets/shaders/Main.frag)
+add_dependencies(vaeron vaeron_shaders)
 
 # --- tests ------------------------------------------------------------------
 # enable_testing()

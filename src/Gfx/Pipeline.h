@@ -21,12 +21,12 @@ namespace vaeron::gfx {
     struct GraphicsPipelineDesc {
         std::filesystem::path vertShader;
         std::filesystem::path fragShader;
-        VkFormat              colorFormat = VK_FORMAT_UNDEFINED;
+        VkFormat              colorFormat = VK_FORMAT_B8G8R8A8_SRGB;
     };
 
     class Pipeline {
     public:
-        explicit Pipeline(const VkContext& ctx);
+        explicit Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
         virtual ~Pipeline();
 
         Pipeline(const Pipeline&) noexcept            = delete;

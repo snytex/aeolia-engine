@@ -9,6 +9,7 @@
 
 #include <Utils/Logger.h>
 
+#include <Gfx/Pipeline.h>
 #include <Gfx/Swapchain.h>
 #include <Gfx/VulkanContext.h>
 #include <Core/Window.h>
@@ -27,6 +28,12 @@ int main(int argc, char** argv) {
 
     vaeron::gfx::SwapchainDesc swapchainDesc;
     vaeron::gfx::Swapchain     swapchain(ctx, swapchainDesc);
+
+    vaeron::gfx::GraphicsPipelineDesc pipelineDesc;
+    pipelineDesc.vertShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv";
+    pipelineDesc.fragShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv";
+
+    vaeron::gfx::Pipeline pipeline(ctx, pipelineDesc);
 
     return 0;
 }
