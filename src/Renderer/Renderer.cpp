@@ -94,7 +94,7 @@ namespace vaeron::renderer {
 
         VkRenderingAttachmentInfo color{};
         color.sType            = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-        color.clearValue.color = {{1.0f, 1.0f, 1.0f, 1.0f}};
+        color.clearValue.color = {{0.0f, 0.0f, 0.0f, 1.0f}};
         color.imageLayout      = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
         color.imageView        = swapchain_.ImageView(imageIndex_);
         color.loadOp           = VK_ATTACHMENT_LOAD_OP_CLEAR;
