@@ -2,9 +2,9 @@ name: Vaeron CI
 
 on:
   push:
-    branches: [main, nightly]
+    branches: [main, dev]
   pull_request:
-    branches: [main, nightly]
+    branches: [main, dev]
 
 jobs:
   build-linux:
@@ -21,6 +21,13 @@ jobs:
             libvulkan-dev glslc \
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
             libwayland-dev libxkbcommon-dev wayland-protocols
+
+      - name: Cache build
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: build-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
+          restore-keys: build-${{ runner.os }}-
 
       - name: Configure
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release

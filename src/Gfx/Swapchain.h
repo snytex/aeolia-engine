@@ -27,8 +27,8 @@ namespace vaeron::gfx {
 
         Swapchain(const Swapchain&) noexcept            = delete;
         Swapchain& operator=(const Swapchain&) noexcept = delete;
-        Swapchain(Swapchain&& other) noexcept;
-        Swapchain& operator=(Swapchain&& other) noexcept;
+        Swapchain(Swapchain&& o) noexcept;
+        Swapchain& operator=(Swapchain&& o) noexcept;
 
         [[nodiscard]] VkSwapchainKHR Handle() const noexcept { return swapchain_; }
         [[nodiscard]] VkFormat       Format() const noexcept { return format_; }

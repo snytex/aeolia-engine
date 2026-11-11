@@ -12,6 +12,7 @@
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 #include <string>
+#include <string_view>
 #include <memory>
 
 namespace vaeron::logger {
@@ -20,10 +21,10 @@ namespace vaeron::logger {
 
         consoleSink->set_pattern("[%T] [%^%l%$] [%n] %v");
 
-        auto glfw = std::make_shared<spdlog::logger>("Glfw", consoleSink);
-        auto engine = std::make_shared<spdlog::logger>("Engine", consoleSink);
-        auto renderer = std::make_shared<spdlog::logger>("Renderer", consoleSink);
-        auto vulkan = std::make_shared<spdlog::logger>("Vulkan", consoleSink);
+        auto glfw           = std::make_shared<spdlog::logger>("Glfw", consoleSink);
+        auto engine         = std::make_shared<spdlog::logger>("Engine", consoleSink);
+        auto renderer       = std::make_shared<spdlog::logger>("Renderer", consoleSink);
+        auto vulkan         = std::make_shared<spdlog::logger>("Vulkan", consoleSink);
         auto shaderRegistry = std::make_shared<spdlog::logger>("ShaderRegistry", consoleSink);
 
         spdlog::register_logger(glfw);
