@@ -1,0 +1,62 @@
+/**
+ * @file Renderer.h
+ * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ *
+ * @note This file is part of a proprietary game engine. Unauthorized copying,
+ * modification, distribution, or use of this file, via any medium, is strictly
+ * prohibited.
+ */
+
+#pragma once
+
+#include <Gfx/VulkanContext.h>
+#include <Gfx/Swapchain.h>
+#include <Gfx/Pipeline.h>
+#include <volk.h>
+#include <vector>
+#include <array>
+
+constexpr uint32_t kMaxFramesInFlight = 2;
+
+namespace vaeron::renderer {
+    struct Frame {
+        VkCommandPool   commandPool;
+        VkCommandBuffer commandBuffer;
+        VkSemaphore     imageAvailable;
+        VkFence         inFlight;
+    };
+
+    class Renderer {
+    public:
+        explicit Renderer(gfx::VkContext& ctx);
+        ~Renderer();
+
+        Renderer(const Renderer&) noexcept            = delete;
+        Renderer& operator=(const Renderer&) noexcept = delete;
+        Renderer(Renderer&& o) noexcept;
+        Renderer& operator=(Renderer&& o) noexcept;
+
+        [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
+        [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
+
+        void BeginFrame();
+        void EndFrame();
+
+        void DrawTestTriangle();
+
+    private:
+        void InitFrames();
+        void Destroy();
+
+        std::array<Frame, kMaxFramesInFlight> frames_;
+        VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
+        VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
+
+        gfx::VkContext* ctx_ = nullptr;
+        gfx::Swapchain  swapchain_;
+        gfx::Pipeline   pipeline_;
+
+        uint32_t frameIndex_ = 0;
+        uint32_t imageIndex_ = 0;
+    };
+} // namespace vaeron::renderer

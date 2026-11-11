@@ -20,6 +20,7 @@ namespace vaeron::core {
     Window::~Window() {}
 
     void Window::Init() {
+        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
         glfwInit();
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
@@ -27,9 +28,9 @@ namespace vaeron::core {
     void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
         window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
         if (!window_) {
-            logger::Get("Glfw")->info("Couldn't create GLFW window");
+            logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
         }
-        logger::Get("Glfw")->info("Window created at {}", fmt::ptr(window_));
+        logger::Get(logger::Channel::Glfw).info("Window created at {}", fmt::ptr(window_));
     }
 
     VkSurfaceKHR Window::CreateSurface(VkInstance instance) {
@@ -37,7 +38,7 @@ namespace vaeron::core {
         VkSurfaceKHR surface = VK_NULL_HANDLE;
 
         VK_CHECK(glfwCreateWindowSurface(instance, window_, nullptr, &surface));
-        logger::Get("Glfw")->info("Surface created at {}", fmt::ptr(surface));
+        logger::Get(logger::Channel::Glfw).info("Surface created at {}", fmt::ptr(surface));
 
         return surface;
     }

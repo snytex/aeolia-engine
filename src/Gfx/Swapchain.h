@@ -8,6 +8,7 @@
  */
 
 #pragma once
+
 #include <Gfx/VulkanContext.h>
 #include <volk.h>
 
@@ -34,10 +35,14 @@ namespace vaeron::gfx {
         [[nodiscard]] VkFormat       Format() const noexcept { return format_; }
         [[nodiscard]] VkExtent2D     Extent() const noexcept { return extent_; }
         [[nodiscard]] uint32_t       ImageCount() const noexcept { return static_cast<uint32_t>(images_.size()); }
-        [[nodiscard]] VkImageView    ImageView(uint32_t i) const noexcept { return imageViews_[i]; }
+        [[nodiscard]] VkImage        Image(uint32_t i) const noexcept { return images_.at(i); }
+        [[nodiscard]] VkImageView    ImageView(uint32_t i) const noexcept { return imageViews_.at(i); }
+        [[nodiscard]] VkSemaphore    RenderFinished(uint32_t i) const noexcept { return renderFinished_.at(i); }
 
     private:
         void Create(VkSwapchainKHR oldSwapchain);
+        void CreateSemaphores();
+        void DestroySemaphores() noexcept;
         void DestroyImageViews() noexcept;
         void Destroy() noexcept;
 
@@ -52,6 +57,7 @@ namespace vaeron::gfx {
         VkSwapchainKHR           swapchain_ = VK_NULL_HANDLE;
         VkFormat                 format_    = VK_FORMAT_UNDEFINED;
         VkExtent2D               extent_    = {};
+        std::vector<VkSemaphore> renderFinished_;
         std::vector<VkImage>     images_;
         std::vector<VkImageView> imageViews_;
     };

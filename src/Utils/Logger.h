@@ -14,31 +14,47 @@
 #include <string>
 #include <string_view>
 #include <memory>
+#include <array>
 
 namespace vaeron::logger {
+    enum class Channel {
+        Glfw,
+        Engine,
+        Renderer,
+        Vulkan,
+        ShaderRegistry,
+        Count,
+    };
+
+    inline constexpr std::array<std::string_view, size_t(Channel::Count)> kNames = {
+        "Glfw",
+        "Engine",
+        "Renderer",
+        "Vulkan",
+        "ShaderRegistry",
+    };
+
+    namespace detail {
+        inline std::array<std::shared_ptr<spdlog::logger>, size_t(Channel::Count)> loggers;
+    }
+
     inline void Init() {
-        auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+        auto sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+        sink->set_pattern("[%T] [%^%l%$] [%n] %v");
 
-        consoleSink->set_pattern("[%T] [%^%l%$] [%n] %v");
+        for (size_t i = 0; i < kNames.size(); ++i) {
+            auto log = std::make_shared<spdlog::logger>(std::string(kNames[i]), sink);
+            spdlog::register_logger(log);
+            detail::loggers[i] = std::move(log);
+        }
+    }
 
-        auto glfw           = std::make_shared<spdlog::logger>("Glfw", consoleSink);
-        auto engine         = std::make_shared<spdlog::logger>("Engine", consoleSink);
-        auto renderer       = std::make_shared<spdlog::logger>("Renderer", consoleSink);
-        auto vulkan         = std::make_shared<spdlog::logger>("Vulkan", consoleSink);
-        auto shaderRegistry = std::make_shared<spdlog::logger>("ShaderRegistry", consoleSink);
-
-        spdlog::register_logger(glfw);
-        spdlog::register_logger(engine);
-        spdlog::register_logger(renderer);
-        spdlog::register_logger(vulkan);
-        spdlog::register_logger(shaderRegistry);
+    inline spdlog::logger& Get(Channel channel) {
+        return *detail::loggers[size_t(channel)];
     }
 
     inline void Shutdown() {
         spdlog::shutdown();
     }
 
-    inline std::shared_ptr<spdlog::logger> Get(const char* name) {
-        return spdlog::get(name);
-    }
 } // namespace vaeron::logger

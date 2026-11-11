@@ -7,6 +7,8 @@
  * prohibited.
  */
 
+#pragma once
+
 #include <Gfx/VulkanContext.h>
 #include <volk.h>
 #include <filesystem>
