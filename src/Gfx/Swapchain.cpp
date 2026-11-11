@@ -23,6 +23,7 @@ namespace vaeron::gfx {
         VkDevice device = ctx_->Device();
 
         vkDeviceWaitIdle(device);
+        DestroySemaphores();
         DestroyImageViews();
         Destroy();
     }

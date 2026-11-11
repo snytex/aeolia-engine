@@ -11,6 +11,7 @@
 #include <Utils/Logger.h>
 #include <Renderer/Renderer.h>
 #include <Gfx/Sync.h>
+#include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 
 namespace vaeron::renderer {
@@ -22,6 +23,8 @@ namespace vaeron::renderer {
             {.vertShader    = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",
                 .fragShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv"}
         ) {
+        VkFormat format = swapchain_.Format();
+        logger::Get(logger::Channel::Renderer).info("Swapchain format: {}", string_VkFormat(format));
         InitFrames();
     }
 
@@ -68,7 +71,7 @@ namespace vaeron::renderer {
         vkWaitForFences(device, 1, &frame.inFlight, VK_TRUE, UINT64_MAX);
 
         vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
-        logger::Get(logger::Channel::Renderer).info("Image acquired: {}", imageIndex_);
+
         // catch potential errors and recreate swapchain
 
         vkResetFences(device, 1, &frame.inFlight);
@@ -105,10 +108,17 @@ namespace vaeron::renderer {
         rendering.layerCount           = 1;
 
         vkCmdBeginRendering(frame.commandBuffer, &rendering);
+
+        float      width  = static_cast<float>(swapchain_.Extent().width);
+        float      height = static_cast<float>(swapchain_.Extent().height);
+        VkViewport viewport{0.0f, 0.0f, width, height, 0.0f, 1.0f};
+        vkCmdSetViewport(frame.commandBuffer, 0, 1, &viewport);
+
+        VkRect2D scissor{{0, 0}, swapchain_.Extent()};
+        vkCmdSetScissor(frame.commandBuffer, 0, 1, &scissor);
     }
 
     void Renderer::EndFrame() {
-        VkDevice       device    = ctx_->Device();
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
 
