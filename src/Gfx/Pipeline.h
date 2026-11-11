@@ -37,9 +37,10 @@ namespace vaeron::gfx {
         [[nodiscard]] VkPipeline       Handle() const noexcept { return handle_; }
         [[nodiscard]] VkPipelineLayout Layout() const noexcept { return layout_; }
 
-        void Create(const GraphicsPipelineDesc& desc);
-
     private:
+        void Create(const GraphicsPipelineDesc& desc);
+        void Destroy();
+
         VkPipeline       handle_ = VK_NULL_HANDLE;
         VkPipelineLayout layout_ = VK_NULL_HANDLE;
 

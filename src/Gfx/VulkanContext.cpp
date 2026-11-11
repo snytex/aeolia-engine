@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 #include <utility>
-#include <new>
+#include <fstream>
 
 const std::vector<const char*> kInstanceExtensions = {
     VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
@@ -275,14 +275,26 @@ namespace vaeron::gfx {
         vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
     }
 
+    void VkContext::InitPipelineCache() {}
+
     void VkContext::Destroy() noexcept {
-        if (device_)
+        if (device_) {
             vkDestroyDevice(device_, nullptr);
-        if (surface_)
+            logger::Get("Vulkan")->info("Device destroyed");
+        }
+
+        if (surface_) {
             vkDestroySurfaceKHR(instance_, surface_, nullptr);
-        if (debugMessenger_)
+            logger::Get("Vulkan")->info("Surface destroyed");
+        }
+
+        if (debugMessenger_) {
             vkDestroyDebugUtilsMessengerEXT(instance_, debugMessenger_, nullptr);
-        if (instance_)
+            logger::Get("Vulkan")->info("Debug messenger destroyed");
+        }
+        if (instance_) {
             vkDestroyInstance(instance_, nullptr);
+            logger::Get("Vulkan")->info("Instance destroyed");
+        }
     }
 } // namespace vaeron::gfx

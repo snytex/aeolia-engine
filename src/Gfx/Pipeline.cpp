@@ -35,7 +35,9 @@ namespace vaeron::gfx {
         Create(desc);
     }
 
-    Pipeline::~Pipeline() {}
+    Pipeline::~Pipeline() {
+        Destroy();
+    }
 
     void Pipeline::Create(const GraphicsPipelineDesc& desc) {
         VkDevice device = ctx_->Device();
@@ -155,5 +157,15 @@ namespace vaeron::gfx {
 
         vkDestroyShaderModule(device, vertModule, nullptr);
         vkDestroyShaderModule(device, fragModule, nullptr);
+    }
+
+    void Pipeline::Destroy() {
+        VkDevice device = ctx_->Device();
+
+        vkDestroyPipeline(device, handle_, nullptr);
+        logger::Get("Vulkan")->info("Pipeline destroyed");
+
+        vkDestroyPipelineLayout(device, layout_, nullptr);
+        logger::Get("Vulkan")->info("Pipeline layout destroyed");
     }
 } // namespace vaeron::gfx

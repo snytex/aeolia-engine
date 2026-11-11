@@ -55,12 +55,15 @@ namespace vaeron::gfx {
         [[nodiscard]] VkQueue              GraphicsQueue() const noexcept { return graphicsQueue_; }
         [[nodiscard]] VkQueue              PresentQueue() const noexcept { return presentQueue_; }
         [[nodiscard]] const QueueFamilies& Families() const noexcept { return families_; }
+        [[nodiscard]] VkPipelineCache      PipelineCache() const noexcept { return pipelineCache_; }
 
     private:
         void CreateInstance(std::span<const char* const> extensions, bool validation);
         void CreateDebugMessenger();
         void PickPhysicalDevice();
         void CreateDevice();
+        void InitPipelineCache();
+        void SavePipelineCache();
         void Destroy() noexcept;
 
         [[nodiscard]] QueueFamilies FindQueueFamilies(VkPhysicalDevice device) const;
@@ -74,6 +77,7 @@ namespace vaeron::gfx {
         VkQueue                  graphicsQueue_  = VK_NULL_HANDLE; // owned by device_
         VkQueue                  presentQueue_   = VK_NULL_HANDLE; // owned by device_
         QueueFamilies            families_;
+        VkPipelineCache          pipelineCache_ = VK_NULL_HANDLE;
     };
 
 } // namespace vaeron::gfx
