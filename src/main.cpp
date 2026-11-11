@@ -12,6 +12,7 @@
 #include <Gfx/Pipeline.h>
 #include <Gfx/Swapchain.h>
 #include <Gfx/VulkanContext.h>
+#include <Renderer/Renderer.h>
 #include <Core/Window.h>
 
 int main(int argc, char** argv) {
@@ -26,14 +27,14 @@ int main(int argc, char** argv) {
 
     vaeron::gfx::VkContext ctx(ctxDesc);
 
-    vaeron::gfx::SwapchainDesc swapchainDesc;
-    vaeron::gfx::Swapchain     swapchain(ctx, swapchainDesc);
+    vaeron::renderer::Renderer renderer(ctx);
+    while (!glfwWindowShouldClose(window.Handle())) {
+        glfwPollEvents();
 
-    vaeron::gfx::GraphicsPipelineDesc pipelineDesc;
-    pipelineDesc.vertShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv";
-    pipelineDesc.fragShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv";
-
-    vaeron::gfx::Pipeline pipeline(ctx, pipelineDesc);
+        renderer.BeginFrame();
+        renderer.DrawTestTriangle();
+        renderer.EndFrame();
+    }
 
     return 0;
 }

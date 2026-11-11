@@ -16,6 +16,7 @@ namespace vaeron::gfx {
     Swapchain::Swapchain(VkContext& ctx, const SwapchainDesc& desc) : ctx_(&ctx), desc_(desc) {
         Create(VK_NULL_HANDLE);
         CreateImageViews();
+        CreateSemaphores();
     }
 
     Swapchain::~Swapchain() {
@@ -86,6 +87,19 @@ namespace vaeron::gfx {
         vkGetSwapchainImagesKHR(device, swapchain_, &swapchainImageCount, images_.data());
     }
 
+    void Swapchain::CreateSemaphores() {
+        VkDevice device = ctx_->Device();
+
+        size_t imageCount = images_.size();
+        renderFinished_.resize(imageCount);
+        for (size_t i = 0; i < imageCount; ++i) {
+            VkSemaphoreCreateInfo semaphoreInfo{};
+            semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+            VK_CHECK(vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinished_.at(i)));
+        }
+    }
+
     VkSurfaceFormatKHR Swapchain::ChooseSurfaceFormat() const {
         VkPhysicalDevice physicalDevice = ctx_->PhysicalDevice();
         VkSurfaceKHR     surface        = ctx_->Surface();
@@ -142,6 +156,14 @@ namespace vaeron::gfx {
                 surfaceCapabilities.maxImageExtent.height
             )
         };
+    }
+
+    void Swapchain::DestroySemaphores() noexcept {
+        VkDevice device = ctx_->Device();
+
+        for (auto& semaphore : renderFinished_) {
+            vkDestroySemaphore(device, semaphore, nullptr);
+        }
     }
 
     void Swapchain::DestroyImageViews() noexcept {
