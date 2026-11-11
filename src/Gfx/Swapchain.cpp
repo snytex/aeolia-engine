@@ -75,7 +75,7 @@ namespace vaeron::gfx {
         }
 
         VK_CHECK(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain_));
-        logger::Get("Vulkan")->info("Swapchain created at {}", fmt::ptr(swapchain_));
+        logger::Get(logger::Channel::Vulkan).info("Swapchain created at {}", fmt::ptr(swapchain_));
 
         format_ = surfaceFormat.format;
         extent_ = extent;
@@ -96,7 +96,7 @@ namespace vaeron::gfx {
         vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &surfaceFormatCount, surfaceFormats.data());
 
         if (surfaceFormatCount == 0 || surfaceFormats.size() == 0)
-            logger::Get("Vulkan")->error("Could not find any supported surface format");
+            logger::Get(logger::Channel::Vulkan).error("Could not find any supported surface format");
 
         for (const auto& surfaceFormat : surfaceFormats) {
             if (surfaceFormat.format == desc_.preferredFormat && surfaceFormat.colorSpace == desc_.preferredColorSpace)
@@ -115,7 +115,7 @@ namespace vaeron::gfx {
         vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &presentModeCount, presentModes.data());
 
         if (presentModeCount == 0 || presentModes.size() == 0)
-            logger::Get("Vulkan")->error("Could not find any supported present mode");
+            logger::Get(logger::Channel::Vulkan).error("Could not find any supported present mode");
 
         for (const auto& presentMode : presentModes) {
             if (presentMode == desc_.preferredPresentMode)
@@ -150,7 +150,7 @@ namespace vaeron::gfx {
         for (auto& imageView : imageViews_)
             vkDestroyImageView(device, imageView, nullptr);
 
-        logger::Get("Vulkan")->info("{} image view(s) destroyed", ImageCount());
+        logger::Get(logger::Channel::Vulkan).info("{} image view(s) destroyed", ImageCount());
         imageViews_.clear();
     }
 
@@ -159,7 +159,7 @@ namespace vaeron::gfx {
 
         vkDestroySwapchainKHR(device, swapchain_, nullptr);
 
-        logger::Get("Vulkan")->info("Swapchain destroyed");
+        logger::Get(logger::Channel::Vulkan).info("Swapchain destroyed");
     }
 
     void Swapchain::CreateImageViews() {
@@ -181,8 +181,8 @@ namespace vaeron::gfx {
             imageViewCreateInfo.subresourceRange.levelCount     = 1;
 
             VK_CHECK(vkCreateImageView(device, &imageViewCreateInfo, nullptr, &imageViews_.at(i)));
-            logger::Get("Vulkan")->info("Image view {} created at {}", i, fmt::ptr(imageViews_.at(i)));
+            logger::Get(logger::Channel::Vulkan).info("Image view {} created at {}", i, fmt::ptr(imageViews_.at(i)));
         }
-        logger::Get("Vulkan")->info("All image views created");
+        logger::Get(logger::Channel::Vulkan).info("All image views created");
     }
 } // namespace vaeron::gfx

@@ -16,11 +16,11 @@ namespace {
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
         std::ifstream file(path, std::ios::binary | std::ios::ate);
         if (!file)
-            vaeron::logger::Get("Vulkan")->error("Shader not found: {}", path.string());
+            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).error("Shader not found: {}", path.string());
 
         const auto size = static_cast<size_t>(file.tellg());
         if (size == 0 || size % 4 != 0)
-            vaeron::logger::Get("Vulkan")->error("Invalid SPIR-V file: {}", path.string());
+            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).error("Invalid SPIR-V file: {}", path.string());
 
         std::vector<uint32_t> code(size / 4);
         file.seekg(0);
@@ -153,7 +153,7 @@ namespace vaeron::gfx {
         pipelineInfo.renderPass          = VK_NULL_HANDLE;
 
         VK_CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &handle_));
-        logger::Get("Vulkan")->info("Graphics pipeline created at {}", fmt::ptr(handle_));
+        logger::Get(logger::Channel::Vulkan).info("Graphics pipeline created at {}", fmt::ptr(handle_));
 
         vkDestroyShaderModule(device, vertModule, nullptr);
         vkDestroyShaderModule(device, fragModule, nullptr);
@@ -163,9 +163,9 @@ namespace vaeron::gfx {
         VkDevice device = ctx_->Device();
 
         vkDestroyPipeline(device, handle_, nullptr);
-        logger::Get("Vulkan")->info("Pipeline destroyed");
+        logger::Get(logger::Channel::Vulkan).info("Pipeline destroyed");
 
         vkDestroyPipelineLayout(device, layout_, nullptr);
-        logger::Get("Vulkan")->info("Pipeline layout destroyed");
+        logger::Get(logger::Channel::Vulkan).info("Pipeline layout destroyed");
     }
 } // namespace vaeron::gfx

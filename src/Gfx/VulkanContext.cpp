@@ -39,11 +39,11 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
 ) {
     switch (severity) {
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
-            vaeron::logger::Get("Vulkan")->warn("{}", data->pMessage);
+            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).warn("{}", data->pMessage);
             break;
 
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
-            vaeron::logger::Get("Vulkan")->error("{}", data->pMessage);
+            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).error("{}", data->pMessage);
             break;
 
         default:
@@ -96,7 +96,8 @@ namespace vaeron::gfx {
         vkEnumerateInstanceVersion(&apiVersion);
 
         if (apiVersion < VK_API_VERSION_1_3) {
-            logger::Get("Vulkan")->error("Vulkan API version 1.3 required, but only version {} was found", apiVersion);
+            logger::Get(logger::Channel::Vulkan)
+                .error("Vulkan API version 1.3 required, but only version {} was found", apiVersion);
         }
 
         VkApplicationInfo applicationInfo{};
@@ -116,7 +117,7 @@ namespace vaeron::gfx {
         instanceCreateInfo.enabledLayerCount       = std::size(kEnabledLayers);
 
         VK_CHECK(vkCreateInstance(&instanceCreateInfo, nullptr, &instance_));
-        logger::Get("Vulkan")->info("Instance created at {}", fmt::ptr(instance_));
+        logger::Get(logger::Channel::Vulkan).info("Instance created at {}", fmt::ptr(instance_));
 
         volkLoadInstance(instance_);
     }
@@ -133,12 +134,12 @@ namespace vaeron::gfx {
         VK_CHECK(
             vkCreateDebugUtilsMessengerEXT(instance_, &debugUtilsMessengerCreateInfoEXT, nullptr, &debugMessenger_)
         );
-        logger::Get("Vulkan")->info("Debug messenger created at {}", fmt::ptr(debugMessenger_));
+        logger::Get(logger::Channel::Vulkan).info("Debug messenger created at {}", fmt::ptr(debugMessenger_));
     }
 
     QueueFamilies FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
         if (surface == VK_NULL_HANDLE) {
-            logger::Get("Vulkan")->error("Tried to access surface, but it was never created");
+            logger::Get(logger::Channel::Vulkan).error("Tried to access surface, but it was never created");
             return {};
         }
 
@@ -208,7 +209,7 @@ namespace vaeron::gfx {
     void VkContext::PickPhysicalDevice() {
         uint32_t physicalDeviceCount = 0;
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, nullptr);
-        logger::Get("Vulkan")->info("{} devices found", physicalDeviceCount);
+        logger::Get(logger::Channel::Vulkan).info("{} devices found", physicalDeviceCount);
 
         std::vector<VkPhysicalDevice> physicalDevices(physicalDeviceCount);
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, physicalDevices.data());
@@ -228,13 +229,14 @@ namespace vaeron::gfx {
         }
 
         if (physicalDevice_ == VK_NULL_HANDLE) {
-            logger::Get("Vulkan")->error("could not find any gpu compatible with dynamic rendering + synchronization2");
+            logger::Get(logger::Channel::Vulkan)
+                .error("could not find any gpu compatible with dynamic rendering + synchronization2");
             return;
         }
 
         VkPhysicalDeviceProperties physicalDeviceProperties{};
         vkGetPhysicalDeviceProperties(physicalDevice_, &physicalDeviceProperties);
-        vaeron::logger::Get("Vulkan")->info("Selected GPU: {}", physicalDeviceProperties.deviceName);
+        vaeron::logger::Get(logger::Channel::Vulkan).info("Selected GPU: {}", physicalDeviceProperties.deviceName);
     }
 
     void VkContext::CreateDevice() {
@@ -269,7 +271,7 @@ namespace vaeron::gfx {
         deviceCreateInfo.ppEnabledExtensionNames = kDeviceExtensions.data();
 
         VK_CHECK(vkCreateDevice(physicalDevice_, &deviceCreateInfo, nullptr, &device_));
-        vaeron::logger::Get("Vulkan")->info("Device created at {}", fmt::ptr(device_));
+        vaeron::logger::Get(logger::Channel::Vulkan).info("Device created at {}", fmt::ptr(device_));
         volkLoadDevice(device_);
         vkGetDeviceQueue(device_, families_.graphics, 0, &graphicsQueue_);
         vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
@@ -280,21 +282,21 @@ namespace vaeron::gfx {
     void VkContext::Destroy() noexcept {
         if (device_) {
             vkDestroyDevice(device_, nullptr);
-            logger::Get("Vulkan")->info("Device destroyed");
+            logger::Get(logger::Channel::Vulkan).info("Device destroyed");
         }
 
         if (surface_) {
             vkDestroySurfaceKHR(instance_, surface_, nullptr);
-            logger::Get("Vulkan")->info("Surface destroyed");
+            logger::Get(logger::Channel::Vulkan).info("Surface destroyed");
         }
 
         if (debugMessenger_) {
             vkDestroyDebugUtilsMessengerEXT(instance_, debugMessenger_, nullptr);
-            logger::Get("Vulkan")->info("Debug messenger destroyed");
+            logger::Get(logger::Channel::Vulkan).info("Debug messenger destroyed");
         }
         if (instance_) {
             vkDestroyInstance(instance_, nullptr);
-            logger::Get("Vulkan")->info("Instance destroyed");
+            logger::Get(logger::Channel::Vulkan).info("Instance destroyed");
         }
     }
 } // namespace vaeron::gfx
