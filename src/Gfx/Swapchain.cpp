@@ -120,6 +120,30 @@ namespace vaeron::gfx {
         vkGetSwapchainImagesKHR(device, swapchain_, &swapchainImageCount, images_.data());
     }
 
+    void Swapchain::Recreate(const VkExtent2D extent) {
+        VkDevice device = ctx_->Device();
+
+        VkSwapchainKHR oldSwapchain = swapchain_;
+        desc_.extent                = extent;
+
+        for (auto& imageView : imageViews_) {
+            vkDestroyImageView(device, imageView, nullptr);
+        }
+        imageViews_.clear();
+
+        for (auto& semaphore : renderFinished_) {
+            vkDestroySemaphore(device, semaphore, nullptr);
+        }
+        renderFinished_.clear();
+
+        Create(oldSwapchain);
+        CreateImageViews();
+        CreateSemaphores();
+
+        if (oldSwapchain != VK_NULL_HANDLE)
+            vkDestroySwapchainKHR(device, oldSwapchain, nullptr);
+    }
+
     void Swapchain::CreateSemaphores() {
         VkDevice device = ctx_->Device();
 

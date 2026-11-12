@@ -64,16 +64,27 @@ namespace vaeron::renderer {
         logger::Get(logger::Channel::Renderer).info("Frames created");
     }
 
-    void Renderer::BeginFrame() {
-        VkDevice       device    = ctx_->Device();
+    bool Renderer::BeginFrame() {
+        VkDevice device = ctx_->Device();
+
+        if (window_->WasResized()) {
+            vkDeviceWaitIdle(device);
+            swapchain_.Recreate(window_->FramebufferSize());
+
+            window_->ResetResized();
+        }
+
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
 
         vkWaitForFences(device, 1, &frame.inFlight, VK_TRUE, UINT64_MAX);
 
-        vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
-
-        // catch potential errors and recreate swapchain
+        VkResult r =
+            vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
+        if (r == VK_ERROR_OUT_OF_DATE_KHR) {
+            RecreateSwapchain();
+            return false;
+        }
 
         vkResetFences(device, 1, &frame.inFlight);
         vkResetCommandPool(device, frame.commandPool, 0);
@@ -117,9 +128,11 @@ namespace vaeron::renderer {
 
         VkRect2D scissor{{0, 0}, swapchain_.Extent()};
         vkCmdSetScissor(frame.commandBuffer, 0, 1, &scissor);
+
+        return true;
     }
 
-    void Renderer::EndFrame() {
+    bool Renderer::EndFrame() {
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
 
@@ -177,6 +190,8 @@ namespace vaeron::renderer {
         vkQueuePresentKHR(ctx_->PresentQueue(), &presentInfo);
 
         frameIndex_ = (frameIndex_ + 1) % kMaxFramesInFlight;
+
+        return true;
     }
 
     void Renderer::DrawTestTriangle() {
@@ -184,6 +199,16 @@ namespace vaeron::renderer {
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
         vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+    }
+
+    void Renderer::RecreateSwapchain() {
+        VkDevice   device = ctx_->Device();
+        VkExtent2D extent = window_->FramebufferSize();
+
+        vkDeviceWaitIdle(device);
+
+        swapchain_.Recreate(extent);
+        window_->ResetResized();
     }
 
     void Renderer::Destroy() {

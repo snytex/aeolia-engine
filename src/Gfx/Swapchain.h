@@ -39,6 +39,8 @@ namespace vaeron::gfx {
         [[nodiscard]] VkImageView    ImageView(uint32_t i) const noexcept { return imageViews_.at(i); }
         [[nodiscard]] VkSemaphore    RenderFinished(uint32_t i) const noexcept { return renderFinished_.at(i); }
 
+        void Recreate(const VkExtent2D extent);
+
     private:
         void Create(VkSwapchainKHR oldSwapchain);
         void CreateSemaphores();

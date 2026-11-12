@@ -34,7 +34,11 @@ namespace vaeron::core {
         VkSurfaceKHR                    CreateSurface(VkInstance instance);
         static std::vector<const char*> RequiredVulkanExtensions();
 
+        bool WasResized() const { return resized_; }
+        void ResetResized() noexcept { resized_ = false; }
+
     private:
-        GLFWwindow* window_ = nullptr;
+        GLFWwindow* window_  = nullptr;
+        bool        resized_ = false;
     };
 } // namespace vaeron::core

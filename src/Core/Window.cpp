@@ -52,6 +52,12 @@ namespace vaeron::core {
             logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
         }
         logger::Get(logger::Channel::Glfw).info("Window created at {}", fmt::ptr(window_));
+
+        glfwSetWindowUserPointer(window_, this);
+        glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* handle, int, int) {
+            auto* self     = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+            self->resized_ = true;
+        });
     }
 
     VkSurfaceKHR Window::CreateSurface(VkInstance instance) {

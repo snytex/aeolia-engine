@@ -39,12 +39,13 @@ namespace vaeron::renderer {
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
 
-        void BeginFrame();
-        void EndFrame();
+        bool BeginFrame();
+        bool EndFrame();
 
         void DrawTestTriangle();
 
     private:
+        void RecreateSwapchain();
         void InitFrames();
         void Destroy();
 
