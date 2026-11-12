@@ -10,10 +10,12 @@
 #pragma once
 
 #include <Gfx/VulkanContext.h>
+#include <glm/mat4x4.hpp>
 #include <volk.h>
 #include <filesystem>
 #include <vector>
 #include <fstream>
+#include <cassert>
 
 namespace {
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path);
@@ -41,12 +43,25 @@ namespace vaeron::gfx {
         [[nodiscard]] VkPipeline       Handle() const noexcept { return pipeline_; }
         [[nodiscard]] VkPipelineLayout Layout() const noexcept { return layout_; }
 
+        template <typename T> void PushConstants(VkCommandBuffer commandBuffer, const T& data) {
+            uint32_t dataSize    = static_cast<uint32_t>(sizeof(T));
+            uint32_t compareSize = pushConstantRange_.size;
+
+            assert(dataSize <= compareSize);
+
+            VkShaderStageFlags stageFlags = pushConstantRange_.stageFlags;
+            uint32_t           offset     = pushConstantRange_.offset;
+
+            vkCmdPushConstants(commandBuffer, layout_, stageFlags, offset, dataSize, &data);
+        }
+
     private:
         void Create(const GraphicsPipelineDesc& desc);
         void Destroy();
 
-        VkPipeline       pipeline_ = VK_NULL_HANDLE;
-        VkPipelineLayout layout_   = VK_NULL_HANDLE;
+        VkPipeline          pipeline_ = VK_NULL_HANDLE;
+        VkPipelineLayout    layout_   = VK_NULL_HANDLE;
+        VkPushConstantRange pushConstantRange_{};
 
         const VkContext* ctx_ = nullptr;
     };

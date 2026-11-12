@@ -84,6 +84,8 @@ namespace vaeron::gfx {
             layoutInfo.pPushConstantRanges    = nullptr;
         }
 
+        pushConstantRange_ = desc.pushConstantRange;
+
         VK_CHECK(vkCreatePipelineLayout(device, &layoutInfo, nullptr, &layout_));
 
         // --- Shader stages ----------------------------------

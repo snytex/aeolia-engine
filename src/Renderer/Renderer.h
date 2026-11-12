@@ -44,7 +44,11 @@ namespace vaeron::renderer {
         bool BeginFrame();
         bool EndFrame();
 
-        void DrawTestTriangle();
+        // --- Shapes -----------------------
+        void DrawTriangle(const glm::mat4& model);
+        void DrawRectangle(const glm::mat4& model);
+
+        void DrawTestTriangle(glm::mat4& model);
 
     private:
         void RecreateSwapchain();

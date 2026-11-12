@@ -14,6 +14,7 @@
 #include <Gfx/VulkanContext.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
+#include <glm/mat4x4.hpp>
 
 int main(int argc, char** argv) {
     vaeron::logger::Init();
@@ -27,12 +28,14 @@ int main(int argc, char** argv) {
 
     vaeron::gfx::VkContext ctx(ctxDesc);
 
+    glm::mat4 model(1.0f);
+
     vaeron::renderer::Renderer renderer(window, ctx);
     while (!glfwWindowShouldClose(window.Handle())) {
         glfwPollEvents();
 
         renderer.BeginFrame();
-        renderer.DrawTestTriangle();
+        renderer.DrawTestTriangle(model);
         renderer.EndFrame();
     }
 

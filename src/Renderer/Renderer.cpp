@@ -13,6 +13,7 @@
 #include <Gfx/Sync.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
+#include <cmath>
 
 namespace vaeron::renderer {
     Renderer::Renderer(core::Window& window, gfx::VkContext& ctx) :
@@ -23,7 +24,7 @@ namespace vaeron::renderer {
             ctx,
             {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",
                 .fragShader        = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv",
-                .colorFormat       = VK_FORMAT_B8G8R8A8_SRGB,
+                .colorFormat       = swapchain_.Format(),
                 .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
         ) {
         VkFormat format = swapchain_.Format();
@@ -69,12 +70,8 @@ namespace vaeron::renderer {
     bool Renderer::BeginFrame() {
         VkDevice device = ctx_->Device();
 
-        if (window_->WasResized()) {
-            vkDeviceWaitIdle(device);
-            swapchain_.Recreate(window_->FramebufferSize());
-
-            window_->ResetResized();
-        }
+        if (window_->WasResized())
+            RecreateSwapchain();
 
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
@@ -83,7 +80,7 @@ namespace vaeron::renderer {
 
         VkResult r =
             vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
-        if (r == VK_ERROR_OUT_OF_DATE_KHR) {
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
             RecreateSwapchain();
             return false;
         }
@@ -151,7 +148,7 @@ namespace vaeron::renderer {
             frame.commandBuffer
         );
 
-        vkEndCommandBuffer(frame.commandBuffer);
+        VK_CHECK(vkEndCommandBuffer(frame.commandBuffer));
 
         VkCommandBufferSubmitInfo bufferSubmit{};
         bufferSubmit.sType         = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
@@ -177,7 +174,7 @@ namespace vaeron::renderer {
         submit.signalSemaphoreInfoCount = 1;
         submit.pSignalSemaphoreInfos    = &semaphoreSubmit[1];
 
-        vkQueueSubmit2(ctx_->GraphicsQueue(), 1, &submit, frame.inFlight);
+        VK_CHECK(vkQueueSubmit2(ctx_->GraphicsQueue(), 1, &submit, frame.inFlight));
 
         VkPresentInfoKHR presentInfo{};
         presentInfo.sType              = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -189,31 +186,22 @@ namespace vaeron::renderer {
         VkSemaphore renderFinished  = swapchain_.RenderFinished(imageIndex_);
         presentInfo.pWaitSemaphores = &renderFinished;
 
-        vkQueuePresentKHR(ctx_->PresentQueue(), &presentInfo);
+        VkResult r = vkQueuePresentKHR(ctx_->PresentQueue(), &presentInfo);
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR || window_->WasResized())
+            RecreateSwapchain();
 
         frameIndex_ = (frameIndex_ + 1) % kMaxFramesInFlight;
 
         return true;
     }
 
-    void Renderer::DrawTestTriangle() {
+    void Renderer::DrawTestTriangle(glm::mat4& model) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
-        vkCmdPushConstants(
-            commandBuffer,
-            pipeline_.Layout(),
-            VK_SHADER_STAGE_VERTEX_BIT,
-            0,
-            sizeof(glm::mat4),
-            &model_
-        );
-
-        float       time     = static_cast<float>(glfwGetTime());
-        const float rotSpeed = 100.0f;
-
-        model_ = glm::rotate(glm::mat4(1.0f), glm::radians(time) * rotSpeed, glm::vec3(0.0f, 0.0f, 1.0f));
+        // model = glm::rotate(model, glm::radians(20.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
+        pipeline_.PushConstants(commandBuffer, model);
         vkCmdDraw(commandBuffer, 3, 1, 0, 0);
     }
 
@@ -222,6 +210,10 @@ namespace vaeron::renderer {
         VkExtent2D extent = window_->FramebufferSize();
 
         vkDeviceWaitIdle(device);
+
+        if (extent.width == 0 && extent.height == 0) {
+            // wait
+        }
 
         swapchain_.Recreate(extent);
         window_->ResetResized();
