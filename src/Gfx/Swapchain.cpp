@@ -10,6 +10,7 @@
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
 #include <Gfx/Swapchain.h>
+#include <GLFW/glfw3.h>
 #include <algorithm>
 
 namespace vaeron::gfx {
@@ -145,6 +146,7 @@ namespace vaeron::gfx {
             return surfaceCapabilities.currentExtent;
 
         // special case: surfac leaves it to us
+
         return {
             std::clamp(
                 desc_.extent.width,

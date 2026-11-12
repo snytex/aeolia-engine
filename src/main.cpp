@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
 
     vaeron::gfx::VkContext ctx(ctxDesc);
 
-    vaeron::renderer::Renderer renderer(ctx);
+    vaeron::renderer::Renderer renderer(window, ctx);
     while (!glfwWindowShouldClose(window.Handle())) {
         glfwPollEvents();
 

@@ -15,9 +15,10 @@
 #include <volk.h>
 
 namespace vaeron::renderer {
-    Renderer::Renderer(gfx::VkContext& ctx) :
+    Renderer::Renderer(core::Window& window, gfx::VkContext& ctx) :
+        window_   (&window),
         ctx_      (&ctx),
-        swapchain_(ctx, {}),
+        swapchain_(ctx, {window.FramebufferSize()}),
         pipeline_ (
             ctx,
             {.vertShader    = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",

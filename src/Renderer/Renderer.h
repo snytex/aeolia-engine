@@ -13,7 +13,7 @@
 #include <Gfx/Swapchain.h>
 #include <Gfx/Pipeline.h>
 #include <volk.h>
-#include <vector>
+#include <Core/Window.h>
 #include <array>
 
 constexpr uint32_t kMaxFramesInFlight = 2;
@@ -28,7 +28,7 @@ namespace vaeron::renderer {
 
     class Renderer {
     public:
-        explicit Renderer(gfx::VkContext& ctx);
+        explicit Renderer(core::Window& window, gfx::VkContext& ctx);
         ~Renderer();
 
         Renderer(const Renderer&) noexcept            = delete;
@@ -52,7 +52,8 @@ namespace vaeron::renderer {
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
         VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
 
-        gfx::VkContext* ctx_ = nullptr;
+        core::Window*   window_ = nullptr;
+        gfx::VkContext* ctx_    = nullptr;
         gfx::Swapchain  swapchain_;
         gfx::Pipeline   pipeline_;
 

@@ -26,14 +26,15 @@ namespace vaeron::core {
         Window(Window&&) noexcept;
         Window& operator=(Window&&) noexcept;
 
-        GLFWwindow* Handle() const noexcept { return window_; }
+        [[nodiscard]] GLFWwindow* Handle() const noexcept { return handle_; }
 
+        VkExtent2D                      FramebufferSize() const noexcept;
         void                            Init();
         void                            CreateWindow(uint32_t width, uint32_t height, const char* title);
         VkSurfaceKHR                    CreateSurface(VkInstance instance);
         static std::vector<const char*> RequiredVulkanExtensions();
 
     private:
-        GLFWwindow* window_ = nullptr;
+        GLFWwindow* handle_ = nullptr;
     };
 } // namespace vaeron::core
