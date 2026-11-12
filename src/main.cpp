@@ -9,8 +9,6 @@
 
 #include <Utils/Logger.h>
 
-#include <Gfx/Pipeline.h>
-#include <Gfx/Swapchain.h>
 #include <Gfx/VulkanContext.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
@@ -28,15 +26,23 @@ int main(int argc, char** argv) {
 
     vaeron::gfx::VkContext ctx(ctxDesc);
 
-    glm::mat4 model(1.0f);
-
     vaeron::renderer::Renderer renderer(window, ctx);
-    while (!glfwWindowShouldClose(window.Handle())) {
-        glfwPollEvents();
 
-        renderer.BeginFrame();
-        renderer.DrawTestTriangle(model);
-        renderer.EndFrame();
+    while (!window.ShouldClose()) {
+        float     aspect = renderer.Aspect();
+        glm::mat4 model(1.0f);
+        glm::mat4 projection = glm::ortho(-aspect, aspect, -1.0f, 1.0f);
+
+        float time = static_cast<float>(glfwGetTime());
+        model      = glm::rotate(model, glm::radians(100.0f * time), glm::vec3(0.0f, 0.0f, 1.0f));
+
+        glm::mat4 mp = projection * model;
+
+        vaeron::core::Window::PollEvents();
+        if (renderer.BeginFrame()) {
+            renderer.DrawTestTriangle(mp);
+            renderer.EndFrame();
+        }
     }
 
     return 0;

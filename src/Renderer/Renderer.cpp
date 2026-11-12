@@ -195,10 +195,8 @@ namespace vaeron::renderer {
         return true;
     }
 
-    void Renderer::DrawTestTriangle(glm::mat4& model) {
+    void Renderer::DrawTestTriangle(const glm::mat4& model) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
-
-        // model = glm::rotate(model, glm::radians(20.0f), glm::vec3(0.0f, 0.0f, 1.0f));
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
         pipeline_.PushConstants(commandBuffer, model);

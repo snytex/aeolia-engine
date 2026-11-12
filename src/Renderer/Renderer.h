@@ -40,6 +40,10 @@ namespace vaeron::renderer {
 
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
+        [[nodiscard]] VkExtent2D      Extent() const noexcept { return swapchain_.Extent(); }
+        [[nodiscard]] float           Aspect() const {
+            return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
+        }
 
         bool BeginFrame();
         bool EndFrame();
@@ -48,7 +52,7 @@ namespace vaeron::renderer {
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
 
-        void DrawTestTriangle(glm::mat4& model);
+        void DrawTestTriangle(const glm::mat4& model);
 
     private:
         void RecreateSwapchain();

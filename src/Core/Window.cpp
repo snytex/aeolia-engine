@@ -80,4 +80,8 @@ namespace vaeron::core {
 
         return extensions;
     }
+
+    void Window::PollEvents() {
+        glfwPollEvents();
+    }
 } // namespace vaeron::core
