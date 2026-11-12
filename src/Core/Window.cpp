@@ -41,7 +41,7 @@ namespace vaeron::core {
     }
 
     void Window::Init() {
-        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+        // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
         glfwInit();
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }

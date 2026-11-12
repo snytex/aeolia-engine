@@ -15,6 +15,8 @@
 #include <volk.h>
 #include <Core/Window.h>
 #include <array>
+#include <glm/mat4x4.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 constexpr uint32_t kMaxFramesInFlight = 2;
 
@@ -57,6 +59,8 @@ namespace vaeron::renderer {
         gfx::VkContext* ctx_    = nullptr;
         gfx::Swapchain  swapchain_;
         gfx::Pipeline   pipeline_;
+
+        glm::mat4 model_{};
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;

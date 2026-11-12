@@ -21,8 +21,10 @@ namespace vaeron::renderer {
         swapchain_(ctx, {window.FramebufferSize()}),
         pipeline_ (
             ctx,
-            {.vertShader    = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",
-                .fragShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv"}
+            {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",
+                .fragShader        = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv",
+                .colorFormat       = VK_FORMAT_B8G8R8A8_SRGB,
+                .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
         ) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Swapchain format: {}", string_VkFormat(format));
@@ -196,6 +198,20 @@ namespace vaeron::renderer {
 
     void Renderer::DrawTestTriangle() {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
+
+        vkCmdPushConstants(
+            commandBuffer,
+            pipeline_.Layout(),
+            VK_SHADER_STAGE_VERTEX_BIT,
+            0,
+            sizeof(glm::mat4),
+            &model_
+        );
+
+        float       time     = static_cast<float>(glfwGetTime());
+        const float rotSpeed = 100.0f;
+
+        model_ = glm::rotate(glm::mat4(1.0f), glm::radians(time) * rotSpeed, glm::vec3(0.0f, 0.0f, 1.0f));
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
         vkCmdDraw(commandBuffer, 3, 1, 0, 0);

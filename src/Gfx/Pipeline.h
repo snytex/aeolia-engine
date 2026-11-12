@@ -23,7 +23,9 @@ namespace vaeron::gfx {
     struct GraphicsPipelineDesc {
         std::filesystem::path vertShader;
         std::filesystem::path fragShader;
-        VkFormat              colorFormat = VK_FORMAT_B8G8R8A8_SRGB;
+        VkFormat              colorFormat;
+
+        VkPushConstantRange pushConstantRange{};
     };
 
     class Pipeline {

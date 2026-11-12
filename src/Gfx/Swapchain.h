@@ -17,7 +17,7 @@ namespace vaeron::gfx {
         VkExtent2D       extent;
         VkFormat         preferredFormat      = VK_FORMAT_B8G8R8A8_SRGB;
         VkColorSpaceKHR  preferredColorSpace  = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-        VkPresentModeKHR preferredPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+        VkPresentModeKHR preferredPresentMode = VK_PRESENT_MODE_MAILBOX_KHR;
         uint32_t         minImageCount        = 3;
     };
 

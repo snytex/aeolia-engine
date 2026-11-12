@@ -75,9 +75,14 @@ namespace vaeron::gfx {
 
         // --- Pipeline layout --------------------------------
         VkPipelineLayoutCreateInfo layoutInfo{};
-        layoutInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        layoutInfo.setLayoutCount         = 0;
-        layoutInfo.pushConstantRangeCount = 0;
+        layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        if (desc.pushConstantRange.size > 0) {
+            layoutInfo.pushConstantRangeCount = 1;
+            layoutInfo.pPushConstantRanges    = &desc.pushConstantRange;
+        } else {
+            layoutInfo.pushConstantRangeCount = 0;
+            layoutInfo.pPushConstantRanges    = nullptr;
+        }
 
         VK_CHECK(vkCreatePipelineLayout(device, &layoutInfo, nullptr, &layout_));
 
