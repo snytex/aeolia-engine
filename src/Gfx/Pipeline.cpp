@@ -11,6 +11,7 @@
 #include <Utils/Logger.h>
 #include <Gfx/Pipeline.h>
 #include <array>
+#include <utility>
 
 namespace {
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
@@ -37,6 +38,18 @@ namespace vaeron::gfx {
 
     Pipeline::~Pipeline() {
         Destroy();
+    }
+
+    Pipeline::Pipeline(Pipeline&& o) noexcept :
+        pipeline_(std::exchange(o.pipeline_, VK_NULL_HANDLE)),
+        layout_  (std::exchange(o.layout_, VK_NULL_HANDLE)) {}
+
+    Pipeline& Pipeline::operator=(Pipeline&& o) noexcept {
+        if (this != &o) {
+            std::swap(pipeline_, o.pipeline_);
+            std::swap(layout_, o.layout_);
+        }
+        return *this;
     }
 
     void Pipeline::Create(const GraphicsPipelineDesc& desc) {
@@ -152,8 +165,8 @@ namespace vaeron::gfx {
         pipelineInfo.layout              = layout_;
         pipelineInfo.renderPass          = VK_NULL_HANDLE;
 
-        VK_CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &handle_));
-        logger::Get(logger::Channel::Vulkan).info("Graphics pipeline created at {}", fmt::ptr(handle_));
+        VK_CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline_));
+        logger::Get(logger::Channel::Vulkan).info("Graphics pipeline created at {}", fmt::ptr(pipeline_));
 
         vkDestroyShaderModule(device, vertModule, nullptr);
         vkDestroyShaderModule(device, fragModule, nullptr);
@@ -162,7 +175,7 @@ namespace vaeron::gfx {
     void Pipeline::Destroy() {
         VkDevice device = ctx_->Device();
 
-        vkDestroyPipeline(device, handle_, nullptr);
+        vkDestroyPipeline(device, pipeline_, nullptr);
         logger::Get(logger::Channel::Vulkan).info("Pipeline destroyed");
 
         vkDestroyPipelineLayout(device, layout_, nullptr);

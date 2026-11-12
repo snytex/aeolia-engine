@@ -11,40 +11,54 @@
 #include <Core/Window.h>
 #include <Utils/Logger.h>
 #include <volk.h>
+#include <utility>
 
 namespace vaeron::core {
     Window::Window(uint32_t width, uint32_t height, const char* title) {
         Init();
         CreateWindow(width, height, title);
     }
-    Window::~Window() {}
+
+    Window::~Window() {
+        glfwDestroyWindow(window_);
+        glfwTerminate();
+    }
+
+    Window::Window(Window&& o) noexcept : window_(std::exchange(o.window_, nullptr)) {}
+
+    Window& Window::operator=(Window&& o) noexcept {
+        if (this != &o) {
+            std::swap(window_, o.window_);
+        }
+        return *this;
+    }
 
     VkExtent2D Window::FramebufferSize() const noexcept {
         int w, h;
 
-        glfwGetFramebufferSize(handle_, &w, &h);
+        glfwGetFramebufferSize(window_, &w, &h);
         return VkExtent2D{static_cast<uint32_t>(w), static_cast<uint32_t>(h)};
     }
 
     void Window::Init() {
-        // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
         glfwInit();
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
 
     void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
-        handle_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
-        if (!handle_) {
+        window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
+        if (!window_) {
             logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
         }
-        logger::Get(logger::Channel::Glfw).info("Window created at {}", fmt::ptr(handle_));
+        logger::Get(logger::Channel::Glfw).info("Window created at {}", fmt::ptr(window_));
     }
 
     VkSurfaceKHR Window::CreateSurface(VkInstance instance) {
         // The owner should still be VkContext!
         VkSurfaceKHR surface = VK_NULL_HANDLE;
 
-        VK_CHECK(glfwCreateWindowSurface(instance, handle_, nullptr, &surface));
+        VK_CHECK(glfwCreateWindowSurface(instance, window_, nullptr, &surface));
         logger::Get(logger::Channel::Glfw).info("Surface created at {}", fmt::ptr(surface));
 
         return surface;

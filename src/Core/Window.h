@@ -26,7 +26,7 @@ namespace vaeron::core {
         Window(Window&&) noexcept;
         Window& operator=(Window&&) noexcept;
 
-        [[nodiscard]] GLFWwindow* Handle() const noexcept { return handle_; }
+        [[nodiscard]] GLFWwindow* Handle() const noexcept { return window_; }
 
         VkExtent2D                      FramebufferSize() const noexcept;
         void                            Init();
@@ -35,6 +35,6 @@ namespace vaeron::core {
         static std::vector<const char*> RequiredVulkanExtensions();
 
     private:
-        GLFWwindow* handle_ = nullptr;
+        GLFWwindow* window_ = nullptr;
     };
 } // namespace vaeron::core

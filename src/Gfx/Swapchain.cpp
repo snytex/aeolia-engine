@@ -12,6 +12,7 @@
 #include <Gfx/Swapchain.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
+#include <utility>
 
 namespace vaeron::gfx {
     Swapchain::Swapchain(VkContext& ctx, const SwapchainDesc& desc) : ctx_(&ctx), desc_(desc) {
@@ -29,9 +30,39 @@ namespace vaeron::gfx {
         Destroy();
     }
 
-    Swapchain::Swapchain(Swapchain&& o) noexcept : swapchain_(o.swapchain_) {}
+    // VkSwapchainKHR           swapchain_ = VK_NULL_HANDLE;
+    // VkFormat                 format_    = VK_FORMAT_UNDEFINED;
+    // VkExtent2D               extent_    = {};
+    // std::vector<VkSemaphore> renderFinished_;
+    // std::vector<VkImage>     images_;
+    // std::vector<VkImageView> imageViews_;
+
+    Swapchain::Swapchain(Swapchain&& o) noexcept :
+        swapchain_     (std::exchange(o.swapchain_, VK_NULL_HANDLE)),
+        format_        (std::exchange(o.format_, {})),
+        extent_        (std::exchange(o.extent_, {})),
+        renderFinished_(std::exchange(o.renderFinished_, {})),
+        images_        (std::exchange(o.images_, {})),
+        imageViews_    (std::exchange(o.imageViews_, {})) {
+        o.renderFinished_.clear();
+        o.images_.clear();
+        o.imageViews_.clear();
+    }
+
     Swapchain& Swapchain::operator=(Swapchain&& o) noexcept {
-        return o;
+        if (this != &o) {
+            std::swap(swapchain_, o.swapchain_);
+            std::swap(format_, o.format_);
+            std::swap(extent_, o.extent_);
+            std::swap(renderFinished_, o.renderFinished_);
+            std::swap(images_, o.images_);
+            std::swap(imageViews_, o.imageViews_);
+
+            o.renderFinished_.clear();
+            o.images_.clear();
+            o.imageViews_.clear();
+        }
+        return *this;
     }
 
     void Swapchain::Create(VkSwapchainKHR oldSwapchain) {
