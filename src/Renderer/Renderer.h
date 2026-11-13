@@ -1,4 +1,4 @@
-/**
+/*
  * @file Renderer.h
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *

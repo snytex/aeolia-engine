@@ -1,4 +1,4 @@
-/**
+/*
  * @file main.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -10,6 +10,7 @@
 #include <Utils/Logger.h>
 
 #include <Gfx/VulkanContext.h>
+#include <Gfx/Mesh.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
 #include <glm/mat4x4.hpp>
@@ -25,6 +26,8 @@ int main(int argc, char** argv) {
                                              }};
 
     vaeron::gfx::VkContext ctx(ctxDesc);
+
+    vaeron::gfx::Mesh mesh(ctx);
 
     vaeron::renderer::Renderer renderer(window, ctx);
 

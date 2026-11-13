@@ -1,4 +1,4 @@
-/**
+/*
  * @file VulkanContext.h
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -10,6 +10,7 @@
 #pragma once
 
 #include <volk.h> // VK_NO_PROTOTYPES / GLFW_INCLUDE_NONE are set in CMake
+#include <vk_mem_alloc.h>
 #include <cstdint>
 #include <functional>
 #include <span>
@@ -28,7 +29,7 @@ namespace vaeron::gfx {
     struct VkContextDesc {
         std::span<const char* const> instanceExtensions;
 
-        // Called once the instance exists. The returned surface is owned by VkContext.
+        // Called once the instance exists; the returned surface is owned by VkContext
         std::function<VkSurfaceKHR(VkInstance)> createSurface;
 
 #ifdef NDEBUG
@@ -52,6 +53,7 @@ namespace vaeron::gfx {
         [[nodiscard]] VkSurfaceKHR         Surface() const noexcept { return surface_; }
         [[nodiscard]] VkPhysicalDevice     PhysicalDevice() const noexcept { return physicalDevice_; }
         [[nodiscard]] VkDevice             Device() const noexcept { return device_; }
+        [[nodiscard]] VmaAllocator         Allocator() const noexcept { return allocator_; }
         [[nodiscard]] VkQueue              GraphicsQueue() const noexcept { return graphicsQueue_; }
         [[nodiscard]] VkQueue              PresentQueue() const noexcept { return presentQueue_; }
         [[nodiscard]] const QueueFamilies& Families() const noexcept { return families_; }
@@ -62,6 +64,7 @@ namespace vaeron::gfx {
         void CreateDebugMessenger();
         void PickPhysicalDevice();
         void CreateDevice();
+        void CreateAllocator();
         void InitPipelineCache();
         void SavePipelineCache();
         void Destroy() noexcept;
@@ -74,10 +77,13 @@ namespace vaeron::gfx {
         VkSurfaceKHR             surface_        = VK_NULL_HANDLE;
         VkPhysicalDevice         physicalDevice_ = VK_NULL_HANDLE; // not owned, no destroy
         VkDevice                 device_         = VK_NULL_HANDLE;
+        VmaAllocator             allocator_      = VK_NULL_HANDLE;
         VkQueue                  graphicsQueue_  = VK_NULL_HANDLE; // owned by device_
         VkQueue                  presentQueue_   = VK_NULL_HANDLE; // owned by device_
-        QueueFamilies            families_;
+        QueueFamilies            families_{};
         VkPipelineCache          pipelineCache_ = VK_NULL_HANDLE;
+
+        const uint32_t apiVersion_ = VK_API_VERSION_1_3;
     };
 
 } // namespace vaeron::gfx
