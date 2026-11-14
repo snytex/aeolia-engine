@@ -18,13 +18,13 @@
 namespace vaeron::gfx {
     class Mesh {
     public:
-        explicit Mesh(VkContext& ctx, std::span<const Vertex> vertices, std::span<const uint32_t> indices);
+        Mesh(VkContext& ctx, std::span<const Vertex> vertices, std::span<const uint32_t> indices);
         ~Mesh();
 
-        Mesh(const Mesh& o);
-        Mesh& operator=(const Mesh& o);
-        Mesh(Mesh&& o) noexcept;
-        Mesh& operator=(Mesh&& o) noexcept;
+        Mesh(const Mesh&)                = default;
+        Mesh& operator=(const Mesh&)     = default;
+        Mesh(Mesh&&) noexcept            = default;
+        Mesh& operator=(Mesh&&) noexcept = default;
 
         [[nodiscard]] uint32_t IndexCount() const noexcept { return indexCount_; }
 

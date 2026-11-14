@@ -211,7 +211,7 @@ namespace vaeron::gfx {
     void VkContext::PickPhysicalDevice() {
         uint32_t physicalDeviceCount = 0;
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, nullptr);
-        logger::Get(logger::Channel::Vulkan).info("{} devices found", physicalDeviceCount);
+        logger::Get(logger::Channel::Vulkan).info("{} GPU(s) found", physicalDeviceCount);
 
         std::vector<VkPhysicalDevice> physicalDevices(physicalDeviceCount);
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, physicalDevices.data());

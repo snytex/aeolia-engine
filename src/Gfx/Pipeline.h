@@ -32,7 +32,7 @@ namespace vaeron::gfx {
 
     class Pipeline {
     public:
-        explicit Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
+        Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
         virtual ~Pipeline();
 
         Pipeline(const Pipeline&)            = delete;

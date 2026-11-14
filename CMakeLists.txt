@@ -57,6 +57,8 @@ FetchContent_Declare(imgui
   GIT_TAG        v1.92.9)
 FetchContent_MakeAvailable(imgui)
 
+add_subdirectory(snui)
+
 add_library(imgui STATIC
   ${imgui_SOURCE_DIR}/imgui.cpp
   ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -100,7 +102,9 @@ target_link_libraries(vaeron PRIVATE
   glfw
   glm::glm
   GPUOpen::VulkanMemoryAllocator
-  spdlog::spdlog)
+  spdlog::spdlog
+  snui::glfw
+  snui::vulkan)
 
 target_compile_options(vaeron PRIVATE -Wall -Wextra -Werror=return-type)
 

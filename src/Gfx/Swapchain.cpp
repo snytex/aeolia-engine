@@ -109,7 +109,9 @@ namespace vaeron::gfx {
         }
 
         VK_CHECK(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain_));
-        logger::Get(logger::Channel::Vulkan).info("Swapchain created at {}", fmt::ptr(swapchain_));
+        if (initialCreate_)
+            logger::Get(logger::Channel::Vulkan).info("Swapchain created at {}", fmt::ptr(swapchain_));
+        initialCreate_ = false;
 
         format_ = surfaceFormat.format;
         extent_ = extent;
@@ -261,8 +263,6 @@ namespace vaeron::gfx {
             imageViewCreateInfo.subresourceRange.levelCount     = 1;
 
             VK_CHECK(vkCreateImageView(device, &imageViewCreateInfo, nullptr, &imageViews_.at(i)));
-            logger::Get(logger::Channel::Vulkan).info("Image view {} created at {}", i, fmt::ptr(imageViews_.at(i)));
         }
-        logger::Get(logger::Channel::Vulkan).info("All image views created");
     }
 } // namespace vaeron::gfx

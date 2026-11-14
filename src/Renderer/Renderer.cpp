@@ -28,7 +28,7 @@ namespace vaeron::renderer {
                 .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
         ) {
         VkFormat format = swapchain_.Format();
-        logger::Get(logger::Channel::Renderer).info("Swapchain format: {}", string_VkFormat(format));
+        logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
     }
 
@@ -64,7 +64,7 @@ namespace vaeron::renderer {
 
             VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &frame.inFlight));
         }
-        logger::Get(logger::Channel::Renderer).info("Frames created");
+        logger::Get(logger::Channel::Renderer).info("Initialized");
     }
 
     bool Renderer::BeginFrame() {

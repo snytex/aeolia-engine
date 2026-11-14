@@ -12,6 +12,7 @@
 #include <Gfx/Buffer.h>
 #include <Gfx/VulkanContext.h>
 #include <Gfx/Mesh.h>
+#include <Gfx/Image.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
 #include <glm/mat4x4.hpp>
@@ -44,13 +45,21 @@ int main(int argc, char** argv) {
 
     renderer::Renderer renderer(window, ctx);
 
+    // gfx::Image image(
+    //     ctx,
+    //     renderer.Extent(),
+    //     renderer.Format(),
+    //     VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+    //     VK_IMAGE_ASPECT_DEPTH_BIT
+    // );
+
     while (!window.ShouldClose()) {
         float     aspect = renderer.Aspect();
         glm::mat4 model(1.0f);
         glm::mat4 projection = glm::ortho(-aspect, aspect, -1.0f, 1.0f);
 
         float time = static_cast<float>(glfwGetTime());
-        model      = glm::rotate(model, glm::radians(100.0f * time), glm::vec3(0.0f, 0.0f, 1.0f));
+        // model      = glm::rotate(model, glm::radians(100.0f * time), glm::vec3(0.0f, 0.0f, 0.0f));
 
         glm::mat4 mp = projection * model;
 

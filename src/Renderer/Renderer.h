@@ -31,7 +31,7 @@ namespace vaeron::renderer {
 
     class Renderer {
     public:
-        explicit Renderer(core::Window& window, gfx::VkContext& ctx);
+        Renderer(core::Window& window, gfx::VkContext& ctx);
         ~Renderer();
 
         Renderer(const Renderer&)            = delete;
@@ -42,6 +42,7 @@ namespace vaeron::renderer {
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
         [[nodiscard]] VkExtent2D      Extent() const noexcept { return swapchain_.Extent(); }
+        [[nodiscard]] VkFormat        Format() const noexcept { return swapchain_.Format(); }
         [[nodiscard]] float           Aspect() const {
             return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
         }
