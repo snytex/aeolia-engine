@@ -22,8 +22,8 @@ namespace vaeron::renderer {
         swapchain_(ctx, {window.FramebufferSize()}),
         pipeline_ (
             ctx,
-            {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",
-                .fragShader        = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv",
+            {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.vert.spv",
+                .fragShader        = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.frag.spv",
                 .colorFormat       = swapchain_.Format(),
                 .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
         ) {
@@ -195,12 +195,14 @@ namespace vaeron::renderer {
         return true;
     }
 
-    void Renderer::DrawTestTriangle(const glm::mat4& model) {
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
-        pipeline_.PushConstants(commandBuffer, model);
-        vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+        pipeline_.PushConstants(commandBuffer, mvp);
+
+        mesh.Bind(commandBuffer);
+        mesh.Draw(commandBuffer);
     }
 
     void Renderer::RecreateSwapchain() {

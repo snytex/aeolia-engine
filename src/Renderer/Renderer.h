@@ -12,6 +12,7 @@
 #include <Gfx/VulkanContext.h>
 #include <Gfx/Swapchain.h>
 #include <Gfx/Pipeline.h>
+#include <Gfx/Mesh.h>
 #include <volk.h>
 #include <Core/Window.h>
 #include <array>
@@ -52,7 +53,7 @@ namespace vaeron::renderer {
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
 
-        void DrawTestTriangle(const glm::mat4& model);
+        void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
 
     private:
         void RecreateSwapchain();

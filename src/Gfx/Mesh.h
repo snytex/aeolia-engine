@@ -12,16 +12,10 @@
 #include <volk.h>
 #include <Gfx/VulkanContext.h>
 #include <Gfx/Buffer.h>
+#include <Gfx/Vertex.h>
 #include <glm/mat4x4.hpp>
 
 namespace vaeron::gfx {
-    struct Vertex {
-        glm::vec3 position;
-        glm::vec3 normal;
-        glm::vec2 uv;
-        glm::vec4 color;
-    };
-
     class Mesh {
     public:
         explicit Mesh(VkContext& ctx, std::span<const Vertex> vertices, std::span<const uint32_t> indices);
@@ -31,6 +25,11 @@ namespace vaeron::gfx {
         Mesh& operator=(const Mesh& o);
         Mesh(Mesh&& o) noexcept;
         Mesh& operator=(Mesh&& o) noexcept;
+
+        [[nodiscard]] uint32_t IndexCount() const noexcept { return indexCount_; }
+
+        void Bind(VkCommandBuffer commandBuffer) const noexcept;
+        void Draw(VkCommandBuffer commandBuffer) const noexcept;
 
     private:
         VkContext* ctx_ = nullptr;

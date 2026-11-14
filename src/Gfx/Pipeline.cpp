@@ -10,6 +10,7 @@
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
 #include <Gfx/Pipeline.h>
+#include <Gfx/Vertex.h>
 #include <array>
 #include <utility>
 
@@ -101,8 +102,24 @@ namespace vaeron::gfx {
         stages[1].pName  = "main";
 
         // --- Vertex Input -----------------------------------
+        VkVertexInputBindingDescription binding{};
+        binding.binding   = 0;
+        binding.stride    = sizeof(Vertex);
+        binding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+        VkVertexInputAttributeDescription attributes[] = {
+            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, position)},
+            {1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, normal)},
+            {2, 0, VK_FORMAT_R32G32_SFLOAT, offsetof(Vertex, uv)},
+            {3, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color)}
+        };
+
         VkPipelineVertexInputStateCreateInfo vertexInput{};
-        vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+        vertexInput.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+        vertexInput.vertexBindingDescriptionCount   = 1;
+        vertexInput.pVertexBindingDescriptions      = &binding;
+        vertexInput.vertexAttributeDescriptionCount = 4;
+        vertexInput.pVertexAttributeDescriptions    = attributes;
 
         // --- Input Assembly ---------------------------------
         VkPipelineInputAssemblyStateCreateInfo inputAssembly{};

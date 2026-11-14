@@ -30,8 +30,15 @@ int main(int argc, char** argv) {
 
     gfx::VkContext ctx(ctxDesc);
 
-    const std::vector<gfx::Vertex> vertices = {{glm::vec3(1.0f, 1.0f, 1.0f)}};
-    const std::vector<uint32_t>    indices  = {0};
+    // vertices / indices hier
+
+    const std::vector<gfx::Vertex> vertices = {
+        {{0.0f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}},
+        {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}},
+        {{-0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}},
+    };
+
+    const std::vector<uint32_t> indices = {0, 1, 2};
 
     gfx::Mesh m(ctx, vertices, indices);
 
@@ -49,7 +56,7 @@ int main(int argc, char** argv) {
 
         core::Window::PollEvents();
         if (renderer.BeginFrame()) {
-            renderer.DrawTestTriangle(mp);
+            renderer.DrawMesh(m, mp);
             renderer.EndFrame();
         }
     }
