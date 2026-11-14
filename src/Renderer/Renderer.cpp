@@ -1,4 +1,4 @@
-/**
+/*
  * @file Renderer.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -13,15 +13,19 @@
 #include <Gfx/Sync.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
+#include <cmath>
 
 namespace vaeron::renderer {
-    Renderer::Renderer(gfx::VkContext& ctx) :
+    Renderer::Renderer(core::Window& window, gfx::VkContext& ctx) :
+        window_   (&window),
         ctx_      (&ctx),
-        swapchain_(ctx, {}),
+        swapchain_(ctx, {window.FramebufferSize()}),
         pipeline_ (
             ctx,
-            {.vertShader    = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.vert.spv",
-                .fragShader = "/home/snytex/Projects/vaeron-engine/build/release/shaders/Main.frag.spv"}
+            {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.vert.spv",
+                .fragShader        = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.frag.spv",
+                .colorFormat       = swapchain_.Format(),
+                .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
         ) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Swapchain format: {}", string_VkFormat(format));
@@ -63,16 +67,23 @@ namespace vaeron::renderer {
         logger::Get(logger::Channel::Renderer).info("Frames created");
     }
 
-    void Renderer::BeginFrame() {
-        VkDevice       device    = ctx_->Device();
+    bool Renderer::BeginFrame() {
+        VkDevice device = ctx_->Device();
+
+        if (window_->WasResized())
+            RecreateSwapchain();
+
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
 
         vkWaitForFences(device, 1, &frame.inFlight, VK_TRUE, UINT64_MAX);
 
-        vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
-
-        // catch potential errors and recreate swapchain
+        VkResult r =
+            vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
+            RecreateSwapchain();
+            return false;
+        }
 
         vkResetFences(device, 1, &frame.inFlight);
         vkResetCommandPool(device, frame.commandPool, 0);
@@ -94,7 +105,7 @@ namespace vaeron::renderer {
 
         VkRenderingAttachmentInfo color{};
         color.sType            = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-        color.clearValue.color = {{1.0f, 1.0f, 1.0f, 1.0f}};
+        color.clearValue.color = {{0.0f, 0.0f, 0.0f, 1.0f}};
         color.imageLayout      = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
         color.imageView        = swapchain_.ImageView(imageIndex_);
         color.loadOp           = VK_ATTACHMENT_LOAD_OP_CLEAR;
@@ -116,9 +127,11 @@ namespace vaeron::renderer {
 
         VkRect2D scissor{{0, 0}, swapchain_.Extent()};
         vkCmdSetScissor(frame.commandBuffer, 0, 1, &scissor);
+
+        return true;
     }
 
-    void Renderer::EndFrame() {
+    bool Renderer::EndFrame() {
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
 
@@ -135,7 +148,7 @@ namespace vaeron::renderer {
             frame.commandBuffer
         );
 
-        vkEndCommandBuffer(frame.commandBuffer);
+        VK_CHECK(vkEndCommandBuffer(frame.commandBuffer));
 
         VkCommandBufferSubmitInfo bufferSubmit{};
         bufferSubmit.sType         = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
@@ -161,7 +174,7 @@ namespace vaeron::renderer {
         submit.signalSemaphoreInfoCount = 1;
         submit.pSignalSemaphoreInfos    = &semaphoreSubmit[1];
 
-        vkQueueSubmit2(ctx_->GraphicsQueue(), 1, &submit, frame.inFlight);
+        VK_CHECK(vkQueueSubmit2(ctx_->GraphicsQueue(), 1, &submit, frame.inFlight));
 
         VkPresentInfoKHR presentInfo{};
         presentInfo.sType              = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -173,16 +186,37 @@ namespace vaeron::renderer {
         VkSemaphore renderFinished  = swapchain_.RenderFinished(imageIndex_);
         presentInfo.pWaitSemaphores = &renderFinished;
 
-        vkQueuePresentKHR(ctx_->PresentQueue(), &presentInfo);
+        VkResult r = vkQueuePresentKHR(ctx_->PresentQueue(), &presentInfo);
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR || window_->WasResized())
+            RecreateSwapchain();
 
         frameIndex_ = (frameIndex_ + 1) % kMaxFramesInFlight;
+
+        return true;
     }
 
-    void Renderer::DrawTestTriangle() {
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
-        vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+        pipeline_.PushConstants(commandBuffer, mvp);
+
+        mesh.Bind(commandBuffer);
+        mesh.Draw(commandBuffer);
+    }
+
+    void Renderer::RecreateSwapchain() {
+        VkDevice   device = ctx_->Device();
+        VkExtent2D extent = window_->FramebufferSize();
+
+        vkDeviceWaitIdle(device);
+
+        if (extent.width == 0 && extent.height == 0) {
+            // wait
+        }
+
+        swapchain_.Recreate(extent);
+        window_->ResetResized();
     }
 
     void Renderer::Destroy() {

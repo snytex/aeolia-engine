@@ -1,4 +1,4 @@
-/**
+/*
  * @file Renderer.h
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -12,9 +12,12 @@
 #include <Gfx/VulkanContext.h>
 #include <Gfx/Swapchain.h>
 #include <Gfx/Pipeline.h>
+#include <Gfx/Mesh.h>
 #include <volk.h>
-#include <vector>
+#include <Core/Window.h>
 #include <array>
+#include <glm/mat4x4.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 constexpr uint32_t kMaxFramesInFlight = 2;
 
@@ -28,23 +31,32 @@ namespace vaeron::renderer {
 
     class Renderer {
     public:
-        explicit Renderer(gfx::VkContext& ctx);
+        explicit Renderer(core::Window& window, gfx::VkContext& ctx);
         ~Renderer();
 
-        Renderer(const Renderer&) noexcept            = delete;
-        Renderer& operator=(const Renderer&) noexcept = delete;
+        Renderer(const Renderer&)            = delete;
+        Renderer& operator=(const Renderer&) = delete;
         Renderer(Renderer&& o) noexcept;
         Renderer& operator=(Renderer&& o) noexcept;
 
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
+        [[nodiscard]] VkExtent2D      Extent() const noexcept { return swapchain_.Extent(); }
+        [[nodiscard]] float           Aspect() const {
+            return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
+        }
 
-        void BeginFrame();
-        void EndFrame();
+        bool BeginFrame();
+        bool EndFrame();
 
-        void DrawTestTriangle();
+        // --- Shapes -----------------------
+        void DrawTriangle(const glm::mat4& model);
+        void DrawRectangle(const glm::mat4& model);
+
+        void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
 
     private:
+        void RecreateSwapchain();
         void InitFrames();
         void Destroy();
 
@@ -52,9 +64,12 @@ namespace vaeron::renderer {
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
         VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
 
-        gfx::VkContext* ctx_ = nullptr;
+        core::Window*   window_ = nullptr;
+        gfx::VkContext* ctx_    = nullptr;
         gfx::Swapchain  swapchain_;
         gfx::Pipeline   pipeline_;
+
+        glm::mat4 model_{};
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;

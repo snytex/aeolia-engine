@@ -1,4 +1,4 @@
-/**
+/*
  * @file Window.h
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -26,14 +26,21 @@ namespace vaeron::core {
         Window(Window&&) noexcept;
         Window& operator=(Window&&) noexcept;
 
-        GLFWwindow* Handle() const noexcept { return window_; }
+        [[nodiscard]] GLFWwindow* Handle() const noexcept { return window_; }
 
+        VkExtent2D                      FramebufferSize() const noexcept;
         void                            Init();
         void                            CreateWindow(uint32_t width, uint32_t height, const char* title);
         VkSurfaceKHR                    CreateSurface(VkInstance instance);
         static std::vector<const char*> RequiredVulkanExtensions();
 
+        static void PollEvents();
+        bool        ShouldClose() const { return glfwWindowShouldClose(window_); }
+        bool        WasResized() const { return resized_; }
+        void        ResetResized() noexcept { resized_ = false; }
+
     private:
-        GLFWwindow* window_ = nullptr;
+        GLFWwindow* window_  = nullptr;
+        bool        resized_ = false;
     };
 } // namespace vaeron::core

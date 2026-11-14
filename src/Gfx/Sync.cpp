@@ -1,4 +1,4 @@
-/**
+/*
  * @file Sync.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *

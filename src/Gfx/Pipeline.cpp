@@ -1,4 +1,4 @@
-/**
+/*
  * @file Pipeline.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -10,7 +10,9 @@
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
 #include <Gfx/Pipeline.h>
+#include <Gfx/Vertex.h>
 #include <array>
+#include <utility>
 
 namespace {
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
@@ -39,6 +41,18 @@ namespace vaeron::gfx {
         Destroy();
     }
 
+    Pipeline::Pipeline(Pipeline&& o) noexcept :
+        pipeline_(std::exchange(o.pipeline_, VK_NULL_HANDLE)),
+        layout_  (std::exchange(o.layout_, VK_NULL_HANDLE)) {}
+
+    Pipeline& Pipeline::operator=(Pipeline&& o) noexcept {
+        if (this != &o) {
+            std::swap(pipeline_, o.pipeline_);
+            std::swap(layout_, o.layout_);
+        }
+        return *this;
+    }
+
     void Pipeline::Create(const GraphicsPipelineDesc& desc) {
         VkDevice device = ctx_->Device();
 
@@ -62,9 +76,16 @@ namespace vaeron::gfx {
 
         // --- Pipeline layout --------------------------------
         VkPipelineLayoutCreateInfo layoutInfo{};
-        layoutInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        layoutInfo.setLayoutCount         = 0;
-        layoutInfo.pushConstantRangeCount = 0;
+        layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        if (desc.pushConstantRange.size > 0) {
+            layoutInfo.pushConstantRangeCount = 1;
+            layoutInfo.pPushConstantRanges    = &desc.pushConstantRange;
+        } else {
+            layoutInfo.pushConstantRangeCount = 0;
+            layoutInfo.pPushConstantRanges    = nullptr;
+        }
+
+        pushConstantRange_ = desc.pushConstantRange;
 
         VK_CHECK(vkCreatePipelineLayout(device, &layoutInfo, nullptr, &layout_));
 
@@ -81,8 +102,24 @@ namespace vaeron::gfx {
         stages[1].pName  = "main";
 
         // --- Vertex Input -----------------------------------
+        VkVertexInputBindingDescription binding{};
+        binding.binding   = 0;
+        binding.stride    = sizeof(Vertex);
+        binding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+        VkVertexInputAttributeDescription attributes[] = {
+            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, position)},
+            {1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, normal)},
+            {2, 0, VK_FORMAT_R32G32_SFLOAT, offsetof(Vertex, uv)},
+            {3, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color)}
+        };
+
         VkPipelineVertexInputStateCreateInfo vertexInput{};
-        vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+        vertexInput.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+        vertexInput.vertexBindingDescriptionCount   = 1;
+        vertexInput.pVertexBindingDescriptions      = &binding;
+        vertexInput.vertexAttributeDescriptionCount = 4;
+        vertexInput.pVertexAttributeDescriptions    = attributes;
 
         // --- Input Assembly ---------------------------------
         VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
@@ -152,8 +189,8 @@ namespace vaeron::gfx {
         pipelineInfo.layout              = layout_;
         pipelineInfo.renderPass          = VK_NULL_HANDLE;
 
-        VK_CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &handle_));
-        logger::Get(logger::Channel::Vulkan).info("Graphics pipeline created at {}", fmt::ptr(handle_));
+        VK_CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline_));
+        logger::Get(logger::Channel::Vulkan).info("Graphics pipeline created at {}", fmt::ptr(pipeline_));
 
         vkDestroyShaderModule(device, vertModule, nullptr);
         vkDestroyShaderModule(device, fragModule, nullptr);
@@ -162,7 +199,7 @@ namespace vaeron::gfx {
     void Pipeline::Destroy() {
         VkDevice device = ctx_->Device();
 
-        vkDestroyPipeline(device, handle_, nullptr);
+        vkDestroyPipeline(device, pipeline_, nullptr);
         logger::Get(logger::Channel::Vulkan).info("Pipeline destroyed");
 
         vkDestroyPipelineLayout(device, layout_, nullptr);

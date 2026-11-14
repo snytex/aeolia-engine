@@ -1,4 +1,4 @@
-/**
+/*
  * @file Window.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -11,16 +11,37 @@
 #include <Core/Window.h>
 #include <Utils/Logger.h>
 #include <volk.h>
+#include <utility>
 
 namespace vaeron::core {
     Window::Window(uint32_t width, uint32_t height, const char* title) {
         Init();
         CreateWindow(width, height, title);
     }
-    Window::~Window() {}
+
+    Window::~Window() {
+        glfwDestroyWindow(window_);
+        glfwTerminate();
+    }
+
+    Window::Window(Window&& o) noexcept : window_(std::exchange(o.window_, nullptr)) {}
+
+    Window& Window::operator=(Window&& o) noexcept {
+        if (this != &o) {
+            std::swap(window_, o.window_);
+        }
+        return *this;
+    }
+
+    VkExtent2D Window::FramebufferSize() const noexcept {
+        int w, h;
+
+        glfwGetFramebufferSize(window_, &w, &h);
+        return VkExtent2D{static_cast<uint32_t>(w), static_cast<uint32_t>(h)};
+    }
 
     void Window::Init() {
-        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+        // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
         glfwInit();
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
@@ -31,6 +52,12 @@ namespace vaeron::core {
             logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
         }
         logger::Get(logger::Channel::Glfw).info("Window created at {}", fmt::ptr(window_));
+
+        glfwSetWindowUserPointer(window_, this);
+        glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* handle, int, int) {
+            auto* self     = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+            self->resized_ = true;
+        });
     }
 
     VkSurfaceKHR Window::CreateSurface(VkInstance instance) {
@@ -52,5 +79,9 @@ namespace vaeron::core {
         extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
         return extensions;
+    }
+
+    void Window::PollEvents() {
+        glfwPollEvents();
     }
 } // namespace vaeron::core

@@ -1,4 +1,4 @@
-/**
+/*
  * @file VulkanContext.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -17,7 +17,6 @@
 #include <string>
 #include <vector>
 #include <utility>
-#include <fstream>
 
 const std::vector<const char*> kInstanceExtensions = {
     VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
@@ -62,6 +61,7 @@ namespace vaeron::gfx {
 
         surface_ = desc.createSurface(instance_);
         CreateDevice();
+        CreateAllocator();
     }
     VkContext::~VkContext() {
         Destroy();
@@ -73,6 +73,7 @@ namespace vaeron::gfx {
         surface_       (std::exchange(o.surface_, VK_NULL_HANDLE)),
         physicalDevice_(std::exchange(o.physicalDevice_, VK_NULL_HANDLE)),
         device_        (std::exchange(o.device_, VK_NULL_HANDLE)),
+        allocator_     (std::exchange(o.allocator_, VK_NULL_HANDLE)),
         graphicsQueue_ (std::exchange(o.graphicsQueue_, VK_NULL_HANDLE)),
         presentQueue_  (std::exchange(o.presentQueue_, VK_NULL_HANDLE)),
         families_      (std::exchange(o.families_, {})) {}
@@ -84,6 +85,7 @@ namespace vaeron::gfx {
             std::swap(surface_, o.surface_);
             std::swap(physicalDevice_, o.physicalDevice_);
             std::swap(device_, o.device_);
+            std::swap(allocator_, o.allocator_);
             std::swap(graphicsQueue_, o.graphicsQueue_);
             std::swap(presentQueue_, o.presentQueue_);
             std::swap(families_, o.families_);
@@ -277,9 +279,31 @@ namespace vaeron::gfx {
         vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
     }
 
+    void VkContext::CreateAllocator() {
+        VmaAllocatorCreateInfo allocatorInfo{};
+        allocatorInfo.vulkanApiVersion = apiVersion_;
+        allocatorInfo.instance         = instance_;
+        allocatorInfo.physicalDevice   = physicalDevice_;
+        allocatorInfo.device           = device_;
+
+        // pass the func pointers volk provides to VMA
+        VmaVulkanFunctions functions{};
+        VK_CHECK(vmaImportVulkanFunctionsFromVolk(&allocatorInfo, &functions));
+
+        allocatorInfo.pVulkanFunctions = &functions;
+
+        VK_CHECK(vmaCreateAllocator(&allocatorInfo, &allocator_));
+        logger::Get(logger::Channel::Vulkan).info("Allocator created at {}", fmt::ptr(allocator_));
+    }
+
     void VkContext::InitPipelineCache() {}
 
     void VkContext::Destroy() noexcept {
+        if (allocator_) {
+            vmaDestroyAllocator(allocator_);
+            logger::Get(logger::Channel::Vulkan).info("Allocator destroyed");
+        }
+
         if (device_) {
             vkDestroyDevice(device_, nullptr);
             logger::Get(logger::Channel::Vulkan).info("Device destroyed");

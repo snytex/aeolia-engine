@@ -1,4 +1,4 @@
-/**
+/*
  * @file main.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -9,31 +9,56 @@
 
 #include <Utils/Logger.h>
 
-#include <Gfx/Pipeline.h>
-#include <Gfx/Swapchain.h>
+#include <Gfx/Buffer.h>
 #include <Gfx/VulkanContext.h>
+#include <Gfx/Mesh.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
+#include <glm/mat4x4.hpp>
+
+using namespace vaeron;
 
 int main(int argc, char** argv) {
-    vaeron::logger::Init();
+    logger::Init();
 
-    vaeron::core::Window window{1920, 1080, "Vaeron Sandbox"};
+    core::Window window{1920, 1080, "Vaeron Sandbox"};
 
-    auto                       extensions = vaeron::core::Window::RequiredVulkanExtensions();
-    vaeron::gfx::VkContextDesc ctxDesc    = {.instanceExtensions = extensions, .createSurface = [&](VkInstance i) {
-                                              return window.CreateSurface(i);
-                                             }};
+    auto               extensions = core::Window::RequiredVulkanExtensions();
+    gfx::VkContextDesc ctxDesc    = {.instanceExtensions = extensions, .createSurface = [&](VkInstance i) {
+                                      return window.CreateSurface(i);
+                                     }};
 
-    vaeron::gfx::VkContext ctx(ctxDesc);
+    gfx::VkContext ctx(ctxDesc);
 
-    vaeron::renderer::Renderer renderer(ctx);
-    while (!glfwWindowShouldClose(window.Handle())) {
-        glfwPollEvents();
+    // vertices / indices hier
 
-        renderer.BeginFrame();
-        renderer.DrawTestTriangle();
-        renderer.EndFrame();
+    const std::vector<gfx::Vertex> vertices = {
+        {{0.0f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}},
+        {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}},
+        {{-0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}},
+    };
+
+    const std::vector<uint32_t> indices = {0, 1, 2};
+
+    gfx::Mesh m(ctx, vertices, indices);
+
+    renderer::Renderer renderer(window, ctx);
+
+    while (!window.ShouldClose()) {
+        float     aspect = renderer.Aspect();
+        glm::mat4 model(1.0f);
+        glm::mat4 projection = glm::ortho(-aspect, aspect, -1.0f, 1.0f);
+
+        float time = static_cast<float>(glfwGetTime());
+        model      = glm::rotate(model, glm::radians(100.0f * time), glm::vec3(0.0f, 0.0f, 1.0f));
+
+        glm::mat4 mp = projection * model;
+
+        core::Window::PollEvents();
+        if (renderer.BeginFrame()) {
+            renderer.DrawMesh(m, mp);
+            renderer.EndFrame();
+        }
     }
 
     return 0;

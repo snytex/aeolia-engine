@@ -1,4 +1,4 @@
-/**
+/*
  * @file Swapchain.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -10,7 +10,9 @@
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
 #include <Gfx/Swapchain.h>
+#include <GLFW/glfw3.h>
 #include <algorithm>
+#include <utility>
 
 namespace vaeron::gfx {
     Swapchain::Swapchain(VkContext& ctx, const SwapchainDesc& desc) : ctx_(&ctx), desc_(desc) {
@@ -28,9 +30,39 @@ namespace vaeron::gfx {
         Destroy();
     }
 
-    Swapchain::Swapchain(Swapchain&& o) noexcept : swapchain_(o.swapchain_) {}
+    // VkSwapchainKHR           swapchain_ = VK_NULL_HANDLE;
+    // VkFormat                 format_    = VK_FORMAT_UNDEFINED;
+    // VkExtent2D               extent_    = {};
+    // std::vector<VkSemaphore> renderFinished_;
+    // std::vector<VkImage>     images_;
+    // std::vector<VkImageView> imageViews_;
+
+    Swapchain::Swapchain(Swapchain&& o) noexcept :
+        swapchain_     (std::exchange(o.swapchain_, VK_NULL_HANDLE)),
+        format_        (std::exchange(o.format_, {})),
+        extent_        (std::exchange(o.extent_, {})),
+        renderFinished_(std::exchange(o.renderFinished_, {})),
+        images_        (std::exchange(o.images_, {})),
+        imageViews_    (std::exchange(o.imageViews_, {})) {
+        o.renderFinished_.clear();
+        o.images_.clear();
+        o.imageViews_.clear();
+    }
+
     Swapchain& Swapchain::operator=(Swapchain&& o) noexcept {
-        return o;
+        if (this != &o) {
+            std::swap(swapchain_, o.swapchain_);
+            std::swap(format_, o.format_);
+            std::swap(extent_, o.extent_);
+            std::swap(renderFinished_, o.renderFinished_);
+            std::swap(images_, o.images_);
+            std::swap(imageViews_, o.imageViews_);
+
+            o.renderFinished_.clear();
+            o.images_.clear();
+            o.imageViews_.clear();
+        }
+        return *this;
     }
 
     void Swapchain::Create(VkSwapchainKHR oldSwapchain) {
@@ -86,6 +118,30 @@ namespace vaeron::gfx {
         vkGetSwapchainImagesKHR(device, swapchain_, &swapchainImageCount, nullptr);
         images_.resize(swapchainImageCount);
         vkGetSwapchainImagesKHR(device, swapchain_, &swapchainImageCount, images_.data());
+    }
+
+    void Swapchain::Recreate(const VkExtent2D extent) {
+        VkDevice device = ctx_->Device();
+
+        VkSwapchainKHR oldSwapchain = swapchain_;
+        desc_.extent                = extent;
+
+        for (auto& imageView : imageViews_) {
+            vkDestroyImageView(device, imageView, nullptr);
+        }
+        imageViews_.clear();
+
+        for (auto& semaphore : renderFinished_) {
+            vkDestroySemaphore(device, semaphore, nullptr);
+        }
+        renderFinished_.clear();
+
+        Create(oldSwapchain);
+        CreateImageViews();
+        CreateSemaphores();
+
+        if (oldSwapchain != VK_NULL_HANDLE)
+            vkDestroySwapchainKHR(device, oldSwapchain, nullptr);
     }
 
     void Swapchain::CreateSemaphores() {
@@ -145,6 +201,7 @@ namespace vaeron::gfx {
             return surfaceCapabilities.currentExtent;
 
         // special case: surfac leaves it to us
+
         return {
             std::clamp(
                 desc_.extent.width,

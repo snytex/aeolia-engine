@@ -1,4 +1,4 @@
-/**
+/*
  * @file Swapchain.h
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
@@ -17,7 +17,7 @@ namespace vaeron::gfx {
         VkExtent2D       extent;
         VkFormat         preferredFormat      = VK_FORMAT_B8G8R8A8_SRGB;
         VkColorSpaceKHR  preferredColorSpace  = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-        VkPresentModeKHR preferredPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+        VkPresentModeKHR preferredPresentMode = VK_PRESENT_MODE_MAILBOX_KHR;
         uint32_t         minImageCount        = 3;
     };
 
@@ -26,8 +26,8 @@ namespace vaeron::gfx {
         explicit Swapchain(VkContext& ctx, const SwapchainDesc& desc);
         ~Swapchain();
 
-        Swapchain(const Swapchain&) noexcept            = delete;
-        Swapchain& operator=(const Swapchain&) noexcept = delete;
+        Swapchain(const Swapchain&)            = delete;
+        Swapchain& operator=(const Swapchain&) = delete;
         Swapchain(Swapchain&& o) noexcept;
         Swapchain& operator=(Swapchain&& o) noexcept;
 
@@ -38,6 +38,8 @@ namespace vaeron::gfx {
         [[nodiscard]] VkImage        Image(uint32_t i) const noexcept { return images_.at(i); }
         [[nodiscard]] VkImageView    ImageView(uint32_t i) const noexcept { return imageViews_.at(i); }
         [[nodiscard]] VkSemaphore    RenderFinished(uint32_t i) const noexcept { return renderFinished_.at(i); }
+
+        void Recreate(const VkExtent2D extent);
 
     private:
         void Create(VkSwapchainKHR oldSwapchain);

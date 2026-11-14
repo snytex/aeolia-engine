@@ -1,0 +1,69 @@
+/*
+ * @file Buffer.cpp
+ * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ *
+ * @note This file is part of a proprietary game engine. Unauthorized copying,
+ * modification, distribution, or use of this file, via any medium, is strictly
+ * prohibited.
+ */
+
+#include <Utils/VulkanCheck.h>
+#include <Utils/Logger.h>
+#include <Gfx/VulkanContext.h>
+#include <Gfx/Buffer.h>
+#include <cassert>
+
+namespace vaeron::gfx {
+    Buffer::Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage) :
+        ctx_ (&ctx),
+        size_(size) {
+        assert(data != nullptr && size > 0);
+
+        VkBufferCreateInfo bufferInfo{};
+        bufferInfo.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+        bufferInfo.size        = size;
+        bufferInfo.usage       = usage;
+        bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+        VmaAllocationCreateInfo allocInfo{};
+        allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
+        allocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+
+        VmaAllocationInfo result{};
+        VK_CHECK(vmaCreateBuffer(ctx_->Allocator(), &bufferInfo, &allocInfo, &buffer_, &allocation_, &result));
+        logger::Get(logger::Channel::Vulkan).debug("{} bytes allocated at {}", size, fmt::ptr(buffer_));
+
+        std::memcpy(result.pMappedData, data, size);
+        VK_CHECK(vmaFlushAllocation(ctx_->Allocator(), allocation_, 0, VK_WHOLE_SIZE));
+    }
+
+    Buffer::~Buffer() {
+        Destroy();
+    }
+
+    Buffer::Buffer(Buffer&& o) noexcept :
+        ctx_       (o.ctx_),
+        buffer_    (std::exchange(o.buffer_, VK_NULL_HANDLE)),
+        allocation_(o.allocation_),
+        size_      (o.size_) {}
+
+    Buffer& Buffer::operator=(Buffer&& o) noexcept {
+        if (this != &o) {
+            Destroy();
+            ctx_        = o.ctx_;
+            buffer_     = std::exchange(o.buffer_, VK_NULL_HANDLE);
+            allocation_ = std::exchange(o.allocation_, VK_NULL_HANDLE);
+            size_       = std::exchange(o.size_, 0);
+        }
+        return *this;
+    }
+
+    void Buffer::Destroy() noexcept {
+        if (buffer_ != VK_NULL_HANDLE)
+            vmaDestroyBuffer(ctx_->Allocator(), buffer_, allocation_);
+
+        buffer_     = VK_NULL_HANDLE;
+        allocation_ = VK_NULL_HANDLE;
+        size_       = 0;
+    }
+} // namespace vaeron::gfx
