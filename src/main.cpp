@@ -9,27 +9,33 @@
 
 #include <Utils/Logger.h>
 
+#include <Gfx/Buffer.h>
 #include <Gfx/VulkanContext.h>
 #include <Gfx/Mesh.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
 #include <glm/mat4x4.hpp>
 
+using namespace vaeron;
+
 int main(int argc, char** argv) {
-    vaeron::logger::Init();
+    logger::Init();
 
-    vaeron::core::Window window{1920, 1080, "Vaeron Sandbox"};
+    core::Window window{1920, 1080, "Vaeron Sandbox"};
 
-    auto                       extensions = vaeron::core::Window::RequiredVulkanExtensions();
-    vaeron::gfx::VkContextDesc ctxDesc    = {.instanceExtensions = extensions, .createSurface = [&](VkInstance i) {
-                                              return window.CreateSurface(i);
-                                             }};
+    auto               extensions = core::Window::RequiredVulkanExtensions();
+    gfx::VkContextDesc ctxDesc    = {.instanceExtensions = extensions, .createSurface = [&](VkInstance i) {
+                                      return window.CreateSurface(i);
+                                     }};
 
-    vaeron::gfx::VkContext ctx(ctxDesc);
+    gfx::VkContext ctx(ctxDesc);
 
-    vaeron::gfx::Mesh mesh(ctx);
+    const std::vector<gfx::Vertex> vertices = {{glm::vec3(1.0f, 1.0f, 1.0f)}};
+    const std::vector<uint32_t>    indices  = {0};
 
-    vaeron::renderer::Renderer renderer(window, ctx);
+    gfx::Mesh m(ctx, vertices, indices);
+
+    renderer::Renderer renderer(window, ctx);
 
     while (!window.ShouldClose()) {
         float     aspect = renderer.Aspect();
@@ -41,7 +47,7 @@ int main(int argc, char** argv) {
 
         glm::mat4 mp = projection * model;
 
-        vaeron::core::Window::PollEvents();
+        core::Window::PollEvents();
         if (renderer.BeginFrame()) {
             renderer.DrawTestTriangle(mp);
             renderer.EndFrame();

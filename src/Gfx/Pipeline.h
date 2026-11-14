@@ -35,8 +35,8 @@ namespace vaeron::gfx {
         explicit Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
         virtual ~Pipeline();
 
-        Pipeline(const Pipeline&) noexcept            = delete;
-        Pipeline& operator=(const Pipeline&) noexcept = delete;
+        Pipeline(const Pipeline&)            = delete;
+        Pipeline& operator=(const Pipeline&) = delete;
         Pipeline(Pipeline&& o) noexcept;
         Pipeline& operator=(Pipeline&& o) noexcept;
 

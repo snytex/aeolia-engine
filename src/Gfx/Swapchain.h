@@ -26,8 +26,8 @@ namespace vaeron::gfx {
         explicit Swapchain(VkContext& ctx, const SwapchainDesc& desc);
         ~Swapchain();
 
-        Swapchain(const Swapchain&) noexcept            = delete;
-        Swapchain& operator=(const Swapchain&) noexcept = delete;
+        Swapchain(const Swapchain&)            = delete;
+        Swapchain& operator=(const Swapchain&) = delete;
         Swapchain(Swapchain&& o) noexcept;
         Swapchain& operator=(Swapchain&& o) noexcept;
 

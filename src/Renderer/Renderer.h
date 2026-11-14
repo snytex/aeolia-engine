@@ -33,8 +33,8 @@ namespace vaeron::renderer {
         explicit Renderer(core::Window& window, gfx::VkContext& ctx);
         ~Renderer();
 
-        Renderer(const Renderer&) noexcept            = delete;
-        Renderer& operator=(const Renderer&) noexcept = delete;
+        Renderer(const Renderer&)            = delete;
+        Renderer& operator=(const Renderer&) = delete;
         Renderer(Renderer&& o) noexcept;
         Renderer& operator=(Renderer&& o) noexcept;
 
