@@ -10,7 +10,7 @@
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
 #include <Renderer/Renderer.h>
-#include <Gfx/Sync.h>
+#include <Gfx/Core/Sync.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 #include <cmath>

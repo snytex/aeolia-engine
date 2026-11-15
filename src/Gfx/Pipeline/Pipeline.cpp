@@ -9,8 +9,8 @@
 
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
-#include <Gfx/Pipeline.h>
-#include <Gfx/Vertex.h>
+#include <Gfx/Pipeline/Pipeline.h>
+#include <Gfx/Resources/Vertex.h>
 #include <File/File.h>
 #include <array>
 #include <utility>

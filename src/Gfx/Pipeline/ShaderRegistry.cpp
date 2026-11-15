@@ -9,7 +9,7 @@
 
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
-#include <Gfx/ShaderRegistry.h>
+#include <Gfx/Pipeline/ShaderRegistry.h>
 #include <File/File.h>
 
 namespace vaeron::gfx {

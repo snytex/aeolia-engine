@@ -11,7 +11,7 @@
 
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <vk_mem_alloc.h>
 #include <volk.h>
 

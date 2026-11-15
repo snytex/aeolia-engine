@@ -9,8 +9,8 @@
 
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
-#include <Gfx/VulkanContext.h>
-#include <Gfx/Buffer.h>
+#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Resources/Buffer.h>
 #include <cassert>
 
 namespace vaeron::gfx {

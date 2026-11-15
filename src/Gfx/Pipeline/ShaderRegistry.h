@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <filesystem>
 #include <vector>
 #include <unordered_map>

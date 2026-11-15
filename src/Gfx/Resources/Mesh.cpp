@@ -9,8 +9,8 @@
 
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
-#include <Gfx/Mesh.h>
-#include <Gfx/Buffer.h>
+#include <Gfx/Resources/Mesh.h>
+#include <Gfx/Resources/Buffer.h>
 
 namespace vaeron::gfx {
     Mesh::Mesh(VkContext& ctx, std::span<const Vertex> vertices, std::span<const uint32_t> indices) :

@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <volk.h>
 
 namespace vaeron::gfx {

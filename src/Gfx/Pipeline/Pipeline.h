@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <glm/mat4x4.hpp>
 #include <volk.h>
 #include <filesystem>

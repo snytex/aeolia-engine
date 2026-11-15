@@ -9,10 +9,10 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
-#include <Gfx/Swapchain.h>
-#include <Gfx/Pipeline.h>
-#include <Gfx/Mesh.h>
+#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Presentation/Swapchain.h>
+#include <Gfx/Pipeline/Pipeline.h>
+#include <Gfx/Resources/Mesh.h>
 #include <volk.h>
 #include <Core/Window.h>
 #include <array>

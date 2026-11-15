@@ -8,10 +8,10 @@
  */
 
 #include <Utils/Logger.h>
-#include <Gfx/Buffer.h>
-#include <Gfx/VulkanContext.h>
-#include <Gfx/Mesh.h>
-#include <Gfx/Image.h>
+#include <Gfx/Resources/Buffer.h>
+#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Resources/Mesh.h>
+#include <Gfx/Resources/Image.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
 #include <glm/mat4x4.hpp>

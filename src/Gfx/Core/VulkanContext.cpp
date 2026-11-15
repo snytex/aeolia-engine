@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
 #include <vulkan/vk_enum_string_helper.h>

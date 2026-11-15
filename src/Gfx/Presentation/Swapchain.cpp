@@ -9,7 +9,7 @@
 
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
-#include <Gfx/Swapchain.h>
+#include <Gfx/Presentation/Swapchain.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <utility>
