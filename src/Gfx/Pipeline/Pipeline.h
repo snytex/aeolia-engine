@@ -12,16 +12,13 @@
 #include <Gfx/Core/VulkanContext.h>
 #include <glm/mat4x4.hpp>
 #include <volk.h>
-#include <filesystem>
-#include <vector>
-#include <fstream>
 #include <cassert>
 
 namespace vaeron::gfx {
     struct GraphicsPipelineDesc {
-        std::filesystem::path vertShader;
-        std::filesystem::path fragShader;
-        VkFormat              colorFormat;
+        VkShaderModule vertexModule;
+        VkShaderModule fragmentModule;
+        VkFormat       colorFormat;
 
         VkPushConstantRange pushConstantRange{};
     };

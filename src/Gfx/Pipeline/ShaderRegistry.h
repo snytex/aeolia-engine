@@ -26,14 +26,15 @@ namespace vaeron::gfx {
         explicit ShaderRegistry(VkContext& ctx);
         ~ShaderRegistry();
 
-        ShaderRegistry(const ShaderRegistry&)                = delete;
-        ShaderRegistry& operator=(const ShaderRegistry&)     = delete;
-        ShaderRegistry(ShaderRegistry&&) noexcept            = delete;
-        ShaderRegistry& operator=(ShaderRegistry&&) noexcept = delete;
+        ShaderRegistry(const ShaderRegistry&)            = delete;
+        ShaderRegistry& operator=(const ShaderRegistry&) = delete;
+        ShaderRegistry(ShaderRegistry&&) noexcept;
+        ShaderRegistry& operator=(ShaderRegistry&&) noexcept;
 
         [[nodiscard]] VkShaderModule FromId(ShaderHandle h) const { return shaders_.at(h.id); }
         [[nodiscard]] size_t         Count() const noexcept { return shaders_.size(); }
         [[nodiscard]] ShaderHandle   Load(const std::filesystem::path& shaderFile);
+        [[nodiscard]] VkShaderModule Module(const std::filesystem::path& name) { return FromId(Load(name)); }
 
     private:
         void Destroy() noexcept;

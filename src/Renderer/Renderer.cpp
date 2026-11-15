@@ -16,17 +16,11 @@
 #include <cmath>
 
 namespace vaeron::renderer {
-    Renderer::Renderer(core::Window& window, gfx::VkContext& ctx) :
+    Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
         window_   (&window),
         ctx_      (&ctx),
         swapchain_(ctx, {window.FramebufferSize()}),
-        pipeline_ (
-            ctx,
-            {.vertShader           = std::filesystem::path(VAERON_SHADER_DIR) / "Main.vert.spv",
-                .fragShader        = std::filesystem::path(VAERON_SHADER_DIR) / "Main.frag.spv",
-                .colorFormat       = swapchain_.Format(),
-                .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
-        ) {
+        pipeline_ (ctx, MakePipelineDesc(registry, swapchain_.Format())) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
@@ -203,6 +197,15 @@ namespace vaeron::renderer {
 
         mesh.Bind(commandBuffer);
         mesh.Draw(commandBuffer);
+    }
+
+    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat) {
+        return {
+            .vertexModule      = registry.FromId(registry.Load("Main.vert.spv")),
+            .fragmentModule    = registry.FromId(registry.Load("Main.frag.spv")),
+            .colorFormat       = colorFormat,
+            .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}
+        };
     }
 
     void Renderer::RecreateSwapchain() {

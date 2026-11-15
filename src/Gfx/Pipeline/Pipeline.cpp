@@ -12,7 +12,6 @@
 #include <Gfx/Pipeline/Pipeline.h>
 #include <Gfx/Resources/Vertex.h>
 #include <File/File.h>
-#include <array>
 #include <utility>
 
 namespace vaeron::gfx {
@@ -39,24 +38,6 @@ namespace vaeron::gfx {
     void Pipeline::Create(const GraphicsPipelineDesc& desc) {
         VkDevice device = ctx_->Device();
 
-        VkShaderModule vertModule = VK_NULL_HANDLE;
-        VkShaderModule fragModule = VK_NULL_HANDLE;
-
-        std::vector<uint32_t> vertShaderData = file::ReadSpirv(desc.vertShader);
-        std::vector<uint32_t> fragShaderData = file::ReadSpirv(desc.fragShader);
-
-        std::array<VkShaderModuleCreateInfo, 2> shaderInfos{};
-        shaderInfos[0].sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-        shaderInfos[0].codeSize = vertShaderData.size() * sizeof(uint32_t);
-        shaderInfos[0].pCode    = vertShaderData.data();
-
-        shaderInfos[1].sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-        shaderInfos[1].codeSize = fragShaderData.size() * sizeof(uint32_t);
-        shaderInfos[1].pCode    = fragShaderData.data();
-
-        VK_CHECK(vkCreateShaderModule(device, &shaderInfos[0], nullptr, &vertModule));
-        VK_CHECK(vkCreateShaderModule(device, &shaderInfos[1], nullptr, &fragModule));
-
         // --- Pipeline layout --------------------------------
         VkPipelineLayoutCreateInfo layoutInfo{};
         layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
@@ -76,12 +57,12 @@ namespace vaeron::gfx {
         VkPipelineShaderStageCreateInfo stages[2]{};
         stages[0].sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
         stages[0].stage  = VK_SHADER_STAGE_VERTEX_BIT;
-        stages[0].module = vertModule;
+        stages[0].module = desc.vertexModule;
         stages[0].pName  = "main";
 
         stages[1].sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
         stages[1].stage  = VK_SHADER_STAGE_FRAGMENT_BIT;
-        stages[1].module = fragModule;
+        stages[1].module = desc.fragmentModule;
         stages[1].pName  = "main";
 
         // --- Vertex Input -----------------------------------
@@ -174,9 +155,6 @@ namespace vaeron::gfx {
 
         VK_CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline_));
         logger::Get(logger::Channel::Vulkan).info("Graphics pipeline created at {}", fmt::ptr(pipeline_));
-
-        vkDestroyShaderModule(device, vertModule, nullptr);
-        vkDestroyShaderModule(device, fragModule, nullptr);
     }
 
     void Pipeline::Destroy() {

@@ -15,7 +15,7 @@
 namespace vaeron::gfx {
     ShaderRegistry::ShaderRegistry(VkContext& ctx) : ctx_(&ctx) {
         for (const auto& shaderFile : file::IterateDirectory(VAERON_SHADER_DIR, {"spv"})) {
-            std::ignore = Load(shaderFile.path);
+            std::ignore = Load(shaderFile.name);
         }
 
         logger::Get(logger::Channel::ShaderRegistry).info("Loaded {} shader(s)", shaders_.size());
@@ -25,14 +25,16 @@ namespace vaeron::gfx {
         Destroy();
     }
 
+    ShaderRegistry::ShaderRegistry(ShaderRegistry&& o) noexcept {}
+
     ShaderHandle ShaderRegistry::Load(const std::filesystem::path& shaderFile) {
         VkDevice device = ctx_->Device();
 
-        std::string name = file::GetName(shaderFile.string());
+        std::string name = shaderFile.string();
         if (auto it = shaderMap_.find(name); it != shaderMap_.end())
             return it->second;
 
-        const std::vector<uint32_t> shaderData = file::ReadSpirv(shaderFile);
+        const std::vector<uint32_t> shaderData = file::ReadSpirv(std::filesystem::path(VAERON_SHADER_DIR) / name);
 
         VkShaderModuleCreateInfo moduleInfo{};
         moduleInfo.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -42,6 +44,7 @@ namespace vaeron::gfx {
         // Create shader module and add it to the vector
         VkShaderModule module{};
         VK_CHECK(vkCreateShaderModule(device, &moduleInfo, nullptr, &module));
+        spdlog::info("LOADED SHADER: {}", name);
         shaders_.push_back(module);
 
         // Map the files' name to the right handle

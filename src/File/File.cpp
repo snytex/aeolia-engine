@@ -77,16 +77,14 @@ namespace vaeron::file {
                 .error("file::GetName() failed; path '{}' does not exist", path.string());
         }
 
-        auto beginIt = path.string().rfind('/') + 1;
-        auto endIt   = path.string().rfind('.');
+        auto it = path.string().rfind('/') + 1;
 
-        if (beginIt == std::string::npos || endIt == std::string::npos) {
+        if (it == std::string::npos) {
             logger::Get(logger::Channel::Engine).error("file::GetName() failed; Invalid path: {}", path.string());
             return "";
         }
 
-        size_t nameLength = (endIt - beginIt);
-        return std::string(path.string().substr(beginIt, nameLength));
+        return std::string(path.string().substr(it));
     }
 
     std::string GetExtension(const std::filesystem::path& path) {
@@ -119,6 +117,21 @@ namespace vaeron::file {
             .ext  = GetExtension(path),
             .dir  = GetParentDirectory(path)
         };
+    }
+
+    std::string RemoveExtension(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::RemoveExtension() failed; path '{}' does not exist", path.string());
+        }
+
+        auto it = path.string().rfind('.');
+        if (it == std::string::npos) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::RemoveExtension() failed; Invalid path: {}", path.string());
+            return "";
+        }
+        return path.string().substr(0, it);
     }
 
     std::vector<FileInfo> IterateDirectory(

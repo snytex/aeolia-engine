@@ -12,6 +12,7 @@
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Presentation/Swapchain.h>
 #include <Gfx/Pipeline/Pipeline.h>
+#include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Gfx/Resources/Mesh.h>
 #include <volk.h>
 #include <Core/Window.h>
@@ -31,7 +32,7 @@ namespace vaeron::renderer {
 
     class Renderer {
     public:
-        Renderer(core::Window& window, gfx::VkContext& ctx);
+        Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry);
         ~Renderer();
 
         Renderer(const Renderer&)            = delete;
@@ -57,9 +58,10 @@ namespace vaeron::renderer {
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
 
     private:
-        void RecreateSwapchain();
-        void InitFrames();
-        void Destroy();
+        static gfx::GraphicsPipelineDesc MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat);
+        void                             RecreateSwapchain();
+        void                             InitFrames();
+        void                             Destroy();
 
         std::array<Frame, kMaxFramesInFlight> frames_;
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;

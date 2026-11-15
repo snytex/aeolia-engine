@@ -9,11 +9,27 @@
 
 #include <Utils/Logger.h>
 #include <Core/Engine.h>
+#include <exception>
+#include <print>
 
 using namespace vaeron;
 
+constexpr const char kHeaderArt[] = R"(
+ █████   █████                                                 
+▒▒███   ▒▒███                                                  
+ ▒███    ▒███   ██████    ██████  ████████   ██████  ████████  
+ ▒███    ▒███  ▒▒▒▒▒███  ███▒▒███▒▒███▒▒███ ███▒▒███▒▒███▒▒███ 
+ ▒▒███   ███    ███████ ▒███████  ▒███ ▒▒▒ ▒███ ▒███ ▒███ ▒███ 
+  ▒▒▒█████▒    ███▒▒███ ▒███▒▒▒   ▒███     ▒███ ▒███ ▒███ ▒███ 
+    ▒▒███     ▒▒████████▒▒██████  █████    ▒▒██████  ████ █████
+     ▒▒▒       ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒  ▒▒▒▒▒      ▒▒▒▒▒▒  ▒▒▒▒ ▒▒▒▒▒ 
+                     tokyospliff is the goat.
+)";
+
 int main(int argc, char** argv) {
     logger::Init();
+
+    std::println("{}", kHeaderArt);
 
     const EngineDesc desc{
         .windowWidth        = 1920,
@@ -23,7 +39,10 @@ int main(int argc, char** argv) {
     };
 
     Engine engine(desc);
-    engine.Run();
-
+    try {
+        engine.Run();
+    } catch (const std::exception& e) {
+        logger::Get(logger::Channel::Engine).error("{}", e.what());
+    }
     return 0;
 }

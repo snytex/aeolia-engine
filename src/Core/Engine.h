@@ -39,6 +39,7 @@ namespace vaeron {
 
     private:
         static gfx::VkContextDesc MakeContextDesc(const EngineDesc& desc, core::Window& window);
+        void                      WaitIdle();
 
         core::Window        window_;
         gfx::VkContext      ctx_;
