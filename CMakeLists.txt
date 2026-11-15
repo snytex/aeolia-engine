@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
+set(VAERON_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
@@ -91,6 +91,9 @@ file(GLOB_RECURSE VAERON_SOURCES CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_executable(vaeron ${VAERON_SOURCES})
+
+target_compile_definitions(vaeron PRIVATE
+    VAERON_SHADER_DIR="${VAERON_SHADER_OUTPUT_DIR}")
 
 target_include_directories(vaeron PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")

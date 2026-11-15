@@ -24,6 +24,7 @@ namespace vaeron::file {
     std::string           Read(const std::filesystem::path& path);
     std::string           GetName(const std::filesystem::path& path);
     std::string           GetExtension(const std::filesystem::path& path);
+    std::filesystem::path GetParentDirectory(const std::filesystem::path& path);
     std::string           RemoveExtension(const std::filesystem::path& path);
     FileInfo              GetInfo(const std::filesystem::path& path);
     std::vector<FileInfo> IterateDirectory(

@@ -22,8 +22,8 @@ namespace vaeron::renderer {
         swapchain_(ctx, {window.FramebufferSize()}),
         pipeline_ (
             ctx,
-            {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.vert.spv",
-                .fragShader        = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.frag.spv",
+            {.vertShader           = std::filesystem::path(VAERON_SHADER_DIR) / "Main.vert.spv",
+                .fragShader        = std::filesystem::path(VAERON_SHADER_DIR) / "Main.frag.spv",
                 .colorFormat       = swapchain_.Format(),
                 .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
         ) {

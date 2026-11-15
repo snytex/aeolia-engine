@@ -13,7 +13,11 @@
 #include <File/File.h>
 
 namespace vaeron::gfx {
-    ShaderRegistry::ShaderRegistry(VkContext& ctx) : ctx_(&ctx) {}
+    ShaderRegistry::ShaderRegistry(VkContext& ctx) : ctx_(&ctx) {
+        for (const auto& shaderFile : file::IterateDirectory(VAERON_SHADER_DIR, {"spv"})) {
+            std::ignore = Load(shaderFile.path);
+        }
+    }
 
     ShaderRegistry::~ShaderRegistry() {
         Destroy();

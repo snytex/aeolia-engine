@@ -12,6 +12,7 @@
 #include <File/FileInfo.h>
 #include <fstream>
 #include <chrono>
+#include <algorithm>
 
 namespace vaeron::file {
     bool Exists(const std::filesystem::path& path) {
@@ -88,17 +89,71 @@ namespace vaeron::file {
         return std::string(path.string().substr(beginIt, nameLength));
     }
 
+    std::string GetExtension(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::GetExtension() failed; path '{}' does not exist", path.string());
+        }
+
+        auto it = path.string().rfind('.');
+        if (it == std::string::npos) {
+            logger::Get(logger::Channel::Engine).error("file::GetExtension() failed; Invalid path: {}", path.string());
+            return "";
+        }
+
+        return std::string(path.string().substr(it + 1));
+    }
+
+    std::filesystem::path GetParentDirectory(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::GetParentDirectory() failed; path '{}' does not exist", path.string());
+        }
+        return path.parent_path();
+    }
+
+    FileInfo GetInfo(const std::filesystem::path& path) {
+        return {
+            .path = path.string(),
+            .name = GetName(path),
+            .ext  = GetExtension(path),
+            .dir  = GetParentDirectory(path)
+        };
+    }
+
+    std::vector<FileInfo> IterateDirectory(
+        const std::filesystem::path& directory,
+        std::vector<std::string>     extensions
+    ) {
+        std::vector<FileInfo> result = {};
+
+        std::filesystem::directory_iterator it(directory);
+        for (const auto& entry : it) {
+            std::string entryExt = GetExtension(entry.path());
+            if (std::find(extensions.begin(), extensions.end(), entryExt) != extensions.end()) {
+                result.push_back(GetInfo(entry.path()));
+            } else {
+            }
+        }
+        return result;
+    }
+
     // --- Read a Spir-V Shader file ---------------------------------
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
+        std::string fileExt = GetExtension(path);
+        if (fileExt != "spv")
+            logger::Get(logger::Channel::Engine)
+                .error("file::ReadSpirv() failed; Not a SPIR-V file: '{}'", path.string());
+
         std::ifstream file(path, std::ios::binary | std::ios::ate);
         if (!file)
             vaeron::logger::Get(vaeron::logger::Channel::Engine)
-                .error("file::ReadSpirv() failed; shader not found: {}", path.string());
+                .error("file::ReadSpirv() failed; shader not found: '{}'", path.string());
 
         const auto size = static_cast<size_t>(file.tellg());
         if (size == 0 || size % 4 != 0)
             vaeron::logger::Get(vaeron::logger::Channel::Engine)
-                .error("file::ReadSpirv() failed; Invalid SPIR-V file: {}", path.string());
+                .error("file::ReadSpirv() failed; Invalid SPIR-V file: '{}'", path.string());
 
         std::vector<uint32_t> code(size / 4);
         file.seekg(0);

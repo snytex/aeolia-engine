@@ -8,13 +8,16 @@
  */
 
 #include <Utils/Logger.h>
-#include <Gfx/Resources/Buffer.h>
 #include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Image.h>
+#include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Renderer/Renderer.h>
 #include <Core/Window.h>
 #include <glm/mat4x4.hpp>
+#include <File/File.h>
+#include <sstream>
 
 using namespace vaeron;
 
@@ -30,7 +33,7 @@ int main(int argc, char** argv) {
 
     gfx::VkContext ctx(ctxDesc);
 
-    // vertices / indices hier
+    gfx::ShaderRegistry registry(ctx);
 
     const std::vector<gfx::Vertex> vertices = {
         {{0.0f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}},
