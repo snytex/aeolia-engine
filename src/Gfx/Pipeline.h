@@ -17,10 +17,6 @@
 #include <fstream>
 #include <cassert>
 
-namespace {
-    std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path);
-}
-
 namespace vaeron::gfx {
     struct GraphicsPipelineDesc {
         std::filesystem::path vertShader;

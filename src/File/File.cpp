@@ -7,63 +7,103 @@
  * prohibited.
  */
 
-// #include "File.h"
-// #include <algorithm>
-// #include <chrono>
-// #include <string>
-// #include <filesystem>
-// #include <string>
-// #include <string_view>
-// #include <spdlog/spdlog.h>
-//
-// #ifdef _WIN32
-// #define WIN32_LEAN_AND_MEAN
-// #define NOMINMAX
-// #include <windows.h>
-// #else
-// #include <cerrno>
-// #include <fcntl.h>
-// #include <sys/mman.h>
-// #include <sys/stat.h>
-// #include <unistd.h>
-// #endif
-//
-// namespace vaeron::file
-// {
-//   bool Exists(const std::string& path)
-//   {
-//     // iterate through the last directory, scan for file
-//     std::vector<FileInfo> files = IterateDirectory(path);
-//     bool found = false;
-//
-//     for (const auto& file : files)
-//     {
-//       if (GetName(path) == file.name)
-//       {
-//         found = true;
-//       }
-//     }
-//     return found;
-//   }
-//
-//   bool Delete(const std::string& path)
-//   {
-//     try
-//     {
-//       if (std::filesystem::remove(path))
-//       {
-//         return true;
-//       }
-//       spdlog::error("File::Delete() failed to delete '{}', file does not
-//       exist "
-//                     "or could be deleted",
-//                     path);
-//       return false;
-//     }
-//     catch (const std::filesystem::filesystem_error& e)
-//     {
-//       spdlog::error("File::Delete() failed: {}", e.what());
-//       return false;
-//     }
-//   }
-// } // namespace vaeron::file
+#include <Utils/Logger.h>
+#include <File/File.h>
+#include <File/FileInfo.h>
+#include <fstream>
+#include <chrono>
+
+namespace vaeron::file {
+    bool Exists(const std::filesystem::path& path) {
+        return std::filesystem::exists(path);
+    }
+
+    bool Delete(const std::filesystem::path& path) {
+        try {
+            if (std::filesystem::remove(path))
+                return true;
+            logger::Get(logger::Channel::Engine).error("file::Delete() failed to delete '{}'", path.string());
+        } catch (const std::filesystem::filesystem_error& e) {
+            logger::Get(logger::Channel::Engine).error("file::Delete() failed: '{}'", e.what());
+        }
+        return false;
+    }
+
+    size_t GetSize(const std::filesystem::path& path) {
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        if (!file) {
+            logger::Get(logger::Channel::Engine).error("file::GetSize() failed for '{}'", path.string());
+            return 0;
+        }
+        return static_cast<size_t>(file.tellg());
+    }
+
+    bool Rename(const std::filesystem::path& oldPath, const std::filesystem::path& newPath) {
+        if (!Exists(oldPath)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::Rename() failed; old path '{}' does not exist", oldPath.string());
+        }
+
+        try {
+            std::filesystem::rename(oldPath, newPath);
+            return true;
+        } catch (const std::filesystem::filesystem_error& e) {
+            logger::Get(logger::Channel::Engine).error("file::Rename() failed: '{}'", e.what());
+        }
+        return false;
+    }
+
+    uint64_t GetLastModifiedTime(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::GetLastModifiedTime() failed; path '{}' does not exist", path.string());
+            return 0;
+        }
+
+        try {
+            auto ftime      = std::filesystem::last_write_time(path);
+            auto systemTime = std::chrono::clock_cast<std::chrono::system_clock>(ftime);
+            return std::chrono::duration_cast<std::chrono::seconds>(systemTime.time_since_epoch()).count();
+        } catch (const std::filesystem::filesystem_error& e) {
+            logger::Get(logger::Channel::Engine).error("file::GetLastModifiedTime() failed: '{}'", e.what());
+        }
+        return 0;
+    }
+
+    std::string GetName(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::GetName() failed; path '{}' does not exist", path.string());
+        }
+
+        auto beginIt = path.string().rfind('/') + 1;
+        auto endIt   = path.string().rfind('.');
+
+        if (beginIt == std::string::npos || endIt == std::string::npos) {
+            logger::Get(logger::Channel::Engine).error("file::GetName() failed; Invalid path: {}", path.string());
+            return "";
+        }
+
+        size_t nameLength = (endIt - beginIt);
+        return std::string(path.string().substr(beginIt, nameLength));
+    }
+
+    // --- Read a Spir-V Shader file ---------------------------------
+    std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        if (!file)
+            vaeron::logger::Get(vaeron::logger::Channel::Engine)
+                .error("file::ReadSpirv() failed; shader not found: {}", path.string());
+
+        const auto size = static_cast<size_t>(file.tellg());
+        if (size == 0 || size % 4 != 0)
+            vaeron::logger::Get(vaeron::logger::Channel::Engine)
+                .error("file::ReadSpirv() failed; Invalid SPIR-V file: {}", path.string());
+
+        std::vector<uint32_t> code(size / 4);
+        file.seekg(0);
+        file.read(reinterpret_cast<char*>(code.data()), size);
+
+        return code;
+    }
+} // namespace vaeron::file

@@ -11,26 +11,9 @@
 #include <Utils/Logger.h>
 #include <Gfx/Pipeline.h>
 #include <Gfx/Vertex.h>
+#include <File/File.h>
 #include <array>
 #include <utility>
-
-namespace {
-    std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
-        std::ifstream file(path, std::ios::binary | std::ios::ate);
-        if (!file)
-            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).error("Shader not found: {}", path.string());
-
-        const auto size = static_cast<size_t>(file.tellg());
-        if (size == 0 || size % 4 != 0)
-            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).error("Invalid SPIR-V file: {}", path.string());
-
-        std::vector<uint32_t> code(size / 4);
-        file.seekg(0);
-        file.read(reinterpret_cast<char*>(code.data()), size);
-
-        return code;
-    }
-} // namespace
 
 namespace vaeron::gfx {
     Pipeline::Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc) : ctx_(&ctx) {
@@ -59,8 +42,8 @@ namespace vaeron::gfx {
         VkShaderModule vertModule = VK_NULL_HANDLE;
         VkShaderModule fragModule = VK_NULL_HANDLE;
 
-        std::vector<uint32_t> vertShaderData = ReadSpirv(desc.vertShader);
-        std::vector<uint32_t> fragShaderData = ReadSpirv(desc.fragShader);
+        std::vector<uint32_t> vertShaderData = file::ReadSpirv(desc.vertShader);
+        std::vector<uint32_t> fragShaderData = file::ReadSpirv(desc.fragShader);
 
         std::array<VkShaderModuleCreateInfo, 2> shaderInfos{};
         shaderInfos[0].sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;

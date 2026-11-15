@@ -8,7 +8,6 @@
  */
 
 #include <Utils/Logger.h>
-
 #include <Gfx/Buffer.h>
 #include <Gfx/VulkanContext.h>
 #include <Gfx/Mesh.h>
