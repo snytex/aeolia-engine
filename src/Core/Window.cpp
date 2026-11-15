@@ -14,9 +14,9 @@
 #include <utility>
 
 namespace vaeron::core {
-    Window::Window(uint32_t width, uint32_t height, const char* title) {
+    Window::Window(uint32_t width, uint32_t height, const std::string& title) {
         Init();
-        CreateWindow(width, height, title);
+        CreateWindow(width, height, title.c_str());
     }
 
     Window::~Window() {
@@ -51,7 +51,7 @@ namespace vaeron::core {
         if (!window_) {
             logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
         }
-        logger::Get(logger::Channel::Glfw).info("Window created at {}", fmt::ptr(window_));
+        logger::Get(logger::Channel::Glfw).info("Window created at: {}", fmt::ptr(window_));
 
         glfwSetWindowUserPointer(window_, this);
         glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* handle, int, int) {
@@ -65,7 +65,7 @@ namespace vaeron::core {
         VkSurfaceKHR surface = VK_NULL_HANDLE;
 
         VK_CHECK(glfwCreateWindowSurface(instance, window_, nullptr, &surface));
-        logger::Get(logger::Channel::Glfw).info("Surface created at {}", fmt::ptr(surface));
+        logger::Get(logger::Channel::Glfw).info("Surface created at: {}", fmt::ptr(surface));
 
         return surface;
     }

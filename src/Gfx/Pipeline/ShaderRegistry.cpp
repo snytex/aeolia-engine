@@ -17,6 +17,8 @@ namespace vaeron::gfx {
         for (const auto& shaderFile : file::IterateDirectory(VAERON_SHADER_DIR, {"spv"})) {
             std::ignore = Load(shaderFile.path);
         }
+
+        logger::Get(logger::Channel::ShaderRegistry).info("Loaded {} shader(s)", shaders_.size());
     }
 
     ShaderRegistry::~ShaderRegistry() {

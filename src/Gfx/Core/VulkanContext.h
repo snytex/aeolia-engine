@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <functional>
 #include <span>
+#include <string>
 
 namespace vaeron::gfx {
     struct QueueFamilies {
@@ -26,9 +27,9 @@ namespace vaeron::gfx {
     };
 
     struct VkContextDesc {
-        std::span<const char* const> instanceExtensions;
-
-        // Called once the instance exists; the returned surface is owned by VkContext
+        const std::string&                      applicationName;
+        const uint32_t                          applicationVersion;
+        std::vector<const char*>                instanceExtensions;
         std::function<VkSurfaceKHR(VkInstance)> createSurface;
 
 #ifdef NDEBUG
@@ -60,7 +61,7 @@ namespace vaeron::gfx {
         [[nodiscard]] VkFormat             DepthFormat() const noexcept { return depthFormat_; }
 
     private:
-        void CreateInstance(std::span<const char* const> extensions, bool validation);
+        void CreateInstance();
         void CreateDebugMessenger();
         void PickPhysicalDevice();
         void CreateDevice();
@@ -73,17 +74,20 @@ namespace vaeron::gfx {
         [[nodiscard]] QueueFamilies FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const;
         [[nodiscard]] bool          DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const;
 
-        VkInstance               instance_       = VK_NULL_HANDLE;
-        VkDebugUtilsMessengerEXT debugMessenger_ = VK_NULL_HANDLE;
-        VkSurfaceKHR             surface_        = VK_NULL_HANDLE;
-        VkPhysicalDevice         physicalDevice_ = VK_NULL_HANDLE; // not owned, no destroy
-        VkDevice                 device_         = VK_NULL_HANDLE;
-        VmaAllocator             allocator_      = VK_NULL_HANDLE;
-        VkQueue                  graphicsQueue_  = VK_NULL_HANDLE; // owned by device_
-        VkQueue                  presentQueue_   = VK_NULL_HANDLE; // owned by device_
-        QueueFamilies            families_{};
-        VkPipelineCache          pipelineCache_ = VK_NULL_HANDLE;
-        VkFormat                 depthFormat_   = {};
+        std::string                  applicationName_;
+        uint32_t                     applicationVersion_ = 0;
+        std::span<const char* const> instanceExtensions_;
+        VkInstance                   instance_       = VK_NULL_HANDLE;
+        VkDebugUtilsMessengerEXT     debugMessenger_ = VK_NULL_HANDLE;
+        VkSurfaceKHR                 surface_        = VK_NULL_HANDLE;
+        VkPhysicalDevice             physicalDevice_ = VK_NULL_HANDLE; // not owned, no destroy
+        VkDevice                     device_         = VK_NULL_HANDLE;
+        VmaAllocator                 allocator_      = VK_NULL_HANDLE;
+        VkQueue                      graphicsQueue_  = VK_NULL_HANDLE; // owned by device_
+        VkQueue                      presentQueue_   = VK_NULL_HANDLE; // owned by device_
+        QueueFamilies                families_{};
+        VkPipelineCache              pipelineCache_ = VK_NULL_HANDLE;
+        VkFormat                     depthFormat_   = {};
 
         const uint32_t apiVersion_ = VK_API_VERSION_1_3;
     };

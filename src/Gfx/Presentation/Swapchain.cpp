@@ -103,7 +103,7 @@ namespace vaeron::gfx {
 
         VK_CHECK(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain_));
         if (initialCreate_)
-            logger::Get(logger::Channel::Vulkan).info("Swapchain created at {}", fmt::ptr(swapchain_));
+            logger::Get(logger::Channel::Vulkan).info("Swapchain created at: {}", fmt::ptr(swapchain_));
         initialCreate_ = false;
 
         format_ = surfaceFormat.format;

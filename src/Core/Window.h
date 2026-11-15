@@ -13,11 +13,12 @@
 
 #include <GLFW/glfw3.h>
 #include <vector>
+#include <string>
 
 namespace vaeron::core {
     class Window {
     public:
-        explicit Window(uint32_t width, uint32_t height, const char* title);
+        explicit Window(uint32_t width, uint32_t height, const std::string& title);
         ~Window();
 
         Window(const Window&) noexcept            = delete;
