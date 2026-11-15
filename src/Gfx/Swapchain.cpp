@@ -30,13 +30,6 @@ namespace vaeron::gfx {
         Destroy();
     }
 
-    // VkSwapchainKHR           swapchain_ = VK_NULL_HANDLE;
-    // VkFormat                 format_    = VK_FORMAT_UNDEFINED;
-    // VkExtent2D               extent_    = {};
-    // std::vector<VkSemaphore> renderFinished_;
-    // std::vector<VkImage>     images_;
-    // std::vector<VkImageView> imageViews_;
-
     Swapchain::Swapchain(Swapchain&& o) noexcept :
         swapchain_     (std::exchange(o.swapchain_, VK_NULL_HANDLE)),
         format_        (std::exchange(o.format_, {})),

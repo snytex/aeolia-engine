@@ -11,6 +11,7 @@
 #include <Utils/Logger.h>
 #include <Gfx/Image.h>
 #include <vk_mem_alloc.h>
+#include <vector>
 
 namespace vaeron::gfx {
     Image::Image(
@@ -33,6 +34,9 @@ namespace vaeron::gfx {
         imageInfo.arrayLayers           = 1;
         imageInfo.sharingMode           = VK_SHARING_MODE_EXCLUSIVE;
         imageInfo.queueFamilyIndexCount = VK_QUEUE_FAMILY_IGNORED;
+        imageInfo.mipLevels             = 1;
+        imageInfo.samples               = VK_SAMPLE_COUNT_1_BIT;
+        imageInfo.tiling                = VK_IMAGE_TILING_OPTIMAL;
 
         VmaAllocationCreateInfo allocInfo{};
         allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
@@ -42,6 +46,7 @@ namespace vaeron::gfx {
 
         VkImageViewCreateInfo viewInfo{};
         viewInfo.sType                           = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        viewInfo.viewType                        = VK_IMAGE_VIEW_TYPE_2D;
         viewInfo.format                          = format;
         viewInfo.image                           = image_;
         viewInfo.subresourceRange.aspectMask     = aspect;
@@ -59,10 +64,11 @@ namespace vaeron::gfx {
     }
 
     void Image::Destroy() noexcept {
-        VkDevice device = ctx_->Device();
+        VkDevice     device    = ctx_->Device();
+        VmaAllocator allocator = ctx_->Allocator();
 
         if (image_) {
-            vkDestroyImage(device, image_, nullptr);
+            vmaDestroyImage(allocator, image_, allocation_);
             logger::Get(logger::Channel::Vulkan).debug("Image destroyed");
         }
 

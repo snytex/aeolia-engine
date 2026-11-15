@@ -41,6 +41,7 @@ namespace vaeron::logger {
     inline void Init() {
         auto sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
         sink->set_pattern("[%T] [%^%l%$] [%n] %v");
+        sink->set_level(spdlog::level::debug);
 
         for (size_t i = 0; i < kNames.size(); ++i) {
             auto log = std::make_shared<spdlog::logger>(std::string(kNames[i]), sink);

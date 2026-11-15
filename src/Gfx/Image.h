@@ -36,7 +36,7 @@ namespace vaeron::gfx {
         VmaAllocation allocation_ = VK_NULL_HANDLE;
         VkImage       image_      = VK_NULL_HANDLE;
         VkImageView   imageView_  = VK_NULL_HANDLE;
-        VkExtent2D    extent_;
-        VkFormat      format_;
+        VkExtent2D    extent_     = {};
+        VkFormat      format_     = {};
     };
 } // namespace vaeron::gfx

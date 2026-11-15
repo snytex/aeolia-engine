@@ -10,7 +10,7 @@
 #include <Gfx/VulkanContext.h>
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
-
+#include <vulkan/vk_enum_string_helper.h>
 #include <GLFW/glfw3.h>
 #include <iterator>
 #include <set>
@@ -62,6 +62,9 @@ namespace vaeron::gfx {
         surface_ = desc.createSurface(instance_);
         CreateDevice();
         CreateAllocator();
+        depthFormat_ = FindDepthFormat();
+        if (depthFormat_ == VK_FORMAT_UNDEFINED)
+            logger::Get(logger::Channel::Vulkan).error("No supported depth format found");
     }
     VkContext::~VkContext() {
         Destroy();
@@ -139,7 +142,24 @@ namespace vaeron::gfx {
         logger::Get(logger::Channel::Vulkan).info("Debug messenger created at {}", fmt::ptr(debugMessenger_));
     }
 
-    QueueFamilies FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
+    VkFormat VkContext::FindDepthFormat() const {
+        std::vector<VkFormat> candidates =
+            {VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT};
+
+        for (const auto& format : candidates) {
+            VkFormatProperties formatProperties{};
+            vkGetPhysicalDeviceFormatProperties(physicalDevice_, format, &formatProperties);
+
+            if (formatProperties.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) {
+                return format;
+                logger::Get(logger::Channel::Vulkan).debug("Chosen depth format: {}", string_VkFormat(format));
+            }
+        }
+
+        return VK_FORMAT_UNDEFINED;
+    }
+
+    QueueFamilies VkContext::FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const {
         if (surface == VK_NULL_HANDLE) {
             logger::Get(logger::Channel::Vulkan).error("Tried to access surface, but it was never created");
             return {};
@@ -165,7 +185,7 @@ namespace vaeron::gfx {
         return queueFamilies;
     }
 
-    bool DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
+    bool VkContext::DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const {
         VkPhysicalDeviceProperties physicalDeviceProperties{};
         vkGetPhysicalDeviceProperties(physicalDevice, &physicalDeviceProperties);
 
@@ -243,7 +263,7 @@ namespace vaeron::gfx {
 
     void VkContext::CreateDevice() {
         PickPhysicalDevice();
-        families_ = gfx::FindQueueFamilies(physicalDevice_, surface_);
+        families_ = FindQueueFamilies(physicalDevice_, surface_);
 
         std::set<uint32_t>                   uniqueFamilies{families_.graphics, families_.present};
         std::vector<VkDeviceQueueCreateInfo> queueInfos;

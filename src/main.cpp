@@ -45,13 +45,13 @@ int main(int argc, char** argv) {
 
     renderer::Renderer renderer(window, ctx);
 
-    // gfx::Image image(
-    //     ctx,
-    //     renderer.Extent(),
-    //     renderer.Format(),
-    //     VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-    //     VK_IMAGE_ASPECT_DEPTH_BIT
-    // );
+    gfx::Image image(
+        ctx,
+        renderer.Extent(),
+        ctx.DepthFormat(),
+        VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+        VK_IMAGE_ASPECT_DEPTH_BIT
+    );
 
     while (!window.ShouldClose()) {
         float     aspect = renderer.Aspect();

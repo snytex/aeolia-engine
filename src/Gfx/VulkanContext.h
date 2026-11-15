@@ -16,7 +16,6 @@
 #include <span>
 
 namespace vaeron::gfx {
-
     struct QueueFamilies {
         static constexpr uint32_t kInvalid = UINT32_MAX;
 
@@ -58,6 +57,7 @@ namespace vaeron::gfx {
         [[nodiscard]] VkQueue              PresentQueue() const noexcept { return presentQueue_; }
         [[nodiscard]] const QueueFamilies& Families() const noexcept { return families_; }
         [[nodiscard]] VkPipelineCache      PipelineCache() const noexcept { return pipelineCache_; }
+        [[nodiscard]] VkFormat             DepthFormat() const noexcept { return depthFormat_; }
 
     private:
         void CreateInstance(std::span<const char* const> extensions, bool validation);
@@ -69,8 +69,9 @@ namespace vaeron::gfx {
         void SavePipelineCache();
         void Destroy() noexcept;
 
-        [[nodiscard]] QueueFamilies FindQueueFamilies(VkPhysicalDevice device) const;
-        [[nodiscard]] bool          IsDeviceSuitable(VkPhysicalDevice device) const;
+        [[nodiscard]] VkFormat      FindDepthFormat() const;
+        [[nodiscard]] QueueFamilies FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const;
+        [[nodiscard]] bool          DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const;
 
         VkInstance               instance_       = VK_NULL_HANDLE;
         VkDebugUtilsMessengerEXT debugMessenger_ = VK_NULL_HANDLE;
@@ -82,6 +83,7 @@ namespace vaeron::gfx {
         VkQueue                  presentQueue_   = VK_NULL_HANDLE; // owned by device_
         QueueFamilies            families_{};
         VkPipelineCache          pipelineCache_ = VK_NULL_HANDLE;
+        VkFormat                 depthFormat_   = {};
 
         const uint32_t apiVersion_ = VK_API_VERSION_1_3;
     };
