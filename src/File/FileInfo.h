@@ -10,10 +10,13 @@
 #pragma once
 
 #include <string>
+#include <sstream>
 
-struct FileInfo {
-    std::string path;
-    std::string name;
-    std::string ext;
-    std::string dir;
-};
+namespace vaeron::file {
+    struct FileInfo {
+        std::string path;
+        std::string name;
+        std::string ext;
+        std::string dir;
+    };
+} // namespace vaeron::file

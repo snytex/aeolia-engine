@@ -2,11 +2,11 @@ cmake_minimum_required(VERSION 4.0)
 
 project(vaeron LANGUAGES CXX VERSION 0.1.0)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
+set(VAERON_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
@@ -57,6 +57,8 @@ FetchContent_Declare(imgui
   GIT_TAG        v1.92.9)
 FetchContent_MakeAvailable(imgui)
 
+add_subdirectory(snui)
+
 add_library(imgui STATIC
   ${imgui_SOURCE_DIR}/imgui.cpp
   ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -90,6 +92,9 @@ file(GLOB_RECURSE VAERON_SOURCES CONFIGURE_DEPENDS
 
 add_executable(vaeron ${VAERON_SOURCES})
 
+target_compile_definitions(vaeron PRIVATE
+    VAERON_SHADER_DIR="${VAERON_SHADER_OUTPUT_DIR}")
+
 target_include_directories(vaeron PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
@@ -100,7 +105,9 @@ target_link_libraries(vaeron PRIVATE
   glfw
   glm::glm
   GPUOpen::VulkanMemoryAllocator
-  spdlog::spdlog)
+  spdlog::spdlog
+  snui::glfw
+  snui::vulkan)
 
 target_compile_options(vaeron PRIVATE -Wall -Wextra -Werror=return-type)
 

@@ -8,58 +8,40 @@
  */
 
 #include <Utils/Logger.h>
-
-#include <Gfx/Buffer.h>
-#include <Gfx/VulkanContext.h>
-#include <Gfx/Mesh.h>
-#include <Renderer/Renderer.h>
-#include <Core/Window.h>
-#include <glm/mat4x4.hpp>
+#include <Core/Engine.h>
+#include <exception>
+#include <print>
 
 using namespace vaeron;
+
+constexpr const char kHeaderArt[] = R"(
+ █████   █████                                                 
+▒▒███   ▒▒███                                                  
+ ▒███    ▒███   ██████    ██████  ████████   ██████  ████████  
+ ▒███    ▒███  ▒▒▒▒▒███  ███▒▒███▒▒███▒▒███ ███▒▒███▒▒███▒▒███ 
+ ▒▒███   ███    ███████ ▒███████  ▒███ ▒▒▒ ▒███ ▒███ ▒███ ▒███ 
+  ▒▒▒█████▒    ███▒▒███ ▒███▒▒▒   ▒███     ▒███ ▒███ ▒███ ▒███ 
+    ▒▒███     ▒▒████████▒▒██████  █████    ▒▒██████  ████ █████
+     ▒▒▒       ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒  ▒▒▒▒▒      ▒▒▒▒▒▒  ▒▒▒▒ ▒▒▒▒▒ 
+)";
 
 int main(int argc, char** argv) {
     logger::Init();
 
-    core::Window window{1920, 1080, "Vaeron Sandbox"};
+    std::println("{}", kHeaderArt);
 
-    auto               extensions = core::Window::RequiredVulkanExtensions();
-    gfx::VkContextDesc ctxDesc    = {.instanceExtensions = extensions, .createSurface = [&](VkInstance i) {
-                                      return window.CreateSurface(i);
-                                     }};
-
-    gfx::VkContext ctx(ctxDesc);
-
-    // vertices / indices hier
-
-    const std::vector<gfx::Vertex> vertices = {
-        {{0.0f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}},
-        {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}},
-        {{-0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}},
+    const EngineDesc desc{
+        .windowWidth        = 1920,
+        .windowHeight       = 1080,
+        .applicationName    = "Vaeron Sandbox",
+        .applicationVersion = VK_MAKE_VERSION(0, 1, 0)
     };
 
-    const std::vector<uint32_t> indices = {0, 1, 2};
-
-    gfx::Mesh m(ctx, vertices, indices);
-
-    renderer::Renderer renderer(window, ctx);
-
-    while (!window.ShouldClose()) {
-        float     aspect = renderer.Aspect();
-        glm::mat4 model(1.0f);
-        glm::mat4 projection = glm::ortho(-aspect, aspect, -1.0f, 1.0f);
-
-        float time = static_cast<float>(glfwGetTime());
-        model      = glm::rotate(model, glm::radians(100.0f * time), glm::vec3(0.0f, 0.0f, 1.0f));
-
-        glm::mat4 mp = projection * model;
-
-        core::Window::PollEvents();
-        if (renderer.BeginFrame()) {
-            renderer.DrawMesh(m, mp);
-            renderer.EndFrame();
-        }
+    Engine engine(desc);
+    try {
+        engine.Run();
+    } catch (const std::exception& e) {
+        logger::Get(logger::Channel::Engine).error("{}", e.what());
     }
-
     return 0;
 }

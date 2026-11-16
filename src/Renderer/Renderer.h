@@ -9,10 +9,11 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
-#include <Gfx/Swapchain.h>
-#include <Gfx/Pipeline.h>
-#include <Gfx/Mesh.h>
+#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Presentation/Swapchain.h>
+#include <Gfx/Pipeline/Pipeline.h>
+#include <Gfx/Pipeline/ShaderRegistry.h>
+#include <Gfx/Resources/Mesh.h>
 #include <volk.h>
 #include <Core/Window.h>
 #include <array>
@@ -31,7 +32,7 @@ namespace vaeron::renderer {
 
     class Renderer {
     public:
-        explicit Renderer(core::Window& window, gfx::VkContext& ctx);
+        Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry);
         ~Renderer();
 
         Renderer(const Renderer&)            = delete;
@@ -42,6 +43,7 @@ namespace vaeron::renderer {
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
         [[nodiscard]] VkExtent2D      Extent() const noexcept { return swapchain_.Extent(); }
+        [[nodiscard]] VkFormat        Format() const noexcept { return swapchain_.Format(); }
         [[nodiscard]] float           Aspect() const {
             return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
         }
@@ -56,9 +58,10 @@ namespace vaeron::renderer {
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
 
     private:
-        void RecreateSwapchain();
-        void InitFrames();
-        void Destroy();
+        static gfx::GraphicsPipelineDesc MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat);
+        void                             RecreateSwapchain();
+        void                             InitFrames();
+        void                             Destroy();
 
         std::array<Frame, kMaxFramesInFlight> frames_;
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
@@ -68,8 +71,6 @@ namespace vaeron::renderer {
         gfx::VkContext* ctx_    = nullptr;
         gfx::Swapchain  swapchain_;
         gfx::Pipeline   pipeline_;
-
-        glm::mat4 model_{};
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;

@@ -9,15 +9,14 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <volk.h>
 #include <vk_mem_alloc.h>
-#include <span>
 
 namespace vaeron::gfx {
     class Buffer {
     public:
-        explicit Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage);
+        Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage);
         ~Buffer();
 
         Buffer(const Buffer&)            = delete;

@@ -7,10 +7,10 @@
  * prohibited.
  */
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
-
+#include <vulkan/vk_enum_string_helper.h>
 #include <GLFW/glfw3.h>
 #include <iterator>
 #include <set>
@@ -52,16 +52,24 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
 }
 
 namespace vaeron::gfx {
-    VkContext::VkContext(const VkContextDesc& desc) {
+    VkContext::VkContext(const VkContextDesc& desc) :
+        applicationName_   (desc.applicationName),
+        applicationVersion_(desc.applicationVersion),
+        instanceExtensions_(desc.instanceExtensions) {
         VK_CHECK(volkInitialize());
 
-        CreateInstance(desc.instanceExtensions, desc.enableValidation);
+        CreateInstance();
+
         if (desc.enableValidation)
             CreateDebugMessenger();
 
         surface_ = desc.createSurface(instance_);
         CreateDevice();
         CreateAllocator();
+
+        depthFormat_ = FindDepthFormat();
+        if (depthFormat_ == VK_FORMAT_UNDEFINED)
+            logger::Get(logger::Channel::Vulkan).error("No supported depth format found");
     }
     VkContext::~VkContext() {
         Destroy();
@@ -93,7 +101,7 @@ namespace vaeron::gfx {
         return *this;
     }
 
-    void VkContext::CreateInstance(std::span<const char* const> extensions, bool validation) {
+    void VkContext::CreateInstance() {
         uint32_t apiVersion = VK_API_VERSION_1_0;
         vkEnumerateInstanceVersion(&apiVersion);
 
@@ -104,8 +112,8 @@ namespace vaeron::gfx {
 
         VkApplicationInfo applicationInfo{};
         applicationInfo.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-        applicationInfo.pApplicationName   = "Vaeron Sandbox";
-        applicationInfo.applicationVersion = VK_MAKE_VERSION(0, 1, 0);
+        applicationInfo.pApplicationName   = applicationName_.c_str();
+        applicationInfo.applicationVersion = applicationVersion_;
         applicationInfo.pEngineName        = "Vaeron";
         applicationInfo.engineVersion      = VK_MAKE_VERSION(0, 1, 0);
         applicationInfo.apiVersion         = VK_API_VERSION_1_3;
@@ -113,13 +121,13 @@ namespace vaeron::gfx {
         VkInstanceCreateInfo instanceCreateInfo{};
         instanceCreateInfo.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
         instanceCreateInfo.pApplicationInfo        = &applicationInfo;
-        instanceCreateInfo.enabledExtensionCount   = static_cast<uint32_t>(extensions.size());
-        instanceCreateInfo.ppEnabledExtensionNames = extensions.data();
+        instanceCreateInfo.enabledExtensionCount   = static_cast<uint32_t>(instanceExtensions_.size());
+        instanceCreateInfo.ppEnabledExtensionNames = instanceExtensions_.data();
         instanceCreateInfo.ppEnabledLayerNames     = kEnabledLayers;
         instanceCreateInfo.enabledLayerCount       = std::size(kEnabledLayers);
 
         VK_CHECK(vkCreateInstance(&instanceCreateInfo, nullptr, &instance_));
-        logger::Get(logger::Channel::Vulkan).info("Instance created at {}", fmt::ptr(instance_));
+        logger::Get(logger::Channel::Vulkan).info("Instance created at: {}", fmt::ptr(instance_));
 
         volkLoadInstance(instance_);
     }
@@ -136,10 +144,27 @@ namespace vaeron::gfx {
         VK_CHECK(
             vkCreateDebugUtilsMessengerEXT(instance_, &debugUtilsMessengerCreateInfoEXT, nullptr, &debugMessenger_)
         );
-        logger::Get(logger::Channel::Vulkan).info("Debug messenger created at {}", fmt::ptr(debugMessenger_));
+        logger::Get(logger::Channel::Vulkan).info("Debug messenger created at: {}", fmt::ptr(debugMessenger_));
     }
 
-    QueueFamilies FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
+    VkFormat VkContext::FindDepthFormat() const {
+        std::vector<VkFormat> candidates =
+            {VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT};
+
+        for (const auto& format : candidates) {
+            VkFormatProperties formatProperties{};
+            vkGetPhysicalDeviceFormatProperties(physicalDevice_, format, &formatProperties);
+
+            if (formatProperties.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) {
+                return format;
+                logger::Get(logger::Channel::Vulkan).debug("Chosen depth format: {}", string_VkFormat(format));
+            }
+        }
+
+        return VK_FORMAT_UNDEFINED;
+    }
+
+    QueueFamilies VkContext::FindQueueFamilies(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const {
         if (surface == VK_NULL_HANDLE) {
             logger::Get(logger::Channel::Vulkan).error("Tried to access surface, but it was never created");
             return {};
@@ -165,7 +190,7 @@ namespace vaeron::gfx {
         return queueFamilies;
     }
 
-    bool DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) {
+    bool VkContext::DeviceSuitable(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface) const {
         VkPhysicalDeviceProperties physicalDeviceProperties{};
         vkGetPhysicalDeviceProperties(physicalDevice, &physicalDeviceProperties);
 
@@ -211,7 +236,7 @@ namespace vaeron::gfx {
     void VkContext::PickPhysicalDevice() {
         uint32_t physicalDeviceCount = 0;
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, nullptr);
-        logger::Get(logger::Channel::Vulkan).info("{} devices found", physicalDeviceCount);
+        logger::Get(logger::Channel::Vulkan).info("{} GPU(s) found", physicalDeviceCount);
 
         std::vector<VkPhysicalDevice> physicalDevices(physicalDeviceCount);
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, physicalDevices.data());
@@ -243,7 +268,7 @@ namespace vaeron::gfx {
 
     void VkContext::CreateDevice() {
         PickPhysicalDevice();
-        families_ = gfx::FindQueueFamilies(physicalDevice_, surface_);
+        families_ = FindQueueFamilies(physicalDevice_, surface_);
 
         std::set<uint32_t>                   uniqueFamilies{families_.graphics, families_.present};
         std::vector<VkDeviceQueueCreateInfo> queueInfos;
@@ -273,7 +298,7 @@ namespace vaeron::gfx {
         deviceCreateInfo.ppEnabledExtensionNames = kDeviceExtensions.data();
 
         VK_CHECK(vkCreateDevice(physicalDevice_, &deviceCreateInfo, nullptr, &device_));
-        vaeron::logger::Get(logger::Channel::Vulkan).info("Device created at {}", fmt::ptr(device_));
+        vaeron::logger::Get(logger::Channel::Vulkan).info("Device created at: {}", fmt::ptr(device_));
         volkLoadDevice(device_);
         vkGetDeviceQueue(device_, families_.graphics, 0, &graphicsQueue_);
         vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
@@ -293,7 +318,7 @@ namespace vaeron::gfx {
         allocatorInfo.pVulkanFunctions = &functions;
 
         VK_CHECK(vmaCreateAllocator(&allocatorInfo, &allocator_));
-        logger::Get(logger::Channel::Vulkan).info("Allocator created at {}", fmt::ptr(allocator_));
+        logger::Get(logger::Channel::Vulkan).info("Allocator created at: {}", fmt::ptr(allocator_));
     }
 
     void VkContext::InitPipelineCache() {}

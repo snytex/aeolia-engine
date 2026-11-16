@@ -9,7 +9,7 @@
 
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
-#include <Gfx/Swapchain.h>
+#include <Gfx/Presentation/Swapchain.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <utility>
@@ -29,13 +29,6 @@ namespace vaeron::gfx {
         DestroyImageViews();
         Destroy();
     }
-
-    // VkSwapchainKHR           swapchain_ = VK_NULL_HANDLE;
-    // VkFormat                 format_    = VK_FORMAT_UNDEFINED;
-    // VkExtent2D               extent_    = {};
-    // std::vector<VkSemaphore> renderFinished_;
-    // std::vector<VkImage>     images_;
-    // std::vector<VkImageView> imageViews_;
 
     Swapchain::Swapchain(Swapchain&& o) noexcept :
         swapchain_     (std::exchange(o.swapchain_, VK_NULL_HANDLE)),
@@ -109,7 +102,9 @@ namespace vaeron::gfx {
         }
 
         VK_CHECK(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain_));
-        logger::Get(logger::Channel::Vulkan).info("Swapchain created at {}", fmt::ptr(swapchain_));
+        if (initialCreate_)
+            logger::Get(logger::Channel::Vulkan).info("Swapchain created at: {}", fmt::ptr(swapchain_));
+        initialCreate_ = false;
 
         format_ = surfaceFormat.format;
         extent_ = extent;
@@ -261,8 +256,6 @@ namespace vaeron::gfx {
             imageViewCreateInfo.subresourceRange.levelCount     = 1;
 
             VK_CHECK(vkCreateImageView(device, &imageViewCreateInfo, nullptr, &imageViews_.at(i)));
-            logger::Get(logger::Channel::Vulkan).info("Image view {} created at {}", i, fmt::ptr(imageViews_.at(i)));
         }
-        logger::Get(logger::Channel::Vulkan).info("All image views created");
     }
 } // namespace vaeron::gfx

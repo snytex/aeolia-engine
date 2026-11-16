@@ -10,25 +10,19 @@
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
 #include <Renderer/Renderer.h>
-#include <Gfx/Sync.h>
+#include <Gfx/Core/Sync.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 #include <cmath>
 
 namespace vaeron::renderer {
-    Renderer::Renderer(core::Window& window, gfx::VkContext& ctx) :
+    Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
         window_   (&window),
         ctx_      (&ctx),
         swapchain_(ctx, {window.FramebufferSize()}),
-        pipeline_ (
-            ctx,
-            {.vertShader           = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.vert.spv",
-                .fragShader        = "/home/snytex/Projects/vaeron-engine/build/debug/shaders/Main.frag.spv",
-                .colorFormat       = swapchain_.Format(),
-                .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}}
-        ) {
+        pipeline_ (ctx, MakePipelineDesc(registry, swapchain_.Format())) {
         VkFormat format = swapchain_.Format();
-        logger::Get(logger::Channel::Renderer).info("Swapchain format: {}", string_VkFormat(format));
+        logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
     }
 
@@ -64,7 +58,7 @@ namespace vaeron::renderer {
 
             VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &frame.inFlight));
         }
-        logger::Get(logger::Channel::Renderer).info("Frames created");
+        logger::Get(logger::Channel::Renderer).info("Initialized");
     }
 
     bool Renderer::BeginFrame() {
@@ -203,6 +197,15 @@ namespace vaeron::renderer {
 
         mesh.Bind(commandBuffer);
         mesh.Draw(commandBuffer);
+    }
+
+    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat) {
+        return {
+            .vertexModule      = registry.Module("Main.vert.spv"),
+            .fragmentModule    = registry.Module("Main.frag.spv"),
+            .colorFormat       = colorFormat,
+            .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}
+        };
     }
 
     void Renderer::RecreateSwapchain() {

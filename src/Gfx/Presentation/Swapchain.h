@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <volk.h>
 
 namespace vaeron::gfx {
@@ -23,7 +23,7 @@ namespace vaeron::gfx {
 
     class Swapchain {
     public:
-        explicit Swapchain(VkContext& ctx, const SwapchainDesc& desc);
+        Swapchain(VkContext& ctx, const SwapchainDesc& desc);
         ~Swapchain();
 
         Swapchain(const Swapchain&)            = delete;
@@ -62,5 +62,6 @@ namespace vaeron::gfx {
         std::vector<VkSemaphore> renderFinished_;
         std::vector<VkImage>     images_;
         std::vector<VkImageView> imageViews_;
+        bool                     initialCreate_ = true;
     };
 } // namespace vaeron::gfx

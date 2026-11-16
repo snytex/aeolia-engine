@@ -9,30 +9,23 @@
 
 #pragma once
 
-#include <Gfx/VulkanContext.h>
+#include <Gfx/Core/VulkanContext.h>
 #include <glm/mat4x4.hpp>
 #include <volk.h>
-#include <filesystem>
-#include <vector>
-#include <fstream>
 #include <cassert>
-
-namespace {
-    std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path);
-}
 
 namespace vaeron::gfx {
     struct GraphicsPipelineDesc {
-        std::filesystem::path vertShader;
-        std::filesystem::path fragShader;
-        VkFormat              colorFormat;
+        VkShaderModule vertexModule;
+        VkShaderModule fragmentModule;
+        VkFormat       colorFormat;
 
         VkPushConstantRange pushConstantRange{};
     };
 
     class Pipeline {
     public:
-        explicit Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
+        Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
         virtual ~Pipeline();
 
         Pipeline(const Pipeline&)            = delete;

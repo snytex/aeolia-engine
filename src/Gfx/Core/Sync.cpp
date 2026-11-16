@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Gfx/Sync.h>
+#include <Gfx/Core/Sync.h>
 
 namespace vaeron::gfx {
     void BarrierTransition(
