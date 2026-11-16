@@ -18,6 +18,7 @@ namespace vaeron::scene {
     }
 
     void Camera::Move(Direction direction, float delta) {
+        const glm::vec3 trueUp = glm::vec3(0.0f, 1.0f, 0.0f);
         switch (direction) {
             case Direction::Forward:
                 position_ += front_ * speed_ * delta;
@@ -36,11 +37,11 @@ namespace vaeron::scene {
                 break;
 
             case Direction::Up:
-                position_ += up_ * speed_ * delta;
+                position_ += trueUp * speed_ * delta;
                 break;
 
             case Direction::Down:
-                position_ -= up_ * speed_ * delta;
+                position_ -= trueUp * speed_ * delta;
         }
     }
 

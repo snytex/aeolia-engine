@@ -12,10 +12,12 @@
 
 #include <Core/Window.h>
 #include <Core/Input/InputManager.h>
+#include <Core/Clock.h>
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Renderer/Renderer.h>
 #include <Scene/Camera.h>
+#include <Scene/CameraController.h>
 #include <volk.h>
 #include <string>
 
@@ -43,12 +45,14 @@ namespace vaeron {
         static gfx::VkContextDesc MakeContextDesc(const EngineDesc& desc, core::Window& window);
         void                      WaitIdle();
 
-        int                 cursorState_ = GLFW_CURSOR_DISABLED;
-        core::Window        window_;
-        core::InputManager  input_;
-        gfx::VkContext      ctx_;
-        gfx::ShaderRegistry shaderRegistry_;
-        renderer::Renderer  renderer_;
-        scene::Camera       camera_;
+        int                     cursorState_ = GLFW_CURSOR_DISABLED;
+        core::Window            window_;
+        core::Clock             clock_;
+        core::InputManager      input_;
+        gfx::VkContext          ctx_;
+        gfx::ShaderRegistry     shaderRegistry_;
+        renderer::Renderer      renderer_;
+        scene::Camera           camera_;
+        scene::CameraController cameraController_;
     };
 } // namespace vaeron
