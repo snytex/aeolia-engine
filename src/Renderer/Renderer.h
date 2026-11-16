@@ -72,8 +72,6 @@ namespace vaeron::renderer {
         gfx::Swapchain  swapchain_;
         gfx::Pipeline   pipeline_;
 
-        glm::mat4 model_{};
-
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;
     };

@@ -44,7 +44,7 @@ namespace vaeron::gfx {
         // Create shader module and add it to the vector
         VkShaderModule module{};
         VK_CHECK(vkCreateShaderModule(device, &moduleInfo, nullptr, &module));
-        spdlog::info("LOADED SHADER: {}", name);
+        logger::Get(logger::Channel::ShaderRegistry).debug("Shader loaded: {}", name);
         shaders_.push_back(module);
 
         // Map the files' name to the right handle

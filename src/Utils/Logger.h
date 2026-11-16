@@ -23,6 +23,7 @@ namespace vaeron::logger {
         Renderer,
         Vulkan,
         ShaderRegistry,
+        Scene,
         Count,
     };
 
@@ -32,6 +33,7 @@ namespace vaeron::logger {
         "Renderer",
         "Vulkan",
         "ShaderRegistry",
+        "Scene",
     };
 
     namespace detail {

@@ -23,7 +23,6 @@ constexpr const char kHeaderArt[] = R"(
   ▒▒▒█████▒    ███▒▒███ ▒███▒▒▒   ▒███     ▒███ ▒███ ▒███ ▒███ 
     ▒▒███     ▒▒████████▒▒██████  █████    ▒▒██████  ████ █████
      ▒▒▒       ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒  ▒▒▒▒▒      ▒▒▒▒▒▒  ▒▒▒▒ ▒▒▒▒▒ 
-                     tokyospliff is the goat.
 )";
 
 int main(int argc, char** argv) {

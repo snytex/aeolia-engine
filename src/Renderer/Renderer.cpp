@@ -201,8 +201,8 @@ namespace vaeron::renderer {
 
     gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat) {
         return {
-            .vertexModule      = registry.FromId(registry.Load("Main.vert.spv")),
-            .fragmentModule    = registry.FromId(registry.Load("Main.frag.spv")),
+            .vertexModule      = registry.Module("Main.vert.spv"),
+            .fragmentModule    = registry.Module("Main.frag.spv"),
             .colorFormat       = colorFormat,
             .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}
         };
