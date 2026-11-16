@@ -12,6 +12,7 @@
 #include <Utils/Logger.h>
 #include <volk.h>
 #include <utility>
+#include <stdexcept>
 
 namespace vaeron::core {
     Window::Window(uint32_t width, uint32_t height, const std::string& title) {
@@ -41,14 +42,16 @@ namespace vaeron::core {
     }
 
     void Window::Init() {
-        glfwInit();
+        if (!glfwInit()) {
+            throw(std::runtime_error("glfwInit() failed"));
+        }
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
 
     void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
         window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
         if (!window_) {
-            logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
+            logger::Get(logger::Channel::Glfw).error("Couldn't create GLFW window");
         }
         logger::Get(logger::Channel::Glfw).info("Window created at: {}", fmt::ptr(window_));
 

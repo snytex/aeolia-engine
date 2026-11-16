@@ -153,6 +153,10 @@ namespace vaeron::file {
 
     // --- Read a Spir-V Shader file ---------------------------------
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::ReadSpirv() failed; path '{}' does not exist", path.string());
+        }
         std::string fileExt = GetExtension(path);
         if (fileExt != "spv")
             logger::Get(logger::Channel::Engine)

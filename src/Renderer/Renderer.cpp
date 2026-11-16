@@ -13,7 +13,6 @@
 #include <Gfx/Core/Sync.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
-#include <cmath>
 
 namespace vaeron::renderer {
     Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
@@ -74,7 +73,7 @@ namespace vaeron::renderer {
 
         VkResult r =
             vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
-        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
+        if (r == VK_ERROR_OUT_OF_DATE_KHR) {
             RecreateSwapchain();
             return false;
         }
@@ -87,7 +86,7 @@ namespace vaeron::renderer {
 
         VK_CHECK(vkBeginCommandBuffer(frame.commandBuffer, &beginInfo));
         gfx::BarrierTransition(
-            VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
+            VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             0,
             VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,

@@ -33,7 +33,6 @@ namespace vaeron {
     void Engine::Run() {
         gfx::Mesh triangle(ctx_, vertices, indices);
 
-        float lastTime = glfwGetTime();
         while (!window_.ShouldClose()) {
             glfwSetInputMode(window_.Handle(), GLFW_CURSOR, cursorState_);
 
