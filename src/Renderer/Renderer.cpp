@@ -19,7 +19,8 @@ namespace vaeron::renderer {
         window_   (&window),
         ctx_      (&ctx),
         swapchain_(ctx, {window.FramebufferSize()}),
-        pipeline_ (ctx, MakePipelineDesc(registry, swapchain_.Format())) {
+        pipeline_ (ctx, MakePipelineDesc(registry, swapchain_.Format())),
+        imgui_    (window, ctx, swapchain_) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
@@ -62,6 +63,8 @@ namespace vaeron::renderer {
 
     bool Renderer::BeginFrame() {
         VkDevice device = ctx_->Device();
+
+        imgui_.BeginFrame();
 
         if (window_->WasResized())
             RecreateSwapchain();
@@ -127,6 +130,8 @@ namespace vaeron::renderer {
     bool Renderer::EndFrame() {
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
+
+        imgui_.Record(frame.commandBuffer);
 
         vkCmdEndRendering(frame.commandBuffer);
 

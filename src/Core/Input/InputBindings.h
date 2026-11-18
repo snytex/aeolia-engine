@@ -21,6 +21,7 @@ namespace vaeron::core {
         MoveUp,
         MoveDown,
         ToggleCursor,
+        Count,
     };
 
     inline const std::unordered_map<Action, int> keybindMap = {

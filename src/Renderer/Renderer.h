@@ -13,6 +13,7 @@
 #include <Gfx/Presentation/Swapchain.h>
 #include <Gfx/Pipeline/Pipeline.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
+#include <Gfx/ImGui/ImGuiBackend.h>
 #include <Gfx/Resources/Mesh.h>
 #include <volk.h>
 #include <Core/Window.h>
@@ -42,6 +43,7 @@ namespace vaeron::renderer {
 
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
+        [[nodiscard]] VkSwapchainKHR  Swapchain() const noexcept { return swapchain_.Handle(); }
         [[nodiscard]] VkExtent2D      Extent() const noexcept { return swapchain_.Extent(); }
         [[nodiscard]] VkFormat        Format() const noexcept { return swapchain_.Format(); }
         [[nodiscard]] float           Aspect() const {
@@ -67,10 +69,11 @@ namespace vaeron::renderer {
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
         VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
 
-        core::Window*   window_ = nullptr;
-        gfx::VkContext* ctx_    = nullptr;
-        gfx::Swapchain  swapchain_;
-        gfx::Pipeline   pipeline_;
+        core::Window*     window_ = nullptr;
+        gfx::VkContext*   ctx_    = nullptr;
+        gfx::Swapchain    swapchain_;
+        gfx::Pipeline     pipeline_;
+        gfx::ImGuiBackend imgui_;
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;

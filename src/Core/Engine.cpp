@@ -11,6 +11,8 @@
 #include <Gfx/Resources/Mesh.h>
 #include <glm/mat4x4.hpp>
 
+#include <imgui.h>
+
 namespace vaeron {
     Engine::Engine(const EngineDesc& desc) :
         window_          (desc.windowWidth, desc.windowHeight, desc.applicationName),
@@ -31,11 +33,11 @@ namespace vaeron {
     const std::vector<uint32_t> indices = {0, 1, 2};
 
     void Engine::Run() {
+        window_.SetInputManager(&input_);
+        glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         gfx::Mesh triangle(ctx_, vertices, indices);
 
         while (!window_.ShouldClose()) {
-            glfwSetInputMode(window_.Handle(), GLFW_CURSOR, cursorState_);
-
             float     aspect = renderer_.Aspect();
             glm::mat4 model(1.0f);
             glm::mat4 proj;
@@ -44,15 +46,16 @@ namespace vaeron {
             proj[1][1] *= -1; // y flip
 
             float delta = clock_.Tick();
-            window_.PollEvents();
             input_.Update();
-            cameraController_.Update(delta);
+            window_.PollEvents();
+            cameraController_.Update(window_.Handle(), delta);
 
             glm::mat4 view = camera_.View();
             glm::mat4 mvp  = proj * view * model;
 
             if (renderer_.BeginFrame()) {
                 renderer_.DrawMesh(triangle, mvp);
+                ImGui::ShowDemoWindow();
                 renderer_.EndFrame();
             }
         }

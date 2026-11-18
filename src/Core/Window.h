@@ -11,11 +11,20 @@
 
 #define GLFW_INCLUDE_VULKAN
 
+#include <Core/Annotations.h>
 #include <GLFW/glfw3.h>
 #include <vector>
 #include <string>
 
 namespace vaeron::core {
+    class Window;
+    class InputManager;
+
+    struct WindowContext {
+        Window*       pWindow       = nullptr;
+        InputManager* pInputManager = nullptr;
+    };
+
     class Window {
     public:
         explicit Window(uint32_t width, uint32_t height, const std::string& title);
@@ -39,9 +48,13 @@ namespace vaeron::core {
         bool        ShouldClose() const { return glfwWindowShouldClose(window_); }
         bool        WasResized() const { return resized_; }
         void        ResetResized() noexcept { resized_ = false; }
+        void        SetInputManager(InputManager* input);
 
     private:
-        GLFWwindow* window_  = nullptr;
-        bool        resized_ = false;
+        static void KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int);
+
+        WindowContext ctx_     = {};
+        GLFWwindow*   window_  = nullptr;
+        bool          resized_ = false;
     };
 } // namespace vaeron::core

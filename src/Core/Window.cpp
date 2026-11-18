@@ -8,6 +8,7 @@
  */
 
 #include <Utils/VulkanCheck.h>
+#include <Core/Input/InputManager.h>
 #include <Core/Window.h>
 #include <Utils/Logger.h>
 #include <volk.h>
@@ -55,7 +56,8 @@ namespace vaeron::core {
         }
         logger::Get(logger::Channel::Glfw).info("Window created at: {}", fmt::ptr(window_));
 
-        glfwSetWindowUserPointer(window_, this);
+        glfwSetWindowUserPointer(window_, &ctx_);
+        glfwSetKeyCallback(window_, KeyCallback);
         glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* handle, int, int) {
             auto* self     = static_cast<Window*>(glfwGetWindowUserPointer(handle));
             self->resized_ = true;
@@ -85,5 +87,15 @@ namespace vaeron::core {
 
     void Window::PollEvents() {
         glfwPollEvents();
+    }
+
+    void Window::KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int) {
+        auto* ctx = static_cast<WindowContext*>(glfwGetWindowUserPointer(window));
+        if (ctx->pInputManager)
+            ctx->pInputManager->OnKey(key, action);
+    }
+
+    void Window::SetInputManager(InputManager* input) {
+        ctx_.pInputManager = input;
     }
 } // namespace vaeron::core

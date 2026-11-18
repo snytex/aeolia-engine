@@ -12,6 +12,8 @@
 #include <Core/Input/InputManager.h>
 #include <Scene/Camera.h>
 
+struct GLFWwindow;
+
 namespace vaeron::scene {
     class CameraController {
     public:
@@ -22,7 +24,8 @@ namespace vaeron::scene {
         CameraController(CameraController&&) noexcept            = delete;
         CameraController& operator=(CameraController&&) noexcept = delete;
 
-        void Update(float delta);
+        void Update(GLFWwindow* window, float delta);
+        void ToggleCursor(GLFWwindow* window);
 
     private:
         core::InputManager& input_;

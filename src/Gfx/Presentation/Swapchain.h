@@ -34,6 +34,7 @@ namespace vaeron::gfx {
         [[nodiscard]] VkSwapchainKHR Handle() const noexcept { return swapchain_; }
         [[nodiscard]] VkFormat       Format() const noexcept { return format_; }
         [[nodiscard]] VkExtent2D     Extent() const noexcept { return extent_; }
+        [[nodiscard]] uint32_t       MinImageCount() const noexcept { return desc_.minImageCount; }
         [[nodiscard]] uint32_t       ImageCount() const noexcept { return static_cast<uint32_t>(images_.size()); }
         [[nodiscard]] VkImage        Image(uint32_t i) const noexcept { return images_.at(i); }
         [[nodiscard]] VkImageView    ImageView(uint32_t i) const noexcept { return imageViews_.at(i); }
