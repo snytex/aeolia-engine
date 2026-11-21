@@ -15,12 +15,11 @@
 
 namespace vaeron {
     Engine::Engine(const EngineDesc& desc) :
-        window_          (desc.windowWidth, desc.windowHeight, desc.applicationName),
-        input_           (window_.Handle()),
-        ctx_             (MakeContextDesc(desc, window_)),
-        shaderRegistry_  (ctx_),
-        renderer_        (window_, ctx_, shaderRegistry_),
-        cameraController_(input_, camera_) {}
+        window_        (desc.windowWidth, desc.windowHeight, desc.applicationName),
+        input_         (window_.Handle()),
+        ctx_           (MakeContextDesc(desc, window_)),
+        shaderRegistry_(ctx_),
+        renderer_      (window_, ctx_, shaderRegistry_) {}
 
     Engine::~Engine() {}
 
@@ -48,7 +47,7 @@ namespace vaeron {
             float delta = clock_.Tick();
             input_.Update();
             window_.PollEvents();
-            cameraController_.Update(window_.Handle(), delta);
+            cameraController_.Update(window_.Handle(), input_, camera_, delta);
 
             glm::mat4 view = camera_.View();
             glm::mat4 mvp  = proj * view * model;

@@ -11,10 +11,12 @@
 
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Presentation/Swapchain.h>
+#include <Gfx/Pipeline/DescriptorManager.h>
 #include <Gfx/Pipeline/Pipeline.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Gfx/ImGui/ImGuiBackend.h>
 #include <Gfx/Resources/Mesh.h>
+#include <Renderer/GpuTypes.h>
 #include <volk.h>
 #include <Core/Window.h>
 #include <array>
@@ -29,6 +31,8 @@ namespace vaeron::renderer {
         VkCommandBuffer commandBuffer;
         VkSemaphore     imageAvailable;
         VkFence         inFlight;
+
+        VkDescriptorSet descriptorSet;
     };
 
     class Renderer {
@@ -56,24 +60,29 @@ namespace vaeron::renderer {
         // --- Shapes -----------------------
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
-
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
 
     private:
-        static gfx::GraphicsPipelineDesc MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat);
-        void                             RecreateSwapchain();
-        void                             InitFrames();
-        void                             Destroy();
+        static gfx::GraphicsPipelineDesc MakePipelineDesc(
+            gfx::ShaderRegistry&  registry,
+            VkFormat              colorFormat,
+            VkDescriptorSetLayout setLayout
+        );
+        void RecreateSwapchain();
+        void InitFrames();
+        void Destroy();
 
         std::array<Frame, kMaxFramesInFlight> frames_;
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
         VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
 
-        core::Window*     window_ = nullptr;
-        gfx::VkContext*   ctx_    = nullptr;
-        gfx::Swapchain    swapchain_;
-        gfx::Pipeline     pipeline_;
-        gfx::ImGuiBackend imgui_;
+        core::Window*            window_ = nullptr;
+        gfx::VkContext*          ctx_    = nullptr;
+        gfx::Swapchain           swapchain_;
+        gfx::DescriptorSetLayout setLayout_;
+        gfx::DescriptorPool      descriptorPool_;
+        gfx::Pipeline            pipeline_;
+        gfx::ImGuiBackend        imgui_;
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;

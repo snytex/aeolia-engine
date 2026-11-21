@@ -98,4 +98,8 @@ namespace vaeron::core {
     void Window::SetInputManager(InputManager* input) {
         ctx_.pInputManager = input;
     }
+
+    void Window::ToggleFullscreen() {
+        // TODO
+    }
 } // namespace vaeron::core

@@ -49,12 +49,15 @@ namespace vaeron::core {
         bool        WasResized() const { return resized_; }
         void        ResetResized() noexcept { resized_ = false; }
         void        SetInputManager(InputManager* input);
+        void        ToggleFullscreen();
 
     private:
         static void KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int);
 
-        WindowContext ctx_     = {};
-        GLFWwindow*   window_  = nullptr;
-        bool          resized_ = false;
+        WindowContext ctx_                  = {};
+        GLFWwindow*   window_               = nullptr;
+        uint32_t      previousWindowSize[2] = {1920, 1080};
+        bool          fullscreen_           = false;
+        bool          resized_              = false;
     };
 } // namespace vaeron::core

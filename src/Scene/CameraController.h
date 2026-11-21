@@ -17,18 +17,14 @@ struct GLFWwindow;
 namespace vaeron::scene {
     class CameraController {
     public:
-        CameraController(core::InputManager& input, Camera& camera);
+        CameraController() = default;
 
         CameraController(const CameraController&)                = delete;
         CameraController& operator=(const CameraController&)     = delete;
         CameraController(CameraController&&) noexcept            = delete;
         CameraController& operator=(CameraController&&) noexcept = delete;
 
-        void Update(GLFWwindow* window, float delta);
+        void Update(GLFWwindow* window, core::InputManager& input, Camera& camera, float delta);
         void ToggleCursor(GLFWwindow* window);
-
-    private:
-        core::InputManager& input_;
-        Camera&             camera_;
     };
 } // namespace vaeron::scene

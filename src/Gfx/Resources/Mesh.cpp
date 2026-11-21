@@ -15,8 +15,20 @@
 namespace vaeron::gfx {
     Mesh::Mesh(VkContext& ctx, std::span<const Vertex> vertices, std::span<const uint32_t> indices) :
         ctx_         (&ctx),
-        vertexBuffer_(ctx, vertices.data(), vertices.size_bytes(), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT),
-        indexBuffer_ (ctx, indices.data(), indices.size_bytes(), VK_BUFFER_USAGE_INDEX_BUFFER_BIT),
+        vertexBuffer_(
+            ctx,
+            vertices.data(),
+            vertices.size_bytes(),
+            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+            VMA_MEMORY_USAGE_AUTO
+        ),
+        indexBuffer_ (
+            ctx,
+            indices.data(),
+            indices.size_bytes(),
+            VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+            VMA_MEMORY_USAGE_AUTO
+        ),
         indexCount_  (static_cast<uint32_t>(indices.size())) {}
 
     Mesh::~Mesh() {}

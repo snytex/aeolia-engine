@@ -16,7 +16,13 @@
 namespace vaeron::gfx {
     class Buffer {
     public:
-        Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage);
+        Buffer(
+            VkContext&         ctx,
+            const void*        data,
+            VkDeviceSize       allocSize,
+            VkBufferUsageFlags bufferUsage,
+            VmaMemoryUsage     memUsage
+        );
         ~Buffer();
 
         Buffer(const Buffer&)            = delete;

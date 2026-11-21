@@ -14,26 +14,32 @@
 #include <cassert>
 
 namespace vaeron::gfx {
-    Buffer::Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage) :
+    Buffer::Buffer(
+        VkContext&         ctx,
+        const void*        data,
+        VkDeviceSize       allocSize,
+        VkBufferUsageFlags bufferUsage,
+        VmaMemoryUsage     memUsage
+    ) :
         ctx_ (&ctx),
-        size_(size) {
-        assert(data != nullptr && size > 0);
+        size_(allocSize) {
+        assert(data != nullptr && allocSize > 0);
 
         VkBufferCreateInfo bufferInfo{};
         bufferInfo.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bufferInfo.size        = size;
-        bufferInfo.usage       = usage;
+        bufferInfo.size        = allocSize;
+        bufferInfo.usage       = bufferUsage;
         bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
         VmaAllocationCreateInfo allocInfo{};
-        allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
+        allocInfo.usage = memUsage;
         allocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
 
         VmaAllocationInfo result{};
         VK_CHECK(vmaCreateBuffer(ctx_->Allocator(), &bufferInfo, &allocInfo, &buffer_, &allocation_, &result));
-        logger::Get(logger::Channel::Vulkan).debug("{} bytes allocated at {}", size, fmt::ptr(buffer_));
+        logger::Get(logger::Channel::Vulkan).debug("{} bytes allocated at {}", allocSize, fmt::ptr(buffer_));
 
-        std::memcpy(result.pMappedData, data, size);
+        std::memcpy(result.pMappedData, data, allocSize);
         VK_CHECK(vmaFlushAllocation(ctx_->Allocator(), allocation_, 0, VK_WHOLE_SIZE));
     }
 

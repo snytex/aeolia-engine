@@ -39,19 +39,20 @@ namespace vaeron::gfx {
         VkDevice device = ctx_->Device();
 
         // --- Pipeline layout --------------------------------
-        VkPipelineLayoutCreateInfo layoutInfo{};
-        layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-        if (desc.pushConstantRange.size > 0) {
-            layoutInfo.pushConstantRangeCount = 1;
-            layoutInfo.pPushConstantRanges    = &desc.pushConstantRange;
-        } else {
-            layoutInfo.pushConstantRangeCount = 0;
-            layoutInfo.pPushConstantRanges    = nullptr;
-        }
+        const uint32_t rangeCount     = static_cast<uint32_t>(desc.ranges.size());
+        const uint32_t setLayoutCount = static_cast<uint32_t>(desc.setLayouts.size());
 
-        pushConstantRange_ = desc.pushConstantRange;
+        VkPipelineLayoutCreateInfo layoutInfo{};
+        layoutInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        layoutInfo.pushConstantRangeCount = rangeCount;
+        layoutInfo.pPushConstantRanges    = (rangeCount > 0) ? desc.ranges.data() : VK_NULL_HANDLE;
+        layoutInfo.setLayoutCount         = setLayoutCount;
+        layoutInfo.pSetLayouts            = (setLayoutCount > 0) ? desc.setLayouts.data() : VK_NULL_HANDLE;
 
         VK_CHECK(vkCreatePipelineLayout(device, &layoutInfo, nullptr, &layout_));
+
+        ranges_     = desc.ranges;
+        setLayouts_ = desc.setLayouts;
 
         // --- Shader stages ----------------------------------
         VkPipelineShaderStageCreateInfo stages[2]{};

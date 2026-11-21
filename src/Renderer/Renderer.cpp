@@ -15,12 +15,27 @@
 #include <volk.h>
 
 namespace vaeron::renderer {
+    namespace {
+        constexpr gfx::DescriptorBinding kFrameBindings[] = {
+            {.binding            = 0,
+                .type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+                .descriptorCount = 1,
+                .stages          = VK_SHADER_STAGE_VERTEX_BIT},
+        };
+    }
+
+    constexpr VkDescriptorPoolSize kFramePoolSizes[] = {
+        {.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, .descriptorCount = kMaxFramesInFlight},
+    };
+
     Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
-        window_   (&window),
-        ctx_      (&ctx),
-        swapchain_(ctx, {window.FramebufferSize()}),
-        pipeline_ (ctx, MakePipelineDesc(registry, swapchain_.Format())),
-        imgui_    (window, ctx, swapchain_) {
+        window_        (&window),
+        ctx_           (&ctx),
+        swapchain_     (ctx, {window.FramebufferSize()}),
+        setLayout_     (ctx, kFrameBindings),
+        descriptorPool_(ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
+        pipeline_      (ctx, MakePipelineDesc(registry, swapchain_.Format(), setLayout_.Handle())),
+        imgui_         (window, ctx, swapchain_) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
@@ -31,7 +46,8 @@ namespace vaeron::renderer {
     }
 
     void Renderer::InitFrames() {
-        VkDevice device = ctx_->Device();
+        VkDevice              device    = ctx_->Device();
+        VkDescriptorSetLayout setLayout = setLayout_.Handle();
 
         for (auto& frame : frames_) {
             VkCommandPoolCreateInfo poolInfo{};
@@ -57,6 +73,14 @@ namespace vaeron::renderer {
             fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
             VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &frame.inFlight));
+
+            VkDescriptorSetAllocateInfo setAllocInfo{};
+            setAllocInfo.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+            setAllocInfo.descriptorPool     = descriptorPool_.Handle();
+            setAllocInfo.descriptorSetCount = 1;
+            setAllocInfo.pSetLayouts        = &setLayout;
+
+            VK_CHECK(vkAllocateDescriptorSets(device, &setAllocInfo, &frame.descriptorSet));
         }
         logger::Get(logger::Channel::Renderer).info("Initialized");
     }
@@ -197,20 +221,25 @@ namespace vaeron::renderer {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
-        pipeline_.PushConstants(commandBuffer, mvp);
+        pipeline_.PushConstants(commandBuffer, mvp, 0);
 
         mesh.Bind(commandBuffer);
         mesh.Draw(commandBuffer);
     }
 
-    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat) {
+    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(
+        gfx::ShaderRegistry&  registry,
+        VkFormat              colorFormat,
+        VkDescriptorSetLayout setLayout
+    ) {
         return {
-            .vertexModule      = registry.Module("Main.vert.spv"),
-            .fragmentModule    = registry.Module("Main.frag.spv"),
-            .colorFormat       = colorFormat,
-            .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}
+            .vertexModule   = registry.Module("Main.vert.spv"),
+            .fragmentModule = registry.Module("Main.frag.spv"),
+            .colorFormat    = colorFormat,
+            .ranges         = {{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)}},
+            .setLayouts     = {setLayout}
         };
-    }
+    };
 
     void Renderer::RecreateSwapchain() {
         VkDevice   device = ctx_->Device();
