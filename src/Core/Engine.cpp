@@ -11,6 +11,7 @@
 #include <Gfx/Resources/Mesh.h>
 #include <glm/mat4x4.hpp>
 
+#include <Renderer/GpuTypes.h>
 #include <imgui.h>
 
 namespace vaeron {
@@ -35,7 +36,10 @@ namespace vaeron {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         gfx::Mesh triangle(ctx_, vertices, indices);
+        gfx::Buffer
+            camBuffer(ctx_, sizeof(renderer::CameraUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
 
+        renderer_.SetCameraBuffer(camBuffer);
         while (!window_.ShouldClose()) {
             float     aspect = renderer_.Aspect();
             glm::mat4 model(1.0f);
@@ -52,8 +56,15 @@ namespace vaeron {
             glm::mat4 view = camera_.View();
             glm::mat4 mvp  = proj * view * model;
 
+            renderer::CameraUBO cam{};
+            cam.view     = view;
+            cam.proj     = proj;
+            cam.viewProj = proj * view;
+
+            camBuffer.Write(&cam, sizeof(cam), 0);
+
             if (renderer_.BeginFrame()) {
-                renderer_.DrawMesh(triangle, mvp);
+                renderer_.DrawMesh(triangle, model);
                 ImGui::ShowDemoWindow();
                 renderer_.EndFrame();
             }

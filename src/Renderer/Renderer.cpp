@@ -221,10 +221,39 @@ namespace vaeron::renderer {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
+        vkCmdBindDescriptorSets(
+            commandBuffer,
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            pipeline_.Layout(),
+            0,
+            1,
+            &frames_.at(frameIndex_).descriptorSet,
+            0,
+            nullptr
+        );
         pipeline_.PushConstants(commandBuffer, mvp, 0);
 
         mesh.Bind(commandBuffer);
         mesh.Draw(commandBuffer);
+    }
+
+    void Renderer::SetCameraBuffer(const gfx::Buffer& buffer) {
+        for (auto& frame : frames_) {
+            VkDescriptorBufferInfo bufferInfo{};
+            bufferInfo.buffer = buffer.Handle();
+            bufferInfo.offset = 0;
+            bufferInfo.range  = sizeof(CameraUBO);
+
+            VkWriteDescriptorSet write{};
+            write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            write.dstSet          = frame.descriptorSet;
+            write.dstBinding      = 0;
+            write.descriptorCount = 1;
+            write.descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+            write.pBufferInfo     = &bufferInfo;
+
+            vkUpdateDescriptorSets(ctx_->Device(), 1, &write, 0, nullptr);
+        }
     }
 
     gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(

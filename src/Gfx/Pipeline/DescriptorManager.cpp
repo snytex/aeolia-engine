@@ -16,13 +16,16 @@ namespace vaeron::gfx {
         VkDevice device = ctx_->Device();
 
         std::vector<VkDescriptorSetLayoutBinding> layoutBindings{};
-        for (const auto& binding : bindings) {
-            VkDescriptorSetLayoutBinding b{};
-            b.binding         = binding.binding;
-            b.descriptorCount = binding.descriptorCount;
-            b.stageFlags      = binding.stages;
+        layoutBindings.reserve(bindings.size());
 
-            layoutBindings.push_back(b);
+        for (const auto& binding : bindings) {
+            layoutBindings.push_back({
+                .binding            = binding.binding,
+                .descriptorType     = binding.type,
+                .descriptorCount    = binding.descriptorCount,
+                .stageFlags         = binding.stages,
+                .pImmutableSamplers = nullptr,
+            });
         }
 
         VkDescriptorSetLayoutCreateInfo layoutInfo{};

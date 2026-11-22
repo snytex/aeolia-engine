@@ -62,6 +62,8 @@ namespace vaeron::renderer {
         void DrawRectangle(const glm::mat4& model);
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
 
+        void SetCameraBuffer(const gfx::Buffer& buffer);
+
     private:
         static gfx::GraphicsPipelineDesc MakePipelineDesc(
             gfx::ShaderRegistry&  registry,

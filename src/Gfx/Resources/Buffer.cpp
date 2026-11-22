@@ -14,17 +14,9 @@
 #include <cassert>
 
 namespace vaeron::gfx {
-    Buffer::Buffer(
-        VkContext&         ctx,
-        const void*        data,
-        VkDeviceSize       allocSize,
-        VkBufferUsageFlags bufferUsage,
-        VmaMemoryUsage     memUsage
-    ) :
+    Buffer::Buffer(VkContext& ctx, VkDeviceSize allocSize, VkBufferUsageFlags bufferUsage, VmaMemoryUsage memUsage) :
         ctx_ (&ctx),
         size_(allocSize) {
-        assert(data != nullptr && allocSize > 0);
-
         VkBufferCreateInfo bufferInfo{};
         bufferInfo.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
         bufferInfo.size        = allocSize;
@@ -37,10 +29,10 @@ namespace vaeron::gfx {
 
         VmaAllocationInfo result{};
         VK_CHECK(vmaCreateBuffer(ctx_->Allocator(), &bufferInfo, &allocInfo, &buffer_, &allocation_, &result));
+        VK_CHECK(vmaFlushAllocation(ctx_->Allocator(), allocation_, 0, VK_WHOLE_SIZE));
         logger::Get(logger::Channel::Vulkan).debug("{} bytes allocated at {}", allocSize, fmt::ptr(buffer_));
 
-        std::memcpy(result.pMappedData, data, allocSize);
-        VK_CHECK(vmaFlushAllocation(ctx_->Allocator(), allocation_, 0, VK_WHOLE_SIZE));
+        mapped_ = result.pMappedData;
     }
 
     Buffer::~Buffer() {
@@ -62,6 +54,15 @@ namespace vaeron::gfx {
             size_       = std::exchange(o.size_, 0);
         }
         return *this;
+    }
+
+    void Buffer::Write(const void* data, const size_t size, const uint32_t offset) {
+        if (data == nullptr || size <= 0) {
+            logger::Get(logger::Channel::Vulkan).error("Buffer::Write failed; Invalid data");
+            return;
+        }
+
+        std::memcpy(static_cast<std::byte*>(mapped_) + offset, data, size);
     }
 
     void Buffer::Destroy() noexcept {
