@@ -8,11 +8,9 @@
  */
 
 #include <Core/Engine.h>
-#include <Gfx/Resources/Mesh.h>
-#include <glm/mat4x4.hpp>
 
-#include <Renderer/GpuTypes.h>
-#include <imgui.h>
+#include <Gfx/Resources/Texture.h>
+#include <Gfx/Core/Immediate.h>
 
 namespace vaeron {
     Engine::Engine(const EngineDesc& desc) :
@@ -101,6 +99,11 @@ namespace vaeron {
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         gfx::Mesh triangle(ctx_, vertices, indices);
         glm::mat4 model(1.0f);
+
+        gfx::ImSubmitter imSubmitter(ctx_);
+        gfx::Texture     t(ctx_, "/home/snytex/Projects/vaeron-engine/assets/textures/bean.jpg");
+
+        imSubmitter.Submit([&](VkCommandBuffer cmd) { t.Stage(cmd); });
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();

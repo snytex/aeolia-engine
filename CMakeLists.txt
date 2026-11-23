@@ -103,6 +103,7 @@ target_include_directories(vaeron PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 target_link_libraries(vaeron PRIVATE
+  stb_image
   volk
   imgui
   Vulkan::Headers
@@ -119,8 +120,8 @@ target_compile_options(vaeron PRIVATE -Wall -Wextra -Werror=return-type)
 include(cmake/CompileShaders.cmake)
 
 add_shaders(vaeron_shaders
-  assets/shaders/Main.vert
-  assets/shaders/Main.frag)
+  src/Shaders/Main.vert
+  src/Shaders/Main.frag)
 add_dependencies(vaeron vaeron_shaders)
 
 # --- tests ------------------------------------------------------------------

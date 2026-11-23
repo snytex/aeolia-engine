@@ -12,6 +12,7 @@
 #include <Gfx/Resources/Image.h>
 #include <vk_mem_alloc.h>
 #include <vector>
+#include <utility>
 
 namespace vaeron::gfx {
     Image::Image(
@@ -42,7 +43,7 @@ namespace vaeron::gfx {
         allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
 
         VK_CHECK(vmaCreateImage(allocator, &imageInfo, &allocInfo, &image_, &allocation_, nullptr));
-        logger::Get(logger::Channel::Vulkan).info("Image created at {}", fmt::ptr(image_));
+        logger::Get(logger::Channel::Vulkan).debug("Image created at {}", fmt::ptr(image_));
 
         VkImageViewCreateInfo viewInfo{};
         viewInfo.sType                           = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -61,6 +62,32 @@ namespace vaeron::gfx {
 
     Image::~Image() {
         Destroy();
+    }
+
+    // VkContext*    ctx_        = nullptr;
+    // VmaAllocation allocation_ = VK_NULL_HANDLE;
+    // VkImage       image_      = VK_NULL_HANDLE;
+    // VkImageView   imageView_  = VK_NULL_HANDLE;
+    // VkExtent2D    extent_     = {};
+    // VkFormat      format_     = {};
+    Image::Image(Image&& o) noexcept :
+        ctx_       (std::exchange(o.ctx_, nullptr)),
+        allocation_(std::exchange(o.allocation_, VK_NULL_HANDLE)),
+        image_     (std::exchange(o.image_, VK_NULL_HANDLE)),
+        imageView_ (std::exchange(o.imageView_, VK_NULL_HANDLE)),
+        extent_    (std::exchange(o.extent_, {})),
+        format_    (std::exchange(o.format_, {})) {}
+
+    Image& Image::operator=(Image&& o) noexcept {
+        if (this != &o) {
+            ctx_        = (std::exchange(o.ctx_, nullptr));
+            allocation_ = (std::exchange(o.allocation_, VK_NULL_HANDLE));
+            image_      = (std::exchange(o.image_, VK_NULL_HANDLE));
+            imageView_  = (std::exchange(o.imageView_, VK_NULL_HANDLE));
+            extent_     = (std::exchange(o.extent_, {}));
+            format_     = (std::exchange(o.format_, {}));
+        }
+        return *this;
     }
 
     void Image::Destroy() noexcept {
