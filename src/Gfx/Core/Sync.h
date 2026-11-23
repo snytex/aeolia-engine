@@ -19,6 +19,7 @@ namespace vaeron::gfx {
         VkAccessFlags2        dstAccess,
         VkImageLayout         from,
         VkImageLayout         to,
+        VkImageAspectFlags    aspect,
         VkImage               image,
         VkCommandBuffer       commandBuffer
     );

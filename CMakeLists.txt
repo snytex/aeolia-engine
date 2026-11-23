@@ -76,6 +76,10 @@ target_link_libraries(imgui PUBLIC
   glfw
   volk)
 
+add_library(stb_image STATIC third_party/stb/stb_image_impl.cpp)
+target_include_directories(stb_image PUBLIC third_party/stb)
+target_compile_options(stb_image PRIVATE -w)
+
 # Route the Vulkan backend's calls through volk's function pointers
 target_compile_definitions(imgui PUBLIC 
   IMGUI_IMPL_VULKAN_USE_VOLK)

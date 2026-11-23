@@ -13,6 +13,7 @@
 #include <Gfx/Resources/Vertex.h>
 #include <File/File.h>
 #include <utility>
+#include <vulkan/vk_enum_string_helper.h>
 
 namespace vaeron::gfx {
     Pipeline::Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc) : ctx_(&ctx) {
@@ -102,7 +103,7 @@ namespace vaeron::gfx {
         rasterizer.sType       = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
         rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
         rasterizer.cullMode    = VK_CULL_MODE_NONE;
-        rasterizer.frontFace   = VK_FRONT_FACE_CLOCKWISE;
+        rasterizer.frontFace   = VK_FRONT_FACE_COUNTER_CLOCKWISE;
         rasterizer.lineWidth   = 1.0f;
 
         // --- Multisampling (off) ----------------------------
@@ -131,11 +132,19 @@ namespace vaeron::gfx {
         dynamicState.dynamicStateCount = 2;
         dynamicState.pDynamicStates    = dynStates;
 
+        // --- Depth Stencil ----------------------------------
+        VkPipelineDepthStencilStateCreateInfo depthStencil{};
+        depthStencil.sType            = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+        depthStencil.depthWriteEnable = VK_TRUE;
+        depthStencil.depthTestEnable  = VK_TRUE;
+        depthStencil.depthCompareOp   = VK_COMPARE_OP_LESS;
+
         // --- Dynamic Rendering ------------------------------
         VkPipelineRenderingCreateInfo rendering{};
         rendering.sType                   = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
         rendering.colorAttachmentCount    = 1;
         rendering.pColorAttachmentFormats = &desc.colorFormat;
+        rendering.depthAttachmentFormat   = ctx_->DepthFormat();
 
         // --- Pipeline Creation ------------------------------
         VkGraphicsPipelineCreateInfo pipelineInfo{};
@@ -151,6 +160,7 @@ namespace vaeron::gfx {
         pipelineInfo.pMultisampleState   = &multisample;
         pipelineInfo.pColorBlendState    = &colorBlend;
         pipelineInfo.pDynamicState       = &dynamicState;
+        pipelineInfo.pDepthStencilState  = &depthStencil;
         pipelineInfo.layout              = layout_;
         pipelineInfo.renderPass          = VK_NULL_HANDLE;
 

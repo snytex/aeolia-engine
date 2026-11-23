@@ -51,10 +51,12 @@ namespace vaeron::gfx {
         initInfo.UseDynamicRendering = true;
 
         VkFormat colorFormat                                  = swapchain_->Format();
+        VkFormat depthFormat                                  = ctx_->DepthFormat();
         initInfo.PipelineInfoMain.PipelineRenderingCreateInfo = {
             .sType                   = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
             .colorAttachmentCount    = 1,
             .pColorAttachmentFormats = &colorFormat,
+            .depthAttachmentFormat   = depthFormat,
         };
 
         ImGui_ImplVulkan_Init(&initInfo);

@@ -32,6 +32,13 @@ namespace vaeron::renderer {
         window_        (&window),
         ctx_           (&ctx),
         swapchain_     (ctx, {window.FramebufferSize()}),
+        depthImage_    (
+            ctx,
+            swapchain_.Extent(),
+            ctx.DepthFormat(),
+            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+            VK_IMAGE_ASPECT_DEPTH_BIT
+        ),
         setLayout_     (ctx, kFrameBindings),
         descriptorPool_(ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
         pipeline_      (ctx, MakePipelineDesc(registry, swapchain_.Format(), setLayout_.Handle())),
@@ -125,6 +132,8 @@ namespace vaeron::renderer {
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
         VK_CHECK(vkBeginCommandBuffer(frame.commandBuffer, &beginInfo));
+
+        // color
         gfx::BarrierTransition(
             VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -132,7 +141,21 @@ namespace vaeron::renderer {
             VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
             VK_IMAGE_LAYOUT_UNDEFINED,
             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            VK_IMAGE_ASPECT_COLOR_BIT,
             swapchain_.Image(imageIndex_),
+            frame.commandBuffer
+        );
+
+        // depth
+        gfx::BarrierTransition(
+            VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
+            VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+            VK_IMAGE_ASPECT_DEPTH_BIT,
+            depthImage_.Handle(),
             frame.commandBuffer
         );
 
@@ -144,12 +167,22 @@ namespace vaeron::renderer {
         color.loadOp           = VK_ATTACHMENT_LOAD_OP_CLEAR;
         color.storeOp          = VK_ATTACHMENT_STORE_OP_STORE;
 
+        VkRenderingAttachmentInfo depth{};
+        depth.sType                   = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+        depth.imageLayout             = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+        depth.imageView               = depthImage_.View();
+        depth.resolveMode             = VK_RESOLVE_MODE_NONE;
+        depth.loadOp                  = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        depth.storeOp                 = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        depth.clearValue.depthStencil = {1.0f, 0};
+
         VkRenderingInfo rendering{};
         rendering.sType                = VK_STRUCTURE_TYPE_RENDERING_INFO;
         rendering.colorAttachmentCount = 1;
         rendering.pColorAttachments    = &color;
         rendering.renderArea           = {{0, 0}, swapchain_.Extent()};
         rendering.layerCount           = 1;
+        rendering.pDepthAttachment     = &depth;
 
         vkCmdBeginRendering(frame.commandBuffer, &rendering);
 
@@ -179,6 +212,7 @@ namespace vaeron::renderer {
             0,
             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            VK_IMAGE_ASPECT_COLOR_BIT,
             swapchain_.Image(imageIndex_),
             frame.commandBuffer
         );

@@ -42,7 +42,7 @@ namespace vaeron::gfx {
         allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
 
         VK_CHECK(vmaCreateImage(allocator, &imageInfo, &allocInfo, &image_, &allocation_, nullptr));
-        logger::Get(logger::Channel::Vulkan).debug("Image created at {}", fmt::ptr(image_));
+        logger::Get(logger::Channel::Vulkan).info("Image created at {}", fmt::ptr(image_));
 
         VkImageViewCreateInfo viewInfo{};
         viewInfo.sType                           = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;

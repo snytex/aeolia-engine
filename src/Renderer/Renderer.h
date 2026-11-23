@@ -17,6 +17,7 @@
 #include <Gfx/ImGui/ImGuiBackend.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Mesh.h>
+#include <Gfx/Resources/Image.h>
 #include <Renderer/GpuTypes.h>
 #include <Scene/Camera.h>
 #include <volk.h>
@@ -84,6 +85,7 @@ namespace vaeron::renderer {
         core::Window*            window_ = nullptr;
         gfx::VkContext*          ctx_    = nullptr;
         gfx::Swapchain           swapchain_;
+        gfx::Image               depthImage_;
         gfx::DescriptorSetLayout setLayout_;
         gfx::DescriptorPool      descriptorPool_;
         gfx::Pipeline            pipeline_;
