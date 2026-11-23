@@ -26,6 +26,7 @@ namespace vaeron::scene {
         explicit Camera();
 
         [[nodiscard]] glm::mat4 View() const;
+        [[nodiscard]] glm::mat4 Projection(float aspect) const;
         [[nodiscard]] float     Fov() const noexcept { return fov_; }
         [[nodiscard]] float     NearPlane() const noexcept { return near_; }
         [[nodiscard]] float     FarPlane() const noexcept { return far_; }

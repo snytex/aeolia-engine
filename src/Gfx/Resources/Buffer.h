@@ -24,11 +24,12 @@ namespace vaeron::gfx {
          * @param bufferUsage How the buffer will be used (uniform, vertex, ...)
          * @param memUsage    VMA memory usage hint
          */
+        Buffer() = default;
         Buffer(VkContext& ctx, VkDeviceSize allocSize, VkBufferUsageFlags bufferUsage, VmaMemoryUsage memUsage);
         ~Buffer();
 
-        Buffer(const Buffer&)            = delete;
-        Buffer& operator=(const Buffer&) = delete;
+        Buffer(const Buffer&) noexcept;
+        Buffer& operator=(const Buffer&) noexcept;
         Buffer(Buffer&& other) noexcept;
         Buffer& operator=(Buffer&& other) noexcept;
 

@@ -39,11 +39,29 @@ namespace vaeron::gfx {
         Destroy();
     }
 
+    Buffer::Buffer(const Buffer& o) noexcept :
+        ctx_       (o.ctx_),
+        buffer_    (o.buffer_),
+        allocation_(o.allocation_),
+        size_      (o.size_),
+        mapped_    (o.mapped_) {}
+
+    Buffer& Buffer::operator=(const Buffer& o) noexcept {
+        ctx_        = o.ctx_;
+        buffer_     = o.buffer_;
+        allocation_ = o.allocation_;
+        size_       = o.size_;
+        mapped_     = o.mapped_;
+
+        return *this;
+    }
+
     Buffer::Buffer(Buffer&& o) noexcept :
         ctx_       (o.ctx_),
         buffer_    (std::exchange(o.buffer_, VK_NULL_HANDLE)),
-        allocation_(o.allocation_),
-        size_      (o.size_) {}
+        allocation_(std::exchange(o.allocation_, VK_NULL_HANDLE)),
+        size_      (std::exchange(o.size_, 0)),
+        mapped_    (std::exchange(o.mapped_, VK_NULL_HANDLE)) {}
 
     Buffer& Buffer::operator=(Buffer&& o) noexcept {
         if (this != &o) {
@@ -52,6 +70,7 @@ namespace vaeron::gfx {
             buffer_     = std::exchange(o.buffer_, VK_NULL_HANDLE);
             allocation_ = std::exchange(o.allocation_, VK_NULL_HANDLE);
             size_       = std::exchange(o.size_, 0);
+            mapped_     = std::exchange(o.mapped_, VK_NULL_HANDLE);
         }
         return *this;
     }

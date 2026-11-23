@@ -15,8 +15,10 @@
 #include <Gfx/Pipeline/Pipeline.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Gfx/ImGui/ImGuiBackend.h>
+#include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Renderer/GpuTypes.h>
+#include <Scene/Camera.h>
 #include <volk.h>
 #include <Core/Window.h>
 #include <array>
@@ -33,6 +35,7 @@ namespace vaeron::renderer {
         VkFence         inFlight;
 
         VkDescriptorSet descriptorSet;
+        gfx::Buffer     camBuffer;
     };
 
     class Renderer {
@@ -54,13 +57,13 @@ namespace vaeron::renderer {
             return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
         }
 
-        bool BeginFrame();
+        bool BeginFrame(scene::Camera& camera);
         bool EndFrame();
 
         // --- Shapes -----------------------
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
-        void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp);
+        void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
 
         void SetCameraBuffer(const gfx::Buffer& buffer);
 

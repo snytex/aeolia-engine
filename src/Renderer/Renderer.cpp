@@ -39,6 +39,7 @@ namespace vaeron::renderer {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
+        SetCameraBuffer(frames_.at(frameIndex_).camBuffer);
     }
 
     Renderer::~Renderer() {
@@ -81,11 +82,14 @@ namespace vaeron::renderer {
             setAllocInfo.pSetLayouts        = &setLayout;
 
             VK_CHECK(vkAllocateDescriptorSets(device, &setAllocInfo, &frame.descriptorSet));
+
+            frame.camBuffer =
+                gfx::Buffer(*ctx_, sizeof(CameraUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
         }
-        logger::Get(logger::Channel::Renderer).info("Initialized");
+        logger::Get(logger::Channel::Renderer).info("Frames initialized");
     }
 
-    bool Renderer::BeginFrame() {
+    bool Renderer::BeginFrame(scene::Camera& camera) {
         VkDevice device = ctx_->Device();
 
         imgui_.BeginFrame();
@@ -107,6 +111,15 @@ namespace vaeron::renderer {
 
         vkResetFences(device, 1, &frame.inFlight);
         vkResetCommandPool(device, frame.commandPool, 0);
+
+        // camera
+        CameraUBO cam{};
+        cam.view     = camera.View();
+        cam.proj     = camera.Projection(Aspect());
+        cam.viewProj = cam.proj * cam.view;
+
+        gfx::Buffer& camBuffer = frames_.at(frameIndex_).camBuffer;
+        camBuffer.Write(&cam, sizeof(CameraUBO), 0);
 
         VkCommandBufferBeginInfo beginInfo{};
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -217,7 +230,7 @@ namespace vaeron::renderer {
         return true;
     }
 
-    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp) {
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
@@ -231,7 +244,7 @@ namespace vaeron::renderer {
             0,
             nullptr
         );
-        pipeline_.PushConstants(commandBuffer, mvp, 0);
+        pipeline_.PushConstants(commandBuffer, model, 0);
 
         mesh.Bind(commandBuffer);
         mesh.Draw(commandBuffer);

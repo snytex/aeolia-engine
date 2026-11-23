@@ -36,36 +36,17 @@ namespace vaeron {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         gfx::Mesh triangle(ctx_, vertices, indices);
-        gfx::Buffer
-            camBuffer(ctx_, sizeof(renderer::CameraUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
+        glm::mat4 model(1.0f);
 
-        renderer_.SetCameraBuffer(camBuffer);
         while (!window_.ShouldClose()) {
-            float     aspect = renderer_.Aspect();
-            glm::mat4 model(1.0f);
-            glm::mat4 proj;
-
-            proj = glm::perspective(glm::radians(camera_.Fov()), aspect, camera_.NearPlane(), camera_.FarPlane());
-            proj[1][1] *= -1; // y flip
-
             float delta = clock_.Tick();
             input_.Update();
             window_.PollEvents();
             cameraController_.Update(window_.Handle(), input_, camera_, delta);
 
-            glm::mat4 view = camera_.View();
-            glm::mat4 mvp  = proj * view * model;
-
-            renderer::CameraUBO cam{};
-            cam.view     = view;
-            cam.proj     = proj;
-            cam.viewProj = proj * view;
-
-            camBuffer.Write(&cam, sizeof(cam), 0);
-
-            if (renderer_.BeginFrame()) {
-                renderer_.DrawMesh(triangle, model);
+            if (renderer_.BeginFrame(camera_)) {
                 ImGui::ShowDemoWindow();
+                renderer_.DrawMesh(triangle, model);
                 renderer_.EndFrame();
             }
         }
