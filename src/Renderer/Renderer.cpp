@@ -13,17 +13,33 @@
 #include <Gfx/Core/Sync.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
-#include <cmath>
 
 namespace vaeron::renderer {
+    namespace {
+        constexpr gfx::DescriptorBinding kFrameBindings[] = {
+            {.binding            = 0,
+                .type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+                .descriptorCount = 1,
+                .stages          = VK_SHADER_STAGE_VERTEX_BIT},
+        };
+    }
+
+    constexpr VkDescriptorPoolSize kFramePoolSizes[] = {
+        {.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, .descriptorCount = kMaxFramesInFlight},
+    };
+
     Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
-        window_   (&window),
-        ctx_      (&ctx),
-        swapchain_(ctx, {window.FramebufferSize()}),
-        pipeline_ (ctx, MakePipelineDesc(registry, swapchain_.Format())) {
+        window_        (&window),
+        ctx_           (&ctx),
+        swapchain_     (ctx, {window.FramebufferSize()}),
+        setLayout_     (ctx, kFrameBindings),
+        descriptorPool_(ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
+        pipeline_      (ctx, MakePipelineDesc(registry, swapchain_.Format(), setLayout_.Handle())),
+        imgui_         (window, ctx, swapchain_) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
         InitFrames();
+        SetCameraBuffer(frames_.at(frameIndex_).camBuffer);
     }
 
     Renderer::~Renderer() {
@@ -31,7 +47,8 @@ namespace vaeron::renderer {
     }
 
     void Renderer::InitFrames() {
-        VkDevice device = ctx_->Device();
+        VkDevice              device    = ctx_->Device();
+        VkDescriptorSetLayout setLayout = setLayout_.Handle();
 
         for (auto& frame : frames_) {
             VkCommandPoolCreateInfo poolInfo{};
@@ -57,12 +74,25 @@ namespace vaeron::renderer {
             fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
             VK_CHECK(vkCreateFence(device, &fenceInfo, nullptr, &frame.inFlight));
+
+            VkDescriptorSetAllocateInfo setAllocInfo{};
+            setAllocInfo.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+            setAllocInfo.descriptorPool     = descriptorPool_.Handle();
+            setAllocInfo.descriptorSetCount = 1;
+            setAllocInfo.pSetLayouts        = &setLayout;
+
+            VK_CHECK(vkAllocateDescriptorSets(device, &setAllocInfo, &frame.descriptorSet));
+
+            frame.camBuffer =
+                gfx::Buffer(*ctx_, sizeof(CameraUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
         }
-        logger::Get(logger::Channel::Renderer).info("Initialized");
+        logger::Get(logger::Channel::Renderer).info("Frames initialized");
     }
 
-    bool Renderer::BeginFrame() {
+    bool Renderer::BeginFrame(scene::Camera& camera) {
         VkDevice device = ctx_->Device();
+
+        imgui_.BeginFrame();
 
         if (window_->WasResized())
             RecreateSwapchain();
@@ -74,7 +104,7 @@ namespace vaeron::renderer {
 
         VkResult r =
             vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.imageAvailable, VK_NULL_HANDLE, &imageIndex_);
-        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
+        if (r == VK_ERROR_OUT_OF_DATE_KHR) {
             RecreateSwapchain();
             return false;
         }
@@ -82,12 +112,21 @@ namespace vaeron::renderer {
         vkResetFences(device, 1, &frame.inFlight);
         vkResetCommandPool(device, frame.commandPool, 0);
 
+        // camera
+        CameraUBO cam{};
+        cam.view     = camera.View();
+        cam.proj     = camera.Projection(Aspect());
+        cam.viewProj = cam.proj * cam.view;
+
+        gfx::Buffer& camBuffer = frames_.at(frameIndex_).camBuffer;
+        camBuffer.Write(&cam, sizeof(CameraUBO), 0);
+
         VkCommandBufferBeginInfo beginInfo{};
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
         VK_CHECK(vkBeginCommandBuffer(frame.commandBuffer, &beginInfo));
         gfx::BarrierTransition(
-            VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
+            VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             0,
             VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
@@ -128,6 +167,8 @@ namespace vaeron::renderer {
     bool Renderer::EndFrame() {
         VkSwapchainKHR swapchain = swapchain_.Handle();
         Frame&         frame     = frames_.at(frameIndex_);
+
+        imgui_.Record(frame.commandBuffer);
 
         vkCmdEndRendering(frame.commandBuffer);
 
@@ -189,24 +230,58 @@ namespace vaeron::renderer {
         return true;
     }
 
-    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& mvp) {
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
-        pipeline_.PushConstants(commandBuffer, mvp);
+        vkCmdBindDescriptorSets(
+            commandBuffer,
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            pipeline_.Layout(),
+            0,
+            1,
+            &frames_.at(frameIndex_).descriptorSet,
+            0,
+            nullptr
+        );
+        pipeline_.PushConstants(commandBuffer, model, 0);
 
         mesh.Bind(commandBuffer);
         mesh.Draw(commandBuffer);
     }
 
-    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(gfx::ShaderRegistry& registry, VkFormat colorFormat) {
-        return {
-            .vertexModule      = registry.Module("Main.vert.spv"),
-            .fragmentModule    = registry.Module("Main.frag.spv"),
-            .colorFormat       = colorFormat,
-            .pushConstantRange = {.stageFlags = VK_SHADER_STAGE_VERTEX_BIT, .offset = 0, .size = sizeof(glm::mat4)}
-        };
+    void Renderer::SetCameraBuffer(const gfx::Buffer& buffer) {
+        for (auto& frame : frames_) {
+            VkDescriptorBufferInfo bufferInfo{};
+            bufferInfo.buffer = buffer.Handle();
+            bufferInfo.offset = 0;
+            bufferInfo.range  = sizeof(CameraUBO);
+
+            VkWriteDescriptorSet write{};
+            write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            write.dstSet          = frame.descriptorSet;
+            write.dstBinding      = 0;
+            write.descriptorCount = 1;
+            write.descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+            write.pBufferInfo     = &bufferInfo;
+
+            vkUpdateDescriptorSets(ctx_->Device(), 1, &write, 0, nullptr);
+        }
     }
+
+    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(
+        gfx::ShaderRegistry&  registry,
+        VkFormat              colorFormat,
+        VkDescriptorSetLayout setLayout
+    ) {
+        return {
+            .vertexModule   = registry.Module("Main.vert.spv"),
+            .fragmentModule = registry.Module("Main.frag.spv"),
+            .colorFormat    = colorFormat,
+            .ranges         = {{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)}},
+            .setLayouts     = {setLayout}
+        };
+    };
 
     void Renderer::RecreateSwapchain() {
         VkDevice   device = ctx_->Device();

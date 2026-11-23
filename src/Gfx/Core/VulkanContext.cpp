@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <stdexcept>
 
 const std::vector<const char*> kInstanceExtensions = {
     VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
@@ -256,9 +257,9 @@ namespace vaeron::gfx {
         }
 
         if (physicalDevice_ == VK_NULL_HANDLE) {
-            logger::Get(logger::Channel::Vulkan)
-                .error("could not find any gpu compatible with dynamic rendering + synchronization2");
-            return;
+            throw(std::runtime_error(
+                "VkContext::PickPhysicalDevice() failed; could not find any gpu compatible with dynamic rendering + synchronization2"
+            ));
         }
 
         VkPhysicalDeviceProperties physicalDeviceProperties{};

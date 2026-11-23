@@ -8,10 +8,12 @@
  */
 
 #include <Utils/VulkanCheck.h>
+#include <Core/Input/InputManager.h>
 #include <Core/Window.h>
 #include <Utils/Logger.h>
 #include <volk.h>
 #include <utility>
+#include <stdexcept>
 
 namespace vaeron::core {
     Window::Window(uint32_t width, uint32_t height, const std::string& title) {
@@ -41,18 +43,21 @@ namespace vaeron::core {
     }
 
     void Window::Init() {
-        glfwInit();
+        if (!glfwInit()) {
+            throw(std::runtime_error("glfwInit() failed"));
+        }
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
 
     void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
         window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
         if (!window_) {
-            logger::Get(logger::Channel::Glfw).info("Couldn't create GLFW window");
+            logger::Get(logger::Channel::Glfw).error("Couldn't create GLFW window");
         }
         logger::Get(logger::Channel::Glfw).info("Window created at: {}", fmt::ptr(window_));
 
-        glfwSetWindowUserPointer(window_, this);
+        glfwSetWindowUserPointer(window_, &ctx_);
+        glfwSetKeyCallback(window_, KeyCallback);
         glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* handle, int, int) {
             auto* self     = static_cast<Window*>(glfwGetWindowUserPointer(handle));
             self->resized_ = true;
@@ -82,5 +87,19 @@ namespace vaeron::core {
 
     void Window::PollEvents() {
         glfwPollEvents();
+    }
+
+    void Window::KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int) {
+        auto* ctx = static_cast<WindowContext*>(glfwGetWindowUserPointer(window));
+        if (ctx->pInputManager)
+            ctx->pInputManager->OnKey(key, action);
+    }
+
+    void Window::SetInputManager(InputManager* input) {
+        ctx_.pInputManager = input;
+    }
+
+    void Window::ToggleFullscreen() {
+        // TODO
     }
 } // namespace vaeron::core

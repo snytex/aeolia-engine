@@ -14,38 +14,54 @@
 #include <cassert>
 
 namespace vaeron::gfx {
-    Buffer::Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage) :
+    Buffer::Buffer(VkContext& ctx, VkDeviceSize allocSize, VkBufferUsageFlags bufferUsage, VmaMemoryUsage memUsage) :
         ctx_ (&ctx),
-        size_(size) {
-        assert(data != nullptr && size > 0);
-
+        size_(allocSize) {
         VkBufferCreateInfo bufferInfo{};
         bufferInfo.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bufferInfo.size        = size;
-        bufferInfo.usage       = usage;
+        bufferInfo.size        = allocSize;
+        bufferInfo.usage       = bufferUsage;
         bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
         VmaAllocationCreateInfo allocInfo{};
-        allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
+        allocInfo.usage = memUsage;
         allocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
 
         VmaAllocationInfo result{};
         VK_CHECK(vmaCreateBuffer(ctx_->Allocator(), &bufferInfo, &allocInfo, &buffer_, &allocation_, &result));
-        logger::Get(logger::Channel::Vulkan).debug("{} bytes allocated at {}", size, fmt::ptr(buffer_));
-
-        std::memcpy(result.pMappedData, data, size);
         VK_CHECK(vmaFlushAllocation(ctx_->Allocator(), allocation_, 0, VK_WHOLE_SIZE));
+        logger::Get(logger::Channel::Vulkan).debug("{} bytes allocated at {}", allocSize, fmt::ptr(buffer_));
+
+        mapped_ = result.pMappedData;
     }
 
     Buffer::~Buffer() {
         Destroy();
     }
 
+    Buffer::Buffer(const Buffer& o) noexcept :
+        ctx_       (o.ctx_),
+        buffer_    (o.buffer_),
+        allocation_(o.allocation_),
+        size_      (o.size_),
+        mapped_    (o.mapped_) {}
+
+    Buffer& Buffer::operator=(const Buffer& o) noexcept {
+        ctx_        = o.ctx_;
+        buffer_     = o.buffer_;
+        allocation_ = o.allocation_;
+        size_       = o.size_;
+        mapped_     = o.mapped_;
+
+        return *this;
+    }
+
     Buffer::Buffer(Buffer&& o) noexcept :
         ctx_       (o.ctx_),
         buffer_    (std::exchange(o.buffer_, VK_NULL_HANDLE)),
-        allocation_(o.allocation_),
-        size_      (o.size_) {}
+        allocation_(std::exchange(o.allocation_, VK_NULL_HANDLE)),
+        size_      (std::exchange(o.size_, 0)),
+        mapped_    (std::exchange(o.mapped_, VK_NULL_HANDLE)) {}
 
     Buffer& Buffer::operator=(Buffer&& o) noexcept {
         if (this != &o) {
@@ -54,8 +70,18 @@ namespace vaeron::gfx {
             buffer_     = std::exchange(o.buffer_, VK_NULL_HANDLE);
             allocation_ = std::exchange(o.allocation_, VK_NULL_HANDLE);
             size_       = std::exchange(o.size_, 0);
+            mapped_     = std::exchange(o.mapped_, VK_NULL_HANDLE);
         }
         return *this;
+    }
+
+    void Buffer::Write(const void* data, const size_t size, const uint32_t offset) {
+        if (data == nullptr || size <= 0) {
+            logger::Get(logger::Channel::Vulkan).error("Buffer::Write failed; Invalid data");
+            return;
+        }
+
+        std::memcpy(static_cast<std::byte*>(mapped_) + offset, data, size);
     }
 
     void Buffer::Destroy() noexcept {

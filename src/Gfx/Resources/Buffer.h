@@ -16,16 +16,35 @@
 namespace vaeron::gfx {
     class Buffer {
     public:
-        Buffer(VkContext& ctx, const void* data, VkDeviceSize size, VkBufferUsageFlags usage);
+        /*
+         * @brief Creates a buffer and maps its memory for CPU writes
+         *
+         * @param ctx         Vulkan context; owns the allocator
+         * @param allocSize   Size of the buffer in bytes
+         * @param bufferUsage How the buffer will be used (uniform, vertex, ...)
+         * @param memUsage    VMA memory usage hint
+         */
+        Buffer() = default;
+        Buffer(VkContext& ctx, VkDeviceSize allocSize, VkBufferUsageFlags bufferUsage, VmaMemoryUsage memUsage);
         ~Buffer();
 
-        Buffer(const Buffer&)            = delete;
-        Buffer& operator=(const Buffer&) = delete;
+        Buffer(const Buffer&) noexcept;
+        Buffer& operator=(const Buffer&) noexcept;
         Buffer(Buffer&& other) noexcept;
         Buffer& operator=(Buffer&& other) noexcept;
 
         [[nodiscard]] VkBuffer     Handle() const noexcept { return buffer_; }
         [[nodiscard]] VkDeviceSize Size() const noexcept { return size_; }
+        [[nodiscard]] void*        Mapped() const noexcept { return mapped_; }
+
+        /*
+         * @brief Copies data into the buffers mapped memory
+         *
+         * @param data Pointer to the source data on the CPU
+         * @param size Number of bytes to copy
+         * @param Byte offset into the buffer where writing starts
+         */
+        void Write(const void* data, const size_t size, const uint32_t offset);
 
     private:
         void Destroy() noexcept;
@@ -34,5 +53,6 @@ namespace vaeron::gfx {
         VkBuffer      buffer_     = VK_NULL_HANDLE;
         VmaAllocation allocation_ = VK_NULL_HANDLE;
         VkDeviceSize  size_       = 0;
+        void*         mapped_     = nullptr;
     };
 } // namespace vaeron::gfx

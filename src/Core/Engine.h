@@ -8,7 +8,6 @@
  */
 
 #pragma once
-#define VK_NO_PROTOTYPES
 
 #include <Core/Window.h>
 #include <Core/Input/InputManager.h>
@@ -45,7 +44,6 @@ namespace vaeron {
         static gfx::VkContextDesc MakeContextDesc(const EngineDesc& desc, core::Window& window);
         void                      WaitIdle();
 
-        int                     cursorState_ = GLFW_CURSOR_DISABLED;
         core::Window            window_;
         core::Clock             clock_;
         core::InputManager      input_;

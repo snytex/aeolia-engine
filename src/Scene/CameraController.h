@@ -12,20 +12,19 @@
 #include <Core/Input/InputManager.h>
 #include <Scene/Camera.h>
 
+struct GLFWwindow;
+
 namespace vaeron::scene {
     class CameraController {
     public:
-        CameraController(core::InputManager& input, Camera& camera);
+        CameraController() = default;
 
         CameraController(const CameraController&)                = delete;
         CameraController& operator=(const CameraController&)     = delete;
         CameraController(CameraController&&) noexcept            = delete;
         CameraController& operator=(CameraController&&) noexcept = delete;
 
-        void Update(float delta);
-
-    private:
-        core::InputManager& input_;
-        Camera&             camera_;
+        void Update(GLFWwindow* window, core::InputManager& input, Camera& camera, float delta);
+        void ToggleCursor(GLFWwindow* window);
     };
 } // namespace vaeron::scene

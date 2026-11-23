@@ -14,22 +14,31 @@
 
 namespace vaeron::core {
     enum class Action {
+        // Window
+        ToggleFullscreen,
+
+        // --- Camera ---
         MoveForward,
         MoveBackward,
         MoveLeft,
         MoveRight,
         MoveUp,
         MoveDown,
-        ToggleCursor,
+        ReduceSpeed,
+        ToggleCursor, // TODO: move to window
+        Count,
     };
 
     inline const std::unordered_map<Action, int> keybindMap = {
+        {Action::ToggleFullscreen, GLFW_KEY_F11},
+
         {Action::MoveForward, GLFW_KEY_W},
         {Action::MoveBackward, GLFW_KEY_S},
         {Action::MoveLeft, GLFW_KEY_A},
         {Action::MoveRight, GLFW_KEY_D},
         {Action::MoveUp, GLFW_KEY_SPACE},
         {Action::MoveDown, GLFW_KEY_LEFT_SHIFT},
+        {Action::ReduceSpeed, GLFW_KEY_LEFT_CONTROL},
         {Action::ToggleCursor, GLFW_KEY_ESCAPE},
     };
 } // namespace vaeron::core

@@ -26,11 +26,13 @@ namespace vaeron::scene {
         explicit Camera();
 
         [[nodiscard]] glm::mat4 View() const;
+        [[nodiscard]] glm::mat4 Projection(float aspect) const;
         [[nodiscard]] float     Fov() const noexcept { return fov_; }
         [[nodiscard]] float     NearPlane() const noexcept { return near_; }
         [[nodiscard]] float     FarPlane() const noexcept { return far_; }
         void                    Move(Direction direction, float delta);
         void                    Rotate(const float deltaX, const float deltaY);
+        void                    SetSpeed(const float speed) { speed_ = speed; }
 
     private:
         void UpdateVectors();

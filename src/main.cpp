@@ -37,8 +37,8 @@ int main(int argc, char** argv) {
         .applicationVersion = VK_MAKE_VERSION(0, 1, 0)
     };
 
-    Engine engine(desc);
     try {
+        Engine engine(desc);
         engine.Run();
     } catch (const std::exception& e) {
         logger::Get(logger::Channel::Engine).error("{}", e.what());

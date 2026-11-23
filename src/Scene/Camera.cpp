@@ -17,6 +17,13 @@ namespace vaeron::scene {
         return glm::lookAt(position_, position_ + front_, up_);
     }
 
+    glm::mat4 Camera::Projection(float aspect) const {
+        glm::mat4 proj = glm::perspective(glm::radians(fov_), aspect, near_, far_);
+        proj[1][1] *= -1; // y flip
+
+        return proj;
+    }
+
     void Camera::Move(Direction direction, float delta) {
         const glm::vec3 trueUp = glm::vec3(0.0f, 1.0f, 0.0f);
         switch (direction) {
