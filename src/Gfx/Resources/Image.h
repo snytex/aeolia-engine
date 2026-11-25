@@ -18,8 +18,15 @@
 namespace vaeron::gfx {
     class Image {
     public:
-        Image() = default;
-        Image(VkContext& ctx, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage, VkImageAspectFlags aspect);
+        explicit Image(VkContext& ctx);
+        Image(
+            VkContext&         ctx,
+            VkExtent2D         extent,
+            VkFormat           format,
+            VkImageUsageFlags  usage,
+            VkImageAspectFlags aspect,
+            VkImageCreateFlags flags = 0
+        );
         ~Image();
 
         Image(const Image&)            = delete;

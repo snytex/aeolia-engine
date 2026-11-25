@@ -9,6 +9,7 @@
 
 #include <Core/Engine.h>
 
+#include <Gfx/Core/Sync.h>
 #include <Gfx/Resources/Texture.h>
 #include <Gfx/Core/Immediate.h>
 
@@ -103,7 +104,33 @@ namespace vaeron {
         gfx::ImSubmitter imSubmitter(ctx_);
         gfx::Texture     t(ctx_, "/home/snytex/Projects/vaeron-engine/assets/textures/bean.jpg");
 
-        imSubmitter.Submit([&](VkCommandBuffer cmd) { t.Stage(cmd); });
+        imSubmitter.Submit([&](VkCommandBuffer cmd) {
+            gfx::BarrierTransition(
+                VK_PIPELINE_STAGE_2_NONE,
+                VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+                VK_ACCESS_2_NONE,
+                VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                VK_IMAGE_LAYOUT_UNDEFINED,
+                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                VK_IMAGE_ASPECT_COLOR_BIT,
+                t.Image(),
+                cmd
+            );
+
+            t.Stage(cmd);
+
+            gfx::BarrierTransition(
+                VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+                VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+                VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                VK_IMAGE_ASPECT_COLOR_BIT,
+                t.Image(),
+                cmd
+            );
+        });
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();

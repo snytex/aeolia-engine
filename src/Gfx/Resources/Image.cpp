@@ -15,12 +15,15 @@
 #include <utility>
 
 namespace vaeron::gfx {
+    Image::Image(VkContext& ctx) : ctx_(&ctx) {}
+
     Image::Image(
         VkContext&         ctx,
         VkExtent2D         extent,
         VkFormat           format,
         VkImageUsageFlags  usage,
-        VkImageAspectFlags aspect
+        VkImageAspectFlags aspect,
+        VkImageCreateFlags flags
     ) :
         ctx_(&ctx) {
         VkDevice     device    = ctx_->Device();
@@ -38,6 +41,7 @@ namespace vaeron::gfx {
         imageInfo.mipLevels             = 1;
         imageInfo.samples               = VK_SAMPLE_COUNT_1_BIT;
         imageInfo.tiling                = VK_IMAGE_TILING_OPTIMAL;
+        imageInfo.flags                 = flags;
 
         VmaAllocationCreateInfo allocInfo{};
         allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
@@ -64,12 +68,6 @@ namespace vaeron::gfx {
         Destroy();
     }
 
-    // VkContext*    ctx_        = nullptr;
-    // VmaAllocation allocation_ = VK_NULL_HANDLE;
-    // VkImage       image_      = VK_NULL_HANDLE;
-    // VkImageView   imageView_  = VK_NULL_HANDLE;
-    // VkExtent2D    extent_     = {};
-    // VkFormat      format_     = {};
     Image::Image(Image&& o) noexcept :
         ctx_       (std::exchange(o.ctx_, nullptr)),
         allocation_(std::exchange(o.allocation_, VK_NULL_HANDLE)),
@@ -80,28 +78,34 @@ namespace vaeron::gfx {
 
     Image& Image::operator=(Image&& o) noexcept {
         if (this != &o) {
-            ctx_        = (std::exchange(o.ctx_, nullptr));
-            allocation_ = (std::exchange(o.allocation_, VK_NULL_HANDLE));
-            image_      = (std::exchange(o.image_, VK_NULL_HANDLE));
-            imageView_  = (std::exchange(o.imageView_, VK_NULL_HANDLE));
-            extent_     = (std::exchange(o.extent_, {}));
-            format_     = (std::exchange(o.format_, {}));
+            Destroy();
+
+            ctx_        = std::exchange(o.ctx_, nullptr);
+            allocation_ = std::exchange(o.allocation_, VK_NULL_HANDLE);
+            image_      = std::exchange(o.image_, VK_NULL_HANDLE);
+            imageView_  = std::exchange(o.imageView_, VK_NULL_HANDLE);
+            extent_     = std::exchange(o.extent_, {});
+            format_     = std::exchange(o.format_, {});
         }
+
         return *this;
     }
 
     void Image::Destroy() noexcept {
+        if (ctx_ == nullptr)
+            return;
+
         VkDevice     device    = ctx_->Device();
         VmaAllocator allocator = ctx_->Allocator();
-
-        if (image_) {
-            vmaDestroyImage(allocator, image_, allocation_);
-            logger::Get(logger::Channel::Vulkan).debug("Image destroyed");
-        }
 
         if (imageView_) {
             vkDestroyImageView(device, imageView_, nullptr);
             logger::Get(logger::Channel::Vulkan).debug("Image view destroyed");
+        }
+
+        if (image_) {
+            vmaDestroyImage(allocator, image_, allocation_);
+            logger::Get(logger::Channel::Vulkan).debug("Image destroyed");
         }
     }
 } // namespace vaeron::gfx

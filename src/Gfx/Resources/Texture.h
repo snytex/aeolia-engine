@@ -21,12 +21,19 @@ namespace vaeron::gfx {
         int width         = INT32_MAX;
         int height        = INT32_MAX;
         int channelCount_ = INT32_MAX;
+
+        [[nodiscard]] bool Invalid() const noexcept {
+            return width == INT32_MAX && height == INT32_MAX && channelCount_ == INT32_MAX;
+        }
     };
 
     class Texture {
     public:
         Texture(VkContext& ctx, const std::filesystem::path& file);
         ~Texture();
+
+        [[nodiscard]] VkImage     Image() const noexcept { return image_.Handle(); }
+        [[nodiscard]] VkImageView ImageView() const noexcept { return image_.View(); }
 
         void Stage(VkCommandBuffer cmd);
 

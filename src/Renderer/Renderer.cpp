@@ -20,7 +20,7 @@ namespace vaeron::renderer {
             {.binding            = 0,
                 .type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
                 .descriptorCount = 1,
-                .stages          = VK_SHADER_STAGE_VERTEX_BIT},
+                .stages          = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT},
         };
     }
 
@@ -91,7 +91,7 @@ namespace vaeron::renderer {
             VK_CHECK(vkAllocateDescriptorSets(device, &setAllocInfo, &frame.descriptorSet));
 
             frame.camBuffer =
-                gfx::Buffer(*ctx_, sizeof(CameraUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
+                gfx::Buffer(*ctx_, sizeof(CameraBuffer), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
         }
         logger::Get(logger::Channel::Renderer).info("Frames initialized");
     }
@@ -120,13 +120,14 @@ namespace vaeron::renderer {
         vkResetCommandPool(device, frame.commandPool, 0);
 
         // camera
-        CameraUBO cam{};
+        CameraBuffer cam{};
         cam.view     = camera.View();
         cam.proj     = camera.Projection(Aspect());
         cam.viewProj = cam.proj * cam.view;
+        cam.pos      = camera.Position();
 
         gfx::Buffer& camBuffer = frames_.at(frameIndex_).camBuffer;
-        camBuffer.Write(&cam, sizeof(CameraUBO), 0);
+        camBuffer.Write(&cam, sizeof(CameraBuffer), 0);
 
         VkCommandBufferBeginInfo beginInfo{};
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -289,7 +290,7 @@ namespace vaeron::renderer {
             VkDescriptorBufferInfo bufferInfo{};
             bufferInfo.buffer = buffer.Handle();
             bufferInfo.offset = 0;
-            bufferInfo.range  = sizeof(CameraUBO);
+            bufferInfo.range  = sizeof(CameraBuffer);
 
             VkWriteDescriptorSet write{};
             write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -309,8 +310,8 @@ namespace vaeron::renderer {
         VkDescriptorSetLayout setLayout
     ) {
         return {
-            .vertexModule   = registry.Module("Main.vert.spv"),
-            .fragmentModule = registry.Module("Main.frag.spv"),
+            .vertexModule   = registry.Module("Grid.vert.spv"),
+            .fragmentModule = registry.Module("Grid.frag.spv"),
             .colorFormat    = colorFormat,
             .ranges         = {{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)}},
             .setLayouts     = {setLayout}

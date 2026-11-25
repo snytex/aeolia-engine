@@ -121,7 +121,9 @@ include(cmake/CompileShaders.cmake)
 
 add_shaders(vaeron_shaders
   src/Shaders/Main.vert
-  src/Shaders/Main.frag)
+  src/Shaders/Main.frag
+  src/Shaders/Grid.vert
+  src/Shaders/Grid.frag)
 add_dependencies(vaeron vaeron_shaders)
 
 # --- tests ------------------------------------------------------------------
