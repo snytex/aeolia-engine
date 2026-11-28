@@ -16,9 +16,14 @@
 #include <glm/mat4x4.hpp>
 
 namespace vaeron::gfx {
+    struct MeshDesc {
+        std::span<const Vertex>   vertices;
+        std::span<const uint32_t> indices;
+    };
+
     class Mesh {
     public:
-        Mesh(VkContext& ctx, std::span<const Vertex> vertices, std::span<const uint32_t> indices);
+        Mesh(VkContext& ctx, const MeshDesc& desc);
         ~Mesh();
 
         Mesh(const Mesh&)                = default;
@@ -32,9 +37,8 @@ namespace vaeron::gfx {
         void Draw(VkCommandBuffer commandBuffer) const noexcept;
 
     private:
-        VkContext* ctx_ = nullptr;
-        Buffer     vertexBuffer_;
-        Buffer     indexBuffer_;
-        uint32_t   indexCount_ = 0;
+        Buffer   vertexBuffer_;
+        Buffer   indexBuffer_;
+        uint32_t indexCount_ = 0;
     };
 } // namespace vaeron::gfx

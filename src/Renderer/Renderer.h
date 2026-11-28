@@ -64,6 +64,7 @@ namespace vaeron::renderer {
         bool EndFrame();
 
         // --- Shapes -----------------------
+        void DrawGrid();
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);

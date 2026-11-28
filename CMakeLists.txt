@@ -123,7 +123,9 @@ add_shaders(vaeron_shaders
   src/Shaders/Main.vert
   src/Shaders/Main.frag
   src/Shaders/Grid.vert
-  src/Shaders/Grid.frag)
+  src/Shaders/Grid.frag
+  src/Shaders/Mesh.vert
+  src/Shaders/Mesh.frag)
 add_dependencies(vaeron vaeron_shaders)
 
 # --- tests ------------------------------------------------------------------

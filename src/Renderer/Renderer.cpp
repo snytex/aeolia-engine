@@ -265,6 +265,8 @@ namespace vaeron::renderer {
         return true;
     }
 
+    void Renderer::DrawGrid() {}
+
     void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
@@ -310,8 +312,8 @@ namespace vaeron::renderer {
         VkDescriptorSetLayout setLayout
     ) {
         return {
-            .vertexModule   = registry.Module("Grid.vert.spv"),
-            .fragmentModule = registry.Module("Grid.frag.spv"),
+            .vertexModule   = registry.Module("Mesh.vert.spv"),
+            .fragmentModule = registry.Module("Mesh.frag.spv"),
             .colorFormat    = colorFormat,
             .ranges         = {{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)}},
             .setLayouts     = {setLayout}
@@ -329,7 +331,6 @@ namespace vaeron::renderer {
         }
 
         swapchain_.Recreate(extent);
-        depthImage_.window_->ResetResized();
     }
 
     void Renderer::Destroy() {
