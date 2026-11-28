@@ -91,6 +91,8 @@ namespace vaeron::gfx {
         return *this;
     }
 
+    void Image::Recreate(VkExtent2D extent) {}
+
     void Image::Destroy() noexcept {
         if (ctx_ == nullptr)
             return;

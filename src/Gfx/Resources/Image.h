@@ -36,6 +36,7 @@ namespace vaeron::gfx {
 
         [[nodiscard]] VkImage     Handle() const noexcept { return image_; }
         [[nodiscard]] VkImageView View() const noexcept { return imageView_; }
+        void                      Recreate(VkExtent2D extent);
 
     private:
         void Destroy() noexcept;

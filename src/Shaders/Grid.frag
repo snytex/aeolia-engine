@@ -18,6 +18,7 @@ const float THICK_LINE_WIDTH = 1.7;
 const float LINE_WIDTH       = 1.5;
 const float UNIT             = 1.0;
 const float MAX_DISTANCE     = 100.0;
+const float BRIGHTNESS       = 0.05;
 
 layout(location = 0) in vec2 ndc;
 layout(location = 0) out vec4 outColor;
@@ -89,6 +90,6 @@ void main() {
     vec2 dLine = vec2(min(dL, dR));
     vec2 v     = vec2(step(dLine, vec2(w)));
 
-    float res = max(v.x, v.y);
+    float res = max(v.x, v.y) * BRIGHTNESS;
     outColor  = vec4(res, res, res, 1.0);
 }

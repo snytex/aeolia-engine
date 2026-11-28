@@ -329,7 +329,7 @@ namespace vaeron::renderer {
         }
 
         swapchain_.Recreate(extent);
-        window_->ResetResized();
+        depthImage_.window_->ResetResized();
     }
 
     void Renderer::Destroy() {

@@ -58,6 +58,8 @@ namespace vaeron::renderer {
             return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
         }
 
+        static bool Test(core::Window& window, gfx::VkContext& ctx, gfx::Swapchain& swapchain);
+
         bool BeginFrame(scene::Camera& camera);
         bool EndFrame();
 
