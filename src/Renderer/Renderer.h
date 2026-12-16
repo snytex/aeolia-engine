@@ -18,6 +18,7 @@
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Image.h>
+#include <Gfx/Resources/GlobalLayouts.h>
 #include <Renderer/GpuTypes.h>
 #include <Renderer/PipelineSetup.h>
 #include <Scene/Camera.h>
@@ -73,11 +74,6 @@ namespace aeo::renderer {
         void SetCameraBuffer(const gfx::Buffer& buffer);
 
     private:
-        // static gfx::GraphicsPipelineDesc MakePipelineDesc(
-        //     gfx::ShaderRegistry&  registry,
-        //     VkFormat              colorFormat,
-        //     VkDescriptorSetLayout setLayout
-        // );
         void RecreateSwapchain();
         void InitFrames();
         void Destroy();
@@ -86,16 +82,17 @@ namespace aeo::renderer {
         VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
         VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
 
-        core::Window*            window_ = nullptr;
-        gfx::VkContext*          ctx_    = nullptr;
-        gfx::Swapchain           swapchain_;
-        gfx::Image               depthImage_;
-        gfx::DescriptorSetLayout setLayout_;
-        gfx::DescriptorPool      descriptorPool_;
-        gfx::PipelineManager     pipelineManager_;
-        gfx::ImGuiBackend        imgui_;
+        core::Window*        window_ = nullptr;
+        gfx::VkContext*      ctx_    = nullptr;
+        gfx::Swapchain       swapchain_;
+        gfx::Image           depthImage_;
+        gfx::DescriptorPool  descriptorPool_;
+        gfx::PipelineManager pipelineManager_;
+        gfx::ImGuiBackend    imgui_;
 
         renderer::PipelineIDs pipelineIds_;
+
+        gfx::GlobalLayouts layouts_;
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;

@@ -29,6 +29,7 @@ namespace aeo::gfx {
         VkPolygonMode       polygonMode;
         VkCullModeFlags     cullMode;
         VkFrontFace         frontFace;
+        VkCompareOp         compareOp;
         bool                depthTest  = true;
         bool                depthWrite = true;
         bool                alphaBlend = false;
@@ -50,10 +51,8 @@ namespace aeo::gfx {
     private:
         void Destroy() noexcept;
 
-        VkDevice               device_   = VK_NULL_HANDLE;
-        VkPipeline             pipeline_ = VK_NULL_HANDLE;
-        VkPipelineLayout       layout_   = VK_NULL_HANDLE;
-        VkPushConstantRange&   pushConstants_;
-        VkDescriptorSetLayout& setLayout_;
+        VkDevice         device_   = VK_NULL_HANDLE;
+        VkPipeline       pipeline_ = VK_NULL_HANDLE;
+        VkPipelineLayout layout_   = VK_NULL_HANDLE;
     };
 } // namespace aeo::gfx

@@ -29,7 +29,6 @@ namespace aeo::renderer {
             VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
             VK_IMAGE_ASPECT_DEPTH_BIT
         ),
-        setLayout_      (ctx, kFrameBindings),
         descriptorPool_ (ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
         pipelineManager_(ctx.Device(), kMaxFramesInFlight),
         imgui_          (window, ctx, swapchain_) {
@@ -37,16 +36,13 @@ namespace aeo::renderer {
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
 
         // InitPipelineBuffers(kMaxFramesInFlight);
+
+        layouts_.Create(ctx.Device());
+        pipelineManager_.SetSharedLayout(layouts_.pipeline);
+        pipelineIds_ = renderer::CreateAllPipelines(pipelineManager_, registry, swapchain_.Format(), ctx.DepthFormat());
+
         InitFrames();
         SetCameraBuffer(frames_.at(frameIndex_).camBuffer);
-
-        pipelineIds_ = renderer::CreateAllPipelines(
-            pipelineManager_,
-            registry,
-            setLayout_.Handle(),
-            swapchain_.Format(),
-            ctx.DepthFormat()
-        );
     }
 
     Renderer::~Renderer() {
@@ -54,8 +50,7 @@ namespace aeo::renderer {
     }
 
     void Renderer::InitFrames() {
-        VkDevice              device    = ctx_->Device();
-        VkDescriptorSetLayout setLayout = setLayout_.Handle();
+        VkDevice device = ctx_->Device();
 
         for (auto& frame : frames_) {
             VkCommandPoolCreateInfo poolInfo{};
@@ -86,7 +81,7 @@ namespace aeo::renderer {
             setAllocInfo.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
             setAllocInfo.descriptorPool     = descriptorPool_.Handle();
             setAllocInfo.descriptorSetCount = 1;
-            setAllocInfo.pSetLayouts        = &setLayout;
+            setAllocInfo.pSetLayouts        = &layouts_.frame;
 
             VK_CHECK(vkAllocateDescriptorSets(device, &setAllocInfo, &frame.descriptorSet));
 
@@ -266,13 +261,13 @@ namespace aeo::renderer {
     }
 
     void Renderer::DrawGrid() {
-        VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
+        VkCommandBuffer cmd = frames_.at(frameIndex_).commandBuffer;
 
         const gfx::Pipeline& p = pipelineManager_.GetByID(pipelineIds_.grid);
-        pipelineManager_.Bind(commandBuffer, p);
+        pipelineManager_.Bind(cmd, p);
 
         vkCmdBindDescriptorSets(
-            commandBuffer,
+            cmd,
             VK_PIPELINE_BIND_POINT_GRAPHICS,
             p.Layout(),
             0,
@@ -281,9 +276,30 @@ namespace aeo::renderer {
             0,
             nullptr
         );
+        vkCmdDraw(cmd, 3, 1, 0, 0);
     }
 
-    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {}
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
+        VkCommandBuffer cmd = frames_.at(frameIndex_).commandBuffer;
+
+        const gfx::Pipeline& p = pipelineManager_.GetByID(pipelineIds_.mesh);
+        mesh.Bind(cmd);
+
+        pipelineManager_.PushConstants(cmd, p, model, 0);
+        pipelineManager_.Bind(cmd, p);
+
+        vkCmdBindDescriptorSets(
+            cmd,
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            p.Layout(),
+            0,
+            1,
+            &frames_.at(frameIndex_).descriptorSet,
+            0,
+            nullptr
+        );
+        mesh.Draw(cmd);
+    }
 
     void Renderer::SetCameraBuffer(const gfx::Buffer& buffer) {
         for (auto& frame : frames_) {

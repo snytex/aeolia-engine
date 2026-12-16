@@ -91,10 +91,20 @@ namespace aeo::gfx {
         colorBlend.attachmentCount = 1;
         colorBlend.pAttachments    = &blendAttachment;
 
+        VkPipelineDepthStencilStateCreateInfo depth{};
+        depth.sType             = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+        depth.depthCompareOp    = desc.compareOp;
+        depth.depthTestEnable   = desc.depthTest;
+        depth.depthWriteEnable  = desc.depthWrite;
+        depth.minDepthBounds    = 0.0f;
+        depth.maxDepthBounds    = 1.0f;
+        depth.stencilTestEnable = VK_FALSE;
+
         VkPipelineRenderingCreateInfo rendering{};
         rendering.sType                   = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
         rendering.colorAttachmentCount    = 1;
         rendering.pColorAttachmentFormats = desc.colorFormats.data();
+        rendering.depthAttachmentFormat   = desc.depthFormat;
 
         VkGraphicsPipelineCreateInfo pipelineInfo{};
         pipelineInfo.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
@@ -108,30 +118,28 @@ namespace aeo::gfx {
         pipelineInfo.pRasterizationState = &rasterization;
         pipelineInfo.pMultisampleState   = &multisample;
         pipelineInfo.pColorBlendState    = &colorBlend;
+        pipelineInfo.pDepthStencilState  = &depth;
         pipelineInfo.pDynamicState       = &dynamicState;
-        pipelineInfo.layout              = layout;
+        pipelineInfo.layout              = sharedLayout_;
         pipelineInfo.renderPass          = VK_NULL_HANDLE;
 
         VkPipeline pipeline = VK_NULL_HANDLE;
         VK_CHECK(vkCreateGraphicsPipelines(device_, nullptr, 1, &pipelineInfo, nullptr, &pipeline));
 
         const PipelineID next = static_cast<PipelineID>(pipelines_.size() + 1);
-        pipelineInfos_[next]  = pipelineInfo; // move? pipelinesInfos_
-                                              // should own everything
+        pipelineInfos_[next]  = std::move(pipelineInfo); // move? pipelinesInfos_
+                                                         // should own everything
 
-        pipelines_.try_emplace(static_cast<PipelineID>(nextId_), device_, pipeline, layout);
+        pipelines_.try_emplace(static_cast<PipelineID>(nextId_), device_, pipeline, sharedLayout_);
 
         logger::Get(logger::Channel::Renderer).info("Created pipeline {} at: {}", nextId_, fmt::ptr(pipeline));
 
+        ++nextId_;
         return next;
     }
 
     void PipelineManager::Bind(VkCommandBuffer cmd, const Pipeline& pipeline) const {
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline.Handle());
-    }
-
-    void PipelineManager::SetSharedLayout(VkPipelineLayout layout) {
-        sharedLayout_ = layout;
     }
 
     const Pipeline& PipelineManager::GetByID(PipelineID id) const {

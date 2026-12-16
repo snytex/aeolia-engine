@@ -15,6 +15,8 @@
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <vector>
 
+#include <spdlog/spdlog.h>
+
 namespace aeo::renderer {
     namespace {
         constexpr gfx::DescriptorBinding kFrameBindings[] = {
@@ -47,21 +49,18 @@ namespace aeo::renderer {
     ) {
         // Description sequence
         gfx::PipelineDesc _gridDesc;
-        _gridDesc.vertexShader     = registry.Module("Grid.vert.spv");
-        _gridDesc.fragmentShader   = registry.Module("Grid.frag.spv");
-        _gridDesc.vertexBindings   = {{0, sizeof(gfx::Vertex), VK_VERTEX_INPUT_RATE_VERTEX}};
-        _gridDesc.vertexAttributes = {
-            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, 0},
-            {1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(gfx::Vertex, position)},
-            {2, 0, VK_FORMAT_R32G32_SFLOAT, offsetof(gfx::Vertex, uv)},
-            {3, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(gfx::Vertex, color)}
-        };
-        _gridDesc.setLayouts   = {frameSetLayout};
-        _gridDesc.colorFormats = {colorFormat};
-        _gridDesc.depthFormat  = depthFormat;
-        _gridDesc.topology     = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-        _gridDesc.cullMode     = VK_CULL_MODE_NONE;
-        _gridDesc.frontFace    = VK_FRONT_FACE_CLOCKWISE;
+        _gridDesc.vertexShader   = registry.Module("Grid.vert.spv");
+        _gridDesc.fragmentShader = registry.Module("Grid.frag.spv");
+        _gridDesc.colorFormats   = {colorFormat};
+        _gridDesc.depthFormat    = depthFormat;
+        _gridDesc.compareOp      = VK_COMPARE_OP_LESS;
+        _gridDesc.depthWrite     = true;
+        _gridDesc.depthTest      = true;
+        _gridDesc.alphaBlend     = true;
+        _gridDesc.polygonMode    = VK_POLYGON_MODE_FILL;
+        _gridDesc.topology       = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+        _gridDesc.cullMode       = VK_CULL_MODE_NONE;
+        _gridDesc.frontFace      = VK_FRONT_FACE_CLOCKWISE;
 
         gfx::PipelineDesc _meshDesc;
         _meshDesc.vertexShader     = registry.Module("Mesh.vert.spv");
@@ -75,6 +74,10 @@ namespace aeo::renderer {
         };
         _meshDesc.colorFormats = {colorFormat};
         _meshDesc.depthFormat  = depthFormat;
+        _meshDesc.compareOp    = VK_COMPARE_OP_LESS;
+        _meshDesc.depthWrite   = true;
+        _meshDesc.depthTest    = true;
+        _meshDesc.polygonMode  = VK_POLYGON_MODE_FILL;
         _meshDesc.topology     = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
         _meshDesc.cullMode     = VK_CULL_MODE_NONE;
         _meshDesc.frontFace    = VK_FRONT_FACE_CLOCKWISE;

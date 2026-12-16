@@ -31,10 +31,9 @@ namespace aeo::gfx {
         [[nodiscard]] const Pipeline& GetByID(PipelineID id) const;
 
         [[nodiscard]] VkPipelineLayout SharedLayout() const { return sharedLayout_; }
+        void                           SetSharedLayout(VkPipelineLayout layout) { sharedLayout_ = layout; };
 
-        void Bind(VkCommandBuffer cmd, const Pipeline& pipeline) const;
-        void SetSharedLayout(VkPipelineLayout layout);
-
+        void                     Bind(VkCommandBuffer cmd, const Pipeline& pipeline) const;
         PipelineID               Rebuild(PipelineID id);
         std::vector<std::string> RebuildAll();
 

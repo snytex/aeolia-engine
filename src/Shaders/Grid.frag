@@ -65,8 +65,7 @@ void main() {
     // register intersection hit
     vec3 hit;
     if (!IntersectGround(wPos, dir, hit)) {
-        outColor = vec4(0.0, 0.0, 0.0, 1.0);
-        return;
+        discard;
     }
 
     // t = distance along the way
@@ -76,10 +75,8 @@ void main() {
     vec2  r = vec2(mod(hit.x, UNIT), mod(hit.z, UNIT));
     vec2  d = fwidth(hit.xz);
 
-    if (t > MAX_DISTANCE) {
-        outColor = vec4(0.0, 0.0, 0.0, 1.0);
-        return;
-    }
+    if (t > MAX_DISTANCE)
+        discard;
 
     // distance to each line
     vec2 dL = vec2(r) / d;
@@ -92,4 +89,10 @@ void main() {
 
     float res = max(v.x, v.y) * BRIGHTNESS;
     outColor  = vec4(res, res, res, 1.0);
+
+    // world space -> clip space
+    vec4  clipHit = cam.viewProj * vec4(hit, 1.0);
+    float depth   = clipHit.z / clipHit.w;
+
+    gl_FragDepth = depth;
 }

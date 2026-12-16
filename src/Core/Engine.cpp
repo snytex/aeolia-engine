@@ -31,10 +31,12 @@ namespace aeo {
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
         editor::MeshLoader loader;
-        gfx::MeshDesc      quadDesc = loader.LoadFile("/home/snytex/Projects/vaeron-engine/assets/models/quad.obj");
-        gfx::Mesh          quad(ctx_, quadDesc);
-        // gfx::MeshDesc      lucyDesc = loader.LoadFile("/home/snytex/Projects/vaeron-engine/assets/models/lucy.obj");
-        // gfx::Mesh          lucy(ctx_, lucyDesc);
+        // gfx::MeshDesc      quadDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/quad.obj");
+        // gfx::Mesh          quad(ctx_, quadDesc);
+        gfx::MeshDesc lucyDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/lucy.obj");
+        gfx::Mesh     lucy(ctx_, lucyDesc);
+
+        glm::mat4 lucyMat = glm::mat4(1.0f);
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();
@@ -44,7 +46,10 @@ namespace aeo {
 
             if (renderer_.BeginFrame(camera_)) {
                 ImGui::ShowDemoWindow();
+
                 renderer_.DrawGrid();
+                renderer_.DrawMesh(lucy, lucyMat);
+
                 renderer_.EndFrame();
             }
         }
