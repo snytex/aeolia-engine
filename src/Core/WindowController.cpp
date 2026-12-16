@@ -10,9 +10,9 @@
 #include <Core/WindowController.h>
 #include <Core/Input/InputManager.h>
 
-namespace vaeron::core {
+namespace aeo::core {
     void WindowController::Update(GLFWwindow* window, InputManager& input) {
         if (input.IsPressed(core::Action::ToggleFullscreen)) {
         }
     }
-} // namespace vaeron::core
+} // namespace aeo::core

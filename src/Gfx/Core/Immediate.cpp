@@ -10,7 +10,7 @@
 #include <Utils/VulkanCheck.h>
 #include <Gfx/Core/Immediate.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     ImSubmitter::ImSubmitter(VkContext& ctx) : ctx_(ctx) {
         VkDevice device = ctx.Device();
 
@@ -76,4 +76,4 @@ namespace vaeron::gfx {
 
         vkWaitForFences(device, 1, &imFence_, VK_TRUE, UINT64_MAX);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

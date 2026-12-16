@@ -11,7 +11,7 @@
 #include <imgui.h>
 #include <spdlog/spdlog.h>
 
-namespace vaeron::scene {
+namespace aeo::scene {
 
     void CameraController::Update(GLFWwindow* window, core::InputManager& input, Camera& camera, float delta) {
         if (input.IsPressed(core::Action::ToggleCursor))
@@ -47,4 +47,4 @@ namespace vaeron::scene {
         const bool disabled = glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_DISABLED;
         glfwSetInputMode(window, GLFW_CURSOR, disabled ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
     }
-} // namespace vaeron::scene
+} // namespace aeo::scene

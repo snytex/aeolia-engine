@@ -14,7 +14,7 @@
 #include <vector>
 #include <utility>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     Image::Image(VkContext& ctx) : ctx_(&ctx) {}
 
     Image::Image(
@@ -110,4 +110,4 @@ namespace vaeron::gfx {
             logger::Get(logger::Channel::Vulkan).debug("Image destroyed");
         }
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

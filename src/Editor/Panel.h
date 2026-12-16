@@ -11,6 +11,6 @@
 
 #include <Gfx/ImGui/ImGuiBackend.h>
 
-namespace vaeron::editor {
+namespace aeo::editor {
     class Panel {};
-} // namespace vaeron::editor
+} // namespace aeo::editor

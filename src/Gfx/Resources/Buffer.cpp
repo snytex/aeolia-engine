@@ -13,7 +13,7 @@
 #include <Gfx/Resources/Buffer.h>
 #include <cassert>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     Buffer::Buffer(VkContext& ctx, VkDeviceSize allocSize, VkBufferUsageFlags bufferUsage, VmaMemoryUsage memUsage) :
         ctx_ (&ctx),
         size_(allocSize) {
@@ -92,4 +92,4 @@ namespace vaeron::gfx {
         allocation_ = VK_NULL_HANDLE;
         size_       = 0;
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

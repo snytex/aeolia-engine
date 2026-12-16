@@ -11,7 +11,7 @@
 
 #include <volk.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     void BarrierTransition(
         VkPipelineStageFlags2 srcStage,
         VkPipelineStageFlags2 dstStage,

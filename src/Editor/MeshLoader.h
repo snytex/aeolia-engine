@@ -15,7 +15,7 @@
 #include <vector>
 #include <string_view>
 
-namespace vaeron::editor {
+namespace aeo::editor {
 
     class MeshLoader {
     public:
@@ -33,4 +33,4 @@ namespace vaeron::editor {
         std::vector<gfx::Vertex> vertices_;
         std::vector<uint32_t>    indices_;
     };
-} // namespace vaeron::editor
+} // namespace aeo::editor

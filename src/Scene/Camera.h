@@ -11,7 +11,7 @@
 
 #include <Math/GLM.h>
 
-namespace vaeron::scene {
+namespace aeo::scene {
     enum class Direction {
         Forward,
         Backward,
@@ -51,4 +51,4 @@ namespace vaeron::scene {
         float near_        = 0.1f;
         float far_         = 1000.0f;
     };
-} // namespace vaeron::scene
+} // namespace aeo::scene

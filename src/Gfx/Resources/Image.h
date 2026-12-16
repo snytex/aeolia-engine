@@ -15,7 +15,7 @@
 #include <vk_mem_alloc.h>
 #include <volk.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     class Image {
     public:
         explicit Image(VkContext& ctx);
@@ -48,4 +48,4 @@ namespace vaeron::gfx {
         VkExtent2D    extent_     = {};
         VkFormat      format_     = {};
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

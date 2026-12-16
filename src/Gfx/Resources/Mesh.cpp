@@ -12,7 +12,7 @@
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Buffer.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     Mesh::Mesh(VkContext& ctx, const MeshDesc& desc) :
         vertexBuffer_(ctx, desc.vertices.size_bytes(), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO),
         indexBuffer_ (ctx, desc.indices.size_bytes(), VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO),
@@ -36,4 +36,4 @@ namespace vaeron::gfx {
     void Mesh::Draw(VkCommandBuffer commandBuffer) const noexcept {
         vkCmdDrawIndexed(commandBuffer, indexCount_, 1, 0, 0, 0);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

@@ -14,7 +14,7 @@
 #include <filesystem>
 #include <vector>
 
-namespace vaeron::file {
+namespace aeo::file {
     bool     Exists(const std::filesystem::path& path);
     bool     Delete(const std::filesystem::path& path);
     size_t   GetSize(const std::filesystem::path& path);
@@ -34,4 +34,4 @@ namespace vaeron::file {
     );
 
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path);
-} // namespace vaeron::file
+} // namespace aeo::file

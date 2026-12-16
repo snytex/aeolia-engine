@@ -15,7 +15,7 @@
 #include <Gfx/Resources/Vertex.h>
 #include <glm/mat4x4.hpp>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     struct MeshDesc {
         std::span<const Vertex>   vertices;
         std::span<const uint32_t> indices;
@@ -41,4 +41,4 @@ namespace vaeron::gfx {
         Buffer   indexBuffer_;
         uint32_t indexCount_ = 0;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

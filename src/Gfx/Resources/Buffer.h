@@ -13,7 +13,7 @@
 #include <volk.h>
 #include <vk_mem_alloc.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     class Buffer {
     public:
         /*
@@ -55,4 +55,4 @@ namespace vaeron::gfx {
         VkDeviceSize  size_       = 0;
         void*         mapped_     = nullptr;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

@@ -12,13 +12,14 @@
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Presentation/Swapchain.h>
 #include <Gfx/Pipeline/DescriptorManager.h>
-#include <Gfx/Pipeline/Pipeline.h>
+#include <Gfx/Pipeline/PipelineManager.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Gfx/ImGui/ImGuiBackend.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Image.h>
 #include <Renderer/GpuTypes.h>
+#include <Renderer/PipelineSetup.h>
 #include <Scene/Camera.h>
 #include <volk.h>
 #include <Core/Window.h>
@@ -28,7 +29,7 @@
 
 constexpr uint32_t kMaxFramesInFlight = 2;
 
-namespace vaeron::renderer {
+namespace aeo::renderer {
     struct Frame {
         VkCommandPool   commandPool;
         VkCommandBuffer commandBuffer;
@@ -72,11 +73,11 @@ namespace vaeron::renderer {
         void SetCameraBuffer(const gfx::Buffer& buffer);
 
     private:
-        static gfx::GraphicsPipelineDesc MakePipelineDesc(
-            gfx::ShaderRegistry&  registry,
-            VkFormat              colorFormat,
-            VkDescriptorSetLayout setLayout
-        );
+        // static gfx::GraphicsPipelineDesc MakePipelineDesc(
+        //     gfx::ShaderRegistry&  registry,
+        //     VkFormat              colorFormat,
+        //     VkDescriptorSetLayout setLayout
+        // );
         void RecreateSwapchain();
         void InitFrames();
         void Destroy();
@@ -91,10 +92,12 @@ namespace vaeron::renderer {
         gfx::Image               depthImage_;
         gfx::DescriptorSetLayout setLayout_;
         gfx::DescriptorPool      descriptorPool_;
-        gfx::Pipeline            pipeline_;
+        gfx::PipelineManager     pipelineManager_;
         gfx::ImGuiBackend        imgui_;
+
+        renderer::PipelineIDs pipelineIds_;
 
         uint32_t frameIndex_ = 0;
         uint32_t imageIndex_ = 0;
     };
-} // namespace vaeron::renderer
+} // namespace aeo::renderer

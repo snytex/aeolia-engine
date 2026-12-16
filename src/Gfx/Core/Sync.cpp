@@ -9,7 +9,7 @@
 
 #include <Gfx/Core/Sync.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     void BarrierTransition(
         VkPipelineStageFlags2 srcStage,
         VkPipelineStageFlags2 dstStage,
@@ -45,4 +45,4 @@ namespace vaeron::gfx {
 
         vkCmdPipelineBarrier2(commandBuffer, &dependency);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

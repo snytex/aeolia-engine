@@ -20,7 +20,7 @@
 #include <volk.h>
 #include <string>
 
-namespace vaeron {
+namespace aeo {
     struct EngineDesc {
         uint32_t           windowWidth  = 0;
         uint32_t           windowHeight = 0;
@@ -53,4 +53,4 @@ namespace vaeron {
         scene::Camera           camera_;
         scene::CameraController cameraController_;
     };
-} // namespace vaeron
+} // namespace aeo

@@ -14,11 +14,16 @@
 #include <vector>
 #include <unordered_map>
 #include <string>
+#include <limits>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
+    enum class ShaderID : uint32_t {
+    };
+    inline constexpr ShaderID kShaderIDMax = static_cast<ShaderID>(std::numeric_limits<uint32_t>::max());
+
     struct ShaderHandle {
-        uint32_t           id = UINT32_MAX;
-        [[nodiscard]] bool IsValid() const noexcept { return id != UINT32_MAX; }
+        ShaderID           id = kShaderIDMax;
+        [[nodiscard]] bool IsValid() const noexcept { return id != kShaderIDMax; }
     };
 
     class ShaderRegistry {
@@ -31,16 +36,17 @@ namespace vaeron::gfx {
         ShaderRegistry(ShaderRegistry&&) noexcept;
         ShaderRegistry& operator=(ShaderRegistry&&) noexcept;
 
-        [[nodiscard]] VkShaderModule Get(ShaderHandle h) const { return shaders_.at(h.id); }
+        [[nodiscard]] VkShaderModule Get(ShaderHandle h) { return shaders_.at(GetID(h)); }
         [[nodiscard]] size_t         Count() const noexcept { return shaders_.size(); }
         [[nodiscard]] ShaderHandle   Load(const std::filesystem::path& shaderFile);
         [[nodiscard]] VkShaderModule Module(const std::filesystem::path& name) { return Get(Load(name)); }
 
     private:
-        void Destroy() noexcept;
+        uint32_t GetID(ShaderHandle h); // helper for ShaderID -> uint32_t
+        void     Destroy() noexcept;
 
         VkContext*                                    ctx_       = nullptr;
         std::vector<VkShaderModule>                   shaders_   = {};
         std::unordered_map<std::string, ShaderHandle> shaderMap_ = {};
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

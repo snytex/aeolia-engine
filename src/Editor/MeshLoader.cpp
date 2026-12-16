@@ -12,11 +12,10 @@
 #include <Math/GLM.h>
 #include <vector>
 #include <string>
-#include <regex>
 #include <charconv>
 #include <string_view>
 
-namespace vaeron::editor {
+namespace aeo::editor {
     MeshLoader::MeshLoader() {}
     MeshLoader::~MeshLoader() {}
 
@@ -82,8 +81,6 @@ namespace vaeron::editor {
                             glm::vec2(1.0f),
                             glm::vec3(1.0f)}
                     );
-
-                    spdlog::info("Pushed vertices: ({} {} {})", t0, t1, t2);
                 }
             } else if (kind[0] == 'f') {
                 uint32_t i0 = 0, i1 = 0, i2 = 0;
@@ -92,8 +89,6 @@ namespace vaeron::editor {
                     indices_.push_back(i0 - 1);
                     indices_.push_back(i1 - 1);
                     indices_.push_back(i2 - 1);
-
-                    spdlog::info("Pushed indices: ({} {} {})", i0, i1, i2);
                 }
             } else {
                 continue;
@@ -103,4 +98,4 @@ namespace vaeron::editor {
         return gfx::MeshDesc(vertices_, indices_);
     }
 
-} // namespace vaeron::editor
+} // namespace aeo::editor

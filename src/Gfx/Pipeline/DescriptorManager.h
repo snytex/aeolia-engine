@@ -13,7 +13,7 @@
 #include <volk.h>
 #include <span>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     struct DescriptorBinding {
         uint32_t           binding;
         VkDescriptorType   type;
@@ -63,4 +63,4 @@ namespace vaeron::gfx {
         VkContext*       ctx_  = nullptr;
         VkDescriptorPool pool_ = VK_NULL_HANDLE;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

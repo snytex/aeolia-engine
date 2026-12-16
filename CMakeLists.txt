@@ -1,12 +1,13 @@
 cmake_minimum_required(VERSION 4.0)
 
-project(vaeron LANGUAGES CXX VERSION 0.1.0)
+project(aeolia LANGUAGES CXX VERSION 0.1.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(VAERON_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
+set(AEOLIA_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
@@ -80,6 +81,9 @@ add_library(stb_image STATIC third_party/stb/stb_image_impl.cpp)
 target_include_directories(stb_image PUBLIC third_party/stb)
 target_compile_options(stb_image PRIVATE -w)
 
+add_library(inplace_vector INTERFACE)
+target_include_directories(inplace_vector SYSTEM INTERFACE third_party/beman)
+
 # Route the Vulkan backend's calls through volk's function pointers
 target_compile_definitions(imgui PUBLIC 
   IMGUI_IMPL_VULKAN_USE_VOLK)
@@ -91,18 +95,19 @@ FetchContent_Declare(doctest
 FetchContent_MakeAvailable(doctest)
 
 # --- main executable --------------------------------------------------------
-file(GLOB_RECURSE VAERON_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE AEOLIA_SOURCES CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
-add_executable(vaeron ${VAERON_SOURCES})
+add_executable(aeolia ${AEOLIA_SOURCES})
+# add_executable(aeolia "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+target_compile_definitions(aeolia PRIVATE
+    AEOLIA_SHADER_DIR="${AEOLIA_SHADER_OUTPUT_DIR}" GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
 
-target_compile_definitions(vaeron PRIVATE
-    VAERON_SHADER_DIR="${VAERON_SHADER_OUTPUT_DIR}" GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
-
-target_include_directories(vaeron PRIVATE
+target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
-target_link_libraries(vaeron PRIVATE
+target_link_libraries(aeolia PRIVATE
+  inplace_vector
   stb_image
   volk
   imgui
@@ -114,19 +119,19 @@ target_link_libraries(vaeron PRIVATE
   snui::glfw
   snui::vulkan)
 
-target_compile_options(vaeron PRIVATE -Wall -Wextra -Werror=return-type)
+target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type)
 
 # --- shaders ----------------------------------------------------------------
 include(cmake/CompileShaders.cmake)
 
-add_shaders(vaeron_shaders
+add_shaders(aeolia_shaders
   src/Shaders/Main.vert
   src/Shaders/Main.frag
   src/Shaders/Grid.vert
   src/Shaders/Grid.frag
   src/Shaders/Mesh.vert
   src/Shaders/Mesh.frag)
-add_dependencies(vaeron vaeron_shaders)
+add_dependencies(aeolia aeolia_shaders)
 
 # --- tests ------------------------------------------------------------------
 # enable_testing()

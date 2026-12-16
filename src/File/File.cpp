@@ -15,7 +15,7 @@
 #include <fstream>
 #include <algorithm>
 
-namespace vaeron::file {
+namespace aeo::file {
     bool Exists(const std::filesystem::path& path) {
         return std::filesystem::exists(path);
     }
@@ -218,12 +218,12 @@ namespace vaeron::file {
 
         std::ifstream file(path, std::ios::binary | std::ios::ate);
         if (!file)
-            vaeron::logger::Get(vaeron::logger::Channel::Engine)
+            aeo::logger::Get(aeo::logger::Channel::Engine)
                 .error("file::ReadSpirv() failed; shader not found: '{}'", path.string());
 
         const auto size = static_cast<size_t>(file.tellg());
         if (size == 0 || size % 4 != 0)
-            vaeron::logger::Get(vaeron::logger::Channel::Engine)
+            aeo::logger::Get(aeo::logger::Channel::Engine)
                 .error("file::ReadSpirv() failed; Invalid SPIR-V file: '{}'", path.string());
 
         std::vector<uint32_t> code(size / 4);
@@ -232,4 +232,4 @@ namespace vaeron::file {
 
         return code;
     }
-} // namespace vaeron::file
+} // namespace aeo::file

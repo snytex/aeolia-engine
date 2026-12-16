@@ -15,7 +15,7 @@
 #include <utility>
 #include <stdexcept>
 
-namespace vaeron::core {
+namespace aeo::core {
     Window::Window(uint32_t width, uint32_t height, const std::string& title) {
         Init();
         CreateWindow(width, height, title.c_str());
@@ -102,4 +102,4 @@ namespace vaeron::core {
     void Window::ToggleFullscreen() {
         // TODO
     }
-} // namespace vaeron::core
+} // namespace aeo::core

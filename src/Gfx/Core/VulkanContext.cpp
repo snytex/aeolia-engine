@@ -39,11 +39,11 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
 ) {
     switch (severity) {
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
-            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).warn("{}", data->pMessage);
+            aeo::logger::Get(aeo::logger::Channel::Vulkan).warn("{}", data->pMessage);
             break;
 
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
-            vaeron::logger::Get(vaeron::logger::Channel::Vulkan).error("{}", data->pMessage);
+            aeo::logger::Get(aeo::logger::Channel::Vulkan).error("{}", data->pMessage);
             break;
 
         default:
@@ -52,7 +52,7 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
     return VK_FALSE;
 }
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     VkContext::VkContext(const VkContextDesc& desc) :
         applicationName_   (desc.applicationName),
         applicationVersion_(desc.applicationVersion),
@@ -115,7 +115,7 @@ namespace vaeron::gfx {
         applicationInfo.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
         applicationInfo.pApplicationName   = applicationName_.c_str();
         applicationInfo.applicationVersion = applicationVersion_;
-        applicationInfo.pEngineName        = "Vaeron";
+        applicationInfo.pEngineName        = "Aeolia Engine";
         applicationInfo.engineVersion      = VK_MAKE_VERSION(0, 1, 0);
         applicationInfo.apiVersion         = VK_API_VERSION_1_3;
 
@@ -264,7 +264,7 @@ namespace vaeron::gfx {
 
         VkPhysicalDeviceProperties physicalDeviceProperties{};
         vkGetPhysicalDeviceProperties(physicalDevice_, &physicalDeviceProperties);
-        vaeron::logger::Get(logger::Channel::Vulkan).info("Selected GPU: {}", physicalDeviceProperties.deviceName);
+        aeo::logger::Get(logger::Channel::Vulkan).info("Selected GPU: {}", physicalDeviceProperties.deviceName);
     }
 
     void VkContext::CreateDevice() {
@@ -299,7 +299,7 @@ namespace vaeron::gfx {
         deviceCreateInfo.ppEnabledExtensionNames = kDeviceExtensions.data();
 
         VK_CHECK(vkCreateDevice(physicalDevice_, &deviceCreateInfo, nullptr, &device_));
-        vaeron::logger::Get(logger::Channel::Vulkan).info("Device created at: {}", fmt::ptr(device_));
+        aeo::logger::Get(logger::Channel::Vulkan).info("Device created at: {}", fmt::ptr(device_));
         volkLoadDevice(device_);
         vkGetDeviceQueue(device_, families_.graphics, 0, &graphicsQueue_);
         vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
@@ -349,4 +349,4 @@ namespace vaeron::gfx {
             logger::Get(logger::Channel::Vulkan).info("Instance destroyed");
         }
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

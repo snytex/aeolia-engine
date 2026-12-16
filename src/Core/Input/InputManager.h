@@ -15,7 +15,7 @@
 
 struct GLFWwindow;
 
-namespace vaeron::core {
+namespace aeo::core {
 
     class InputManager {
     public:
@@ -52,4 +52,4 @@ namespace vaeron::core {
         std::array<bool, kKeyCount>   current_  = {};
         std::array<bool, kKeyCount>   previous_ = {};
     };
-} // namespace vaeron::core
+} // namespace aeo::core

@@ -11,7 +11,7 @@
 #include <Utils/Logger.h>
 #include <Gfx/ImGui/ImGuiBackend.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     ImGuiBackend::ImGuiBackend(core::Window& window, VkContext& ctx, Swapchain& swapchain) :
         window_   (window.Handle()),
         ctx_      (&ctx),
@@ -85,4 +85,4 @@ namespace vaeron::gfx {
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

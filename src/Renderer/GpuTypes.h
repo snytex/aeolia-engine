@@ -11,7 +11,7 @@
 
 #include <Math/GLM.h>
 
-namespace vaeron::renderer {
+namespace aeo::renderer {
     struct CameraBuffer {
         glm::mat4 view;
         glm::mat4 proj;
@@ -20,4 +20,4 @@ namespace vaeron::renderer {
         float     _pad;
     };
     static_assert(sizeof(CameraBuffer) == 208);
-} // namespace vaeron::renderer
+} // namespace aeo::renderer

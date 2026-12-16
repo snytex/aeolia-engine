@@ -11,7 +11,7 @@
 
 #include <chrono>
 
-namespace vaeron::core {
+namespace aeo::core {
     class Clock {
     public:
         explicit Clock() = default;
@@ -26,4 +26,4 @@ namespace vaeron::core {
     private:
         std::chrono::steady_clock::time_point lastFrame_ = std::chrono::steady_clock::now();
     };
-} // namespace vaeron::core
+} // namespace aeo::core

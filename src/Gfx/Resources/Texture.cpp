@@ -13,7 +13,7 @@
 #include <Gfx/Resources/Texture.h>
 #include <cassert>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     Texture::Texture(VkContext& ctx, const std::filesystem::path& file) : ctx_(&ctx), image_(ctx) {
         if (!file::Exists(file))
             logger::Get(logger::Channel::Engine)
@@ -72,4 +72,4 @@ namespace vaeron::gfx {
 
         vkDestroyBuffer(device, buffer_.Handle(), nullptr);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

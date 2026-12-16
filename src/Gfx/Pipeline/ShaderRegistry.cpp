@@ -12,9 +12,9 @@
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <File/File.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     ShaderRegistry::ShaderRegistry(VkContext& ctx) : ctx_(&ctx) {
-        for (const auto& shaderFile : file::IterateDirectory(VAERON_SHADER_DIR, {"spv"})) {
+        for (const auto& shaderFile : file::IterateDirectory(AEOLIA_SHADER_DIR, {"spv"})) {
             std::ignore = Load(shaderFile.name);
         }
 
@@ -34,7 +34,7 @@ namespace vaeron::gfx {
         if (auto it = shaderMap_.find(name); it != shaderMap_.end())
             return it->second;
 
-        const std::vector<uint32_t> shaderData = file::ReadSpirv(std::filesystem::path(VAERON_SHADER_DIR) / name);
+        const std::vector<uint32_t> shaderData = file::ReadSpirv(std::filesystem::path(AEOLIA_SHADER_DIR) / name);
 
         VkShaderModuleCreateInfo moduleInfo{};
         moduleInfo.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -48,11 +48,15 @@ namespace vaeron::gfx {
         shaders_.push_back(module);
 
         // Map the files' name to the right handle
-        uint32_t     id = static_cast<uint32_t>(shaders_.size() - 1);
+        ShaderID     id = static_cast<ShaderID>(shaders_.size() - 1);
         ShaderHandle handle{id};
         shaderMap_.emplace(name, handle);
 
         return ShaderHandle{id};
+    }
+
+    uint32_t ShaderRegistry::GetID(ShaderHandle h) {
+        return static_cast<uint32_t>(h.id);
     }
 
     void ShaderRegistry::Destroy() noexcept {
@@ -66,4 +70,4 @@ namespace vaeron::gfx {
 
         logger::Get(logger::Channel::ShaderRegistry).info("{} shaders destroyed", shaderCount);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

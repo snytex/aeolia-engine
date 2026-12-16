@@ -11,7 +11,7 @@
 #include <Gfx/Pipeline/DescriptorManager.h>
 #include <vector>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     DescriptorSetLayout::DescriptorSetLayout(VkContext& ctx, std::span<const DescriptorBinding> bindings) : ctx_(&ctx) {
         VkDevice device = ctx_->Device();
 
@@ -67,4 +67,4 @@ namespace vaeron::gfx {
 
         vkDestroyDescriptorPool(device, pool_, nullptr);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

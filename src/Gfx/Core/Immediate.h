@@ -12,7 +12,7 @@
 #include <Gfx/Core/VulkanContext.h>
 #include <functional>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     class ImSubmitter {
     public:
         explicit ImSubmitter(VkContext& ctx);
@@ -31,4 +31,4 @@ namespace vaeron::gfx {
         VkCommandBuffer imCommandBuffer_ = VK_NULL_HANDLE;
         VkFence         imFence_         = VK_NULL_HANDLE;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

@@ -10,7 +10,7 @@
 #include <Scene/Camera.h>
 #include <cmath>
 
-namespace vaeron::scene {
+namespace aeo::scene {
     Camera::Camera() {}
 
     glm::mat4 Camera::View() const {
@@ -72,4 +72,4 @@ namespace vaeron::scene {
         right_ = glm::normalize(glm::cross(front_, glm::vec3(0.0f, 1.0f, 0.0f)));
         up_    = glm::normalize(glm::cross(right_, front_));
     }
-} // namespace vaeron::scene
+} // namespace aeo::scene

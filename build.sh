@@ -20,7 +20,7 @@ case "$BUILD_TYPE" in
         ;;
 esac
 
-cmake -S . -B "$BUILD_DIR" \
+cmake -S . -B "$BUILD_DIR" -G Ninja \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
 
 cmake --build "$BUILD_DIR" -j"$(nproc)"

@@ -11,7 +11,7 @@
 
 struct GLFWwindow;
 
-namespace vaeron::core {
+namespace aeo::core {
     class InputManager;
 
     class WindowController {
@@ -25,4 +25,4 @@ namespace vaeron::core {
 
         void Update(GLFWwindow* window, InputManager& input);
     };
-} // namespace vaeron::core
+} // namespace aeo::core

@@ -9,64 +9,51 @@
 
 #pragma once
 
-#include <spdlog/spdlog.h>
-
-#include <Gfx/Core/VulkanContext.h>
-#include <glm/mat4x4.hpp>
-#include <volk.h>
-#include <cassert>
+#include <Gfx/Pipeline/ShaderRegistry.h>
+#include <filesystem>
 #include <vector>
-#include <span>
+#include <volk.h>
 
-namespace vaeron::gfx {
-    struct GraphicsPipelineDesc {
-        VkShaderModule vertexModule;
-        VkShaderModule fragmentModule;
-        VkFormat       colorFormat;
+namespace aeo::gfx {
+    struct PipelineDesc {
+        VkShaderModule vertexShader;
+        VkShaderModule fragmentShader;
 
-        std::vector<VkPushConstantRange>   ranges;
-        std::vector<VkDescriptorSetLayout> setLayouts;
+        std::vector<VkVertexInputBindingDescription>   vertexBindings;
+        std::vector<VkVertexInputAttributeDescription> vertexAttributes;
+
+        std::vector<VkFormat> colorFormats;
+        VkFormat              depthFormat = VK_FORMAT_UNDEFINED;
+
+        VkPrimitiveTopology topology;
+        VkPolygonMode       polygonMode;
+        VkCullModeFlags     cullMode;
+        VkFrontFace         frontFace;
+        bool                depthTest  = true;
+        bool                depthWrite = true;
+        bool                alphaBlend = false;
     };
 
-    class Pipeline {
-    public:
-        Pipeline(const VkContext& ctx, const GraphicsPipelineDesc& desc);
-        virtual ~Pipeline();
+    struct Pipeline {
+        Pipeline() = default;
+        Pipeline(VkDevice device, VkPipeline pipeline, VkPipelineLayout layout);
+        ~Pipeline();
 
         Pipeline(const Pipeline&)            = delete;
         Pipeline& operator=(const Pipeline&) = delete;
-        Pipeline(Pipeline&& o) noexcept;
-        Pipeline& operator=(Pipeline&& o) noexcept;
+        Pipeline(Pipeline&&) noexcept;
+        Pipeline& operator=(Pipeline&&) noexcept;
 
         [[nodiscard]] VkPipeline       Handle() const noexcept { return pipeline_; }
         [[nodiscard]] VkPipelineLayout Layout() const noexcept { return layout_; }
 
-        template <typename T> void PushConstants(VkCommandBuffer commandBuffer, const T& data, uint32_t offset = 0) {
-            static_assert(std::is_trivially_copyable_v<T>);
-            static_assert(sizeof(T) % 4 == 0);
-
-            const uint32_t dataSize = static_cast<uint32_t>(sizeof(T));
-            const uint32_t end      = offset + dataSize;
-
-            VkShaderStageFlags stageFlags = 0;
-            for (const VkPushConstantRange& r : ranges_) {
-                if (offset < r.offset + r.size && r.offset < end)
-                    stageFlags |= r.stageFlags;
-            }
-            assert(stageFlags != 0 && "No push constant range covers this data");
-
-            vkCmdPushConstants(commandBuffer, layout_, stageFlags, offset, dataSize, &data);
-        }
-
     private:
-        void Create(const GraphicsPipelineDesc& desc);
-        void Destroy();
+        void Destroy() noexcept;
 
-        VkPipeline                         pipeline_   = VK_NULL_HANDLE;
-        VkPipelineLayout                   layout_     = VK_NULL_HANDLE;
-        std::vector<VkPushConstantRange>   ranges_     = {};
-        std::vector<VkDescriptorSetLayout> setLayouts_ = {};
-
-        const VkContext* ctx_ = nullptr;
+        VkDevice               device_   = VK_NULL_HANDLE;
+        VkPipeline             pipeline_ = VK_NULL_HANDLE;
+        VkPipelineLayout       layout_   = VK_NULL_HANDLE;
+        VkPushConstantRange&   pushConstants_;
+        VkDescriptorSetLayout& setLayout_;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

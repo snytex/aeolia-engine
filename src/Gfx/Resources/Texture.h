@@ -16,7 +16,7 @@
 #include <filesystem>
 #include <stb_image.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     struct TextureDesc {
         int width         = INT32_MAX;
         int height        = INT32_MAX;
@@ -45,4 +45,4 @@ namespace vaeron::gfx {
         gfx::Buffer buffer_;
         gfx::Image  image_;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

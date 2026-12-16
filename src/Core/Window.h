@@ -16,7 +16,7 @@
 #include <vector>
 #include <string>
 
-namespace vaeron::core {
+namespace aeo::core {
     class Window;
     class InputManager;
 
@@ -60,4 +60,4 @@ namespace vaeron::core {
         bool          fullscreen_           = false;
         bool          resized_              = false;
     };
-} // namespace vaeron::core
+} // namespace aeo::core

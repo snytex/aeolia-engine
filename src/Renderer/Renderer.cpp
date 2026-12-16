@@ -14,39 +14,39 @@
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 
-namespace vaeron::renderer {
+namespace aeo::renderer {
     namespace {
-        constexpr gfx::DescriptorBinding kFrameBindings[] = {
-            {.binding            = 0,
-                .type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-                .descriptorCount = 1,
-                .stages          = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT},
-        };
+        constexpr VkDescriptorPoolSize kFramePoolSizes[] = {{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, kMaxFramesInFlight}};
     }
-
-    constexpr VkDescriptorPoolSize kFramePoolSizes[] = {
-        {.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, .descriptorCount = kMaxFramesInFlight},
-    };
-
     Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
-        window_        (&window),
-        ctx_           (&ctx),
-        swapchain_     (ctx, {window.FramebufferSize()}),
-        depthImage_    (
+        window_         (&window),
+        ctx_            (&ctx),
+        swapchain_      (ctx, {window.FramebufferSize()}),
+        depthImage_     (
             ctx,
             swapchain_.Extent(),
             ctx.DepthFormat(),
             VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
             VK_IMAGE_ASPECT_DEPTH_BIT
         ),
-        setLayout_     (ctx, kFrameBindings),
-        descriptorPool_(ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
-        pipeline_      (ctx, MakePipelineDesc(registry, swapchain_.Format(), setLayout_.Handle())),
-        imgui_         (window, ctx, swapchain_) {
+        setLayout_      (ctx, kFrameBindings),
+        descriptorPool_ (ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
+        pipelineManager_(ctx.Device(), kMaxFramesInFlight),
+        imgui_          (window, ctx, swapchain_) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
+
+        // InitPipelineBuffers(kMaxFramesInFlight);
         InitFrames();
         SetCameraBuffer(frames_.at(frameIndex_).camBuffer);
+
+        pipelineIds_ = renderer::CreateAllPipelines(
+            pipelineManager_,
+            registry,
+            setLayout_.Handle(),
+            swapchain_.Format(),
+            ctx.DepthFormat()
+        );
     }
 
     Renderer::~Renderer() {
@@ -265,27 +265,25 @@ namespace vaeron::renderer {
         return true;
     }
 
-    void Renderer::DrawGrid() {}
-
-    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
+    void Renderer::DrawGrid() {
         VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
 
-        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
+        const gfx::Pipeline& p = pipelineManager_.GetByID(pipelineIds_.grid);
+        pipelineManager_.Bind(commandBuffer, p);
+
         vkCmdBindDescriptorSets(
             commandBuffer,
             VK_PIPELINE_BIND_POINT_GRAPHICS,
-            pipeline_.Layout(),
+            p.Layout(),
             0,
             1,
             &frames_.at(frameIndex_).descriptorSet,
             0,
             nullptr
         );
-        pipeline_.PushConstants(commandBuffer, model, 0);
-
-        mesh.Bind(commandBuffer);
-        mesh.Draw(commandBuffer);
     }
+
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {}
 
     void Renderer::SetCameraBuffer(const gfx::Buffer& buffer) {
         for (auto& frame : frames_) {
@@ -305,20 +303,6 @@ namespace vaeron::renderer {
             vkUpdateDescriptorSets(ctx_->Device(), 1, &write, 0, nullptr);
         }
     }
-
-    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(
-        gfx::ShaderRegistry&  registry,
-        VkFormat              colorFormat,
-        VkDescriptorSetLayout setLayout
-    ) {
-        return {
-            .vertexModule   = registry.Module("Mesh.vert.spv"),
-            .fragmentModule = registry.Module("Mesh.frag.spv"),
-            .colorFormat    = colorFormat,
-            .ranges         = {{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)}},
-            .setLayouts     = {setLayout}
-        };
-    };
 
     void Renderer::RecreateSwapchain() {
         VkDevice   device = ctx_->Device();
@@ -344,4 +328,4 @@ namespace vaeron::renderer {
             vkDestroyCommandPool(device, frame.commandPool, nullptr);
         }
     }
-} // namespace vaeron::renderer
+} // namespace aeo::renderer

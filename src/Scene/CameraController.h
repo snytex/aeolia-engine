@@ -14,7 +14,7 @@
 
 struct GLFWwindow;
 
-namespace vaeron::scene {
+namespace aeo::scene {
     class CameraController {
     public:
         CameraController() = default;
@@ -27,4 +27,4 @@ namespace vaeron::scene {
         void Update(GLFWwindow* window, core::InputManager& input, Camera& camera, float delta);
         void ToggleCursor(GLFWwindow* window);
     };
-} // namespace vaeron::scene
+} // namespace aeo::scene

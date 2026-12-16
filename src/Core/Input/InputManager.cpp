@@ -13,7 +13,7 @@
 #include <cassert>
 #include <spdlog/spdlog.h>
 
-namespace vaeron::core {
+namespace aeo::core {
     InputManager::InputManager(GLFWwindow* window) : window_(window) {
         bindings_.fill(GLFW_KEY_UNKNOWN);
         for (auto [action, key] : keybindMap)
@@ -64,4 +64,4 @@ namespace vaeron::core {
 
         return pos;
     }
-} // namespace vaeron::core
+} // namespace aeo::core

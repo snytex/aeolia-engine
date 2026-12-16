@@ -15,9 +15,8 @@
 #include <Editor/MeshLoader.h>
 
 #include <spdlog/spdlog.h>
-#include <memory>
 
-namespace vaeron {
+namespace aeo {
     Engine::Engine(const EngineDesc& desc) :
         window_        (desc.windowWidth, desc.windowHeight, desc.applicationName),
         input_         (window_.Handle()),
@@ -30,11 +29,12 @@ namespace vaeron {
     void Engine::Run() {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-        glm::mat4 model(1.0f);
 
         editor::MeshLoader loader;
-        gfx::MeshDesc      meshDesc = loader.LoadFile("/home/snytex/Projects/vaeron-engine/assets/models/lucy.obj");
-        gfx::Mesh          lucy(ctx_, meshDesc);
+        gfx::MeshDesc      quadDesc = loader.LoadFile("/home/snytex/Projects/vaeron-engine/assets/models/quad.obj");
+        gfx::Mesh          quad(ctx_, quadDesc);
+        // gfx::MeshDesc      lucyDesc = loader.LoadFile("/home/snytex/Projects/vaeron-engine/assets/models/lucy.obj");
+        // gfx::Mesh          lucy(ctx_, lucyDesc);
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();
@@ -44,8 +44,7 @@ namespace vaeron {
 
             if (renderer_.BeginFrame(camera_)) {
                 ImGui::ShowDemoWindow();
-                renderer_.DrawMesh(lucy, model);
-                // renderer_.DrawMesh(triangle, model);
+                renderer_.DrawGrid();
                 renderer_.EndFrame();
             }
         }
@@ -67,4 +66,4 @@ namespace vaeron {
 
         vkDeviceWaitIdle(device);
     }
-} // namespace vaeron
+} // namespace aeo
