@@ -12,7 +12,7 @@
 #include <Gfx/Core/VulkanContext.h>
 #include <volk.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     struct SwapchainDesc {
         VkExtent2D       extent;
         VkFormat         preferredFormat      = VK_FORMAT_B8G8R8A8_SRGB;
@@ -65,4 +65,4 @@ namespace vaeron::gfx {
         std::vector<VkImageView> imageViews_;
         bool                     initialCreate_ = true;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

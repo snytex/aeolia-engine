@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     Swapchain::Swapchain(VkContext& ctx, const SwapchainDesc& desc) : ctx_(&ctx), desc_(desc) {
         Create(VK_NULL_HANDLE);
         CreateImageViews();
@@ -258,4 +258,4 @@ namespace vaeron::gfx {
             VK_CHECK(vkCreateImageView(device, &imageViewCreateInfo, nullptr, &imageViews_.at(i)));
         }
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

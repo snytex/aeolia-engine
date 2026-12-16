@@ -16,7 +16,7 @@
 #include <memory>
 #include <array>
 
-namespace vaeron::logger {
+namespace aeo::logger {
     enum class Channel {
         Glfw,
         Engine,
@@ -60,4 +60,4 @@ namespace vaeron::logger {
         spdlog::shutdown();
     }
 
-} // namespace vaeron::logger
+} // namespace aeo::logger

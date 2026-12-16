@@ -8,13 +8,15 @@
  */
 
 #include <Core/Engine.h>
-#include <Gfx/Resources/Mesh.h>
-#include <glm/mat4x4.hpp>
 
-#include <Renderer/GpuTypes.h>
-#include <imgui.h>
+#include <Gfx/Core/Sync.h>
+#include <Gfx/Resources/Texture.h>
+#include <Gfx/Core/Immediate.h>
+#include <Editor/MeshLoader.h>
 
-namespace vaeron {
+#include <spdlog/spdlog.h>
+
+namespace aeo {
     Engine::Engine(const EngineDesc& desc) :
         window_        (desc.windowWidth, desc.windowHeight, desc.applicationName),
         input_         (window_.Handle()),
@@ -24,19 +26,17 @@ namespace vaeron {
 
     Engine::~Engine() {}
 
-    const std::vector<gfx::Vertex> vertices = {
-        {{0.0f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}},
-        {{-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}},
-        {{0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}, {0.0f, 0.0f, 1.0f}},
-    };
-
-    const std::vector<uint32_t> indices = {0, 1, 2};
-
     void Engine::Run() {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-        gfx::Mesh triangle(ctx_, vertices, indices);
-        glm::mat4 model(1.0f);
+
+        editor::MeshLoader loader;
+        // gfx::MeshDesc      quadDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/quad.obj");
+        // gfx::Mesh          quad(ctx_, quadDesc);
+        gfx::MeshDesc lucyDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/lucy.obj");
+        gfx::Mesh     lucy(ctx_, lucyDesc);
+
+        glm::mat4 lucyMat = glm::mat4(1.0f);
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();
@@ -46,7 +46,10 @@ namespace vaeron {
 
             if (renderer_.BeginFrame(camera_)) {
                 ImGui::ShowDemoWindow();
-                renderer_.DrawMesh(triangle, model);
+
+                renderer_.DrawGrid();
+                renderer_.DrawMesh(lucy, lucyMat);
+
                 renderer_.EndFrame();
             }
         }
@@ -68,4 +71,4 @@ namespace vaeron {
 
         vkDeviceWaitIdle(device);
     }
-} // namespace vaeron
+} // namespace aeo

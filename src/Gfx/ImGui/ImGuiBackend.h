@@ -16,7 +16,7 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_vulkan.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     class ImGuiBackend {
     public:
         ImGuiBackend(core::Window& window, VkContext& ctx, Swapchain& swapchain);
@@ -35,4 +35,4 @@ namespace vaeron::gfx {
         VkContext*  ctx_       = nullptr;
         Swapchain*  swapchain_ = nullptr;
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

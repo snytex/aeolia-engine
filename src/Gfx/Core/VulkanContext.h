@@ -16,7 +16,7 @@
 #include <span>
 #include <string>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     struct QueueFamilies {
         static constexpr uint32_t kInvalid = UINT32_MAX;
 
@@ -92,4 +92,4 @@ namespace vaeron::gfx {
         const uint32_t apiVersion_ = VK_API_VERSION_1_3;
     };
 
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

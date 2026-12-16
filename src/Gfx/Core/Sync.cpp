@@ -9,7 +9,7 @@
 
 #include <Gfx/Core/Sync.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     void BarrierTransition(
         VkPipelineStageFlags2 srcStage,
         VkPipelineStageFlags2 dstStage,
@@ -17,6 +17,7 @@ namespace vaeron::gfx {
         VkAccessFlags2        dstAccess,
         VkImageLayout         from,
         VkImageLayout         to,
+        VkImageAspectFlags    aspect,
         VkImage               image,
         VkCommandBuffer       commandBuffer
     ) {
@@ -31,7 +32,7 @@ namespace vaeron::gfx {
         b.dstAccessMask                   = dstAccess;
         b.oldLayout                       = from;
         b.newLayout                       = to;
-        b.subresourceRange.aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT;
+        b.subresourceRange.aspectMask     = aspect;
         b.subresourceRange.baseArrayLayer = 0;
         b.subresourceRange.layerCount     = 1;
         b.subresourceRange.baseMipLevel   = 0;
@@ -44,4 +45,4 @@ namespace vaeron::gfx {
 
         vkCmdPipelineBarrier2(commandBuffer, &dependency);
     }
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

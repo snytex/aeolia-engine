@@ -4,6 +4,8 @@
 - [x] Upload data from cpu (buffers) to gpu (shader)
 - [x] Place all cam stuff into renderer
 - [ ] Textures
+- [x] Grid Shader
+- [ ] FIX: Image extent not getting updated in Renderer; only constructor initializes it
 
 -> Refactor
 

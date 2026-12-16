@@ -11,10 +11,13 @@
 
 #include <Math/GLM.h>
 
-namespace vaeron::renderer {
-    struct CameraUBO {
+namespace aeo::renderer {
+    struct CameraBuffer {
         glm::mat4 view;
         glm::mat4 proj;
         glm::mat4 viewProj;
+        glm::vec3 pos;
+        float     _pad;
     };
-} // namespace vaeron::renderer
+    static_assert(sizeof(CameraBuffer) == 208);
+} // namespace aeo::renderer

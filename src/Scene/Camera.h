@@ -11,7 +11,7 @@
 
 #include <Math/GLM.h>
 
-namespace vaeron::scene {
+namespace aeo::scene {
     enum class Direction {
         Forward,
         Backward,
@@ -25,6 +25,7 @@ namespace vaeron::scene {
     public:
         explicit Camera();
 
+        [[nodiscard]] glm::vec3 Position() const noexcept { return position_; }
         [[nodiscard]] glm::mat4 View() const;
         [[nodiscard]] glm::mat4 Projection(float aspect) const;
         [[nodiscard]] float     Fov() const noexcept { return fov_; }
@@ -37,7 +38,7 @@ namespace vaeron::scene {
     private:
         void UpdateVectors();
 
-        glm::vec3 position_ = {0.0f, 0.0f, 5.0f};
+        glm::vec3 position_ = {0.0f, 5.0f, 5.0f};
         glm::vec3 front_    = {0.0f, 0.0f, -1.0f};
         glm::vec3 right_    = {1.0f, 0.0f, 0.0f};
         glm::vec3 up_       = {0.0f, 1.0f, 0.0f};
@@ -50,4 +51,4 @@ namespace vaeron::scene {
         float near_        = 0.1f;
         float far_         = 1000.0f;
     };
-} // namespace vaeron::scene
+} // namespace aeo::scene

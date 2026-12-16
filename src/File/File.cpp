@@ -12,9 +12,10 @@
 #include <File/FileInfo.h>
 #include <fstream>
 #include <chrono>
+#include <fstream>
 #include <algorithm>
 
-namespace vaeron::file {
+namespace aeo::file {
     bool Exists(const std::filesystem::path& path) {
         return std::filesystem::exists(path);
     }
@@ -42,7 +43,7 @@ namespace vaeron::file {
     bool Rename(const std::filesystem::path& oldPath, const std::filesystem::path& newPath) {
         if (!Exists(oldPath)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::Rename() failed; old path '{}' does not exist", oldPath.string());
+                .error("file::Rename() failed; old Path '{}' does not exist", oldPath.string());
         }
 
         try {
@@ -57,7 +58,7 @@ namespace vaeron::file {
     uint64_t GetLastModifiedTime(const std::filesystem::path& path) {
         if (!Exists(path)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::GetLastModifiedTime() failed; path '{}' does not exist", path.string());
+                .error("file::GetLastModifiedTime() failed; Path '{}' does not exist", path.string());
             return 0;
         }
 
@@ -71,10 +72,63 @@ namespace vaeron::file {
         return 0;
     }
 
+    std::string Read(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine).error("file::Read() failed; Path '{}' does not exist", path.string());
+        }
+
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        if (!file) {
+            logger::Get(logger::Channel::Engine).error("file::Read() failed; Could not load file: '{}'", path.string());
+        }
+
+        const size_t size = file.tellg();
+        file.seekg(0);
+
+        std::vector<char> data;
+        file.read(data.data(), size);
+
+        file.close();
+
+        std::string result;
+        for (const auto& ch : data) {
+            result.push_back(ch);
+        }
+
+        return result;
+    }
+
+    std::vector<std::string> ReadLines(const std::filesystem::path& path) {
+        if (!Exists(path)) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::ReadLines() failed; Path '{}' does not exist", path.string());
+            return {};
+        }
+
+        std::ifstream file(path, std::ios::binary);
+        if (!file) {
+            logger::Get(logger::Channel::Engine)
+                .error("file::ReadLines() failed; Could not load file: '{}'", path.string());
+            return {};
+        }
+
+        std::vector<std::string> result;
+        std::string              line;
+        while (std::getline(file, line)) {
+            if (!line.empty() && line.back() == '\r')
+                line.pop_back();
+
+            // spdlog::info("Pushing line: {}", line);
+            result.push_back(line);
+        }
+
+        return result;
+    }
+
     std::string GetName(const std::filesystem::path& path) {
         if (!Exists(path)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::GetName() failed; path '{}' does not exist", path.string());
+                .error("file::GetName() failed; Path '{}' does not exist", path.string());
         }
 
         auto it = path.string().rfind('/') + 1;
@@ -90,7 +144,7 @@ namespace vaeron::file {
     std::string GetExtension(const std::filesystem::path& path) {
         if (!Exists(path)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::GetExtension() failed; path '{}' does not exist", path.string());
+                .error("file::GetExtension() failed; Path '{}' does not exist", path.string());
         }
 
         auto it = path.string().rfind('.');
@@ -105,7 +159,7 @@ namespace vaeron::file {
     std::filesystem::path GetParentDirectory(const std::filesystem::path& path) {
         if (!Exists(path)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::GetParentDirectory() failed; path '{}' does not exist", path.string());
+                .error("file::GetParentDirectory() failed; Path '{}' does not exist", path.string());
         }
         return path.parent_path();
     }
@@ -122,7 +176,7 @@ namespace vaeron::file {
     std::string RemoveExtension(const std::filesystem::path& path) {
         if (!Exists(path)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::RemoveExtension() failed; path '{}' does not exist", path.string());
+                .error("file::RemoveExtension() failed; Path '{}' does not exist", path.string());
         }
 
         auto it = path.string().rfind('.');
@@ -155,7 +209,7 @@ namespace vaeron::file {
     std::vector<uint32_t> ReadSpirv(const std::filesystem::path& path) {
         if (!Exists(path)) {
             logger::Get(logger::Channel::Engine)
-                .error("file::ReadSpirv() failed; path '{}' does not exist", path.string());
+                .error("file::ReadSpirv() failed; Path '{}' does not exist", path.string());
         }
         std::string fileExt = GetExtension(path);
         if (fileExt != "spv")
@@ -164,12 +218,12 @@ namespace vaeron::file {
 
         std::ifstream file(path, std::ios::binary | std::ios::ate);
         if (!file)
-            vaeron::logger::Get(vaeron::logger::Channel::Engine)
+            aeo::logger::Get(aeo::logger::Channel::Engine)
                 .error("file::ReadSpirv() failed; shader not found: '{}'", path.string());
 
         const auto size = static_cast<size_t>(file.tellg());
         if (size == 0 || size % 4 != 0)
-            vaeron::logger::Get(vaeron::logger::Channel::Engine)
+            aeo::logger::Get(aeo::logger::Channel::Engine)
                 .error("file::ReadSpirv() failed; Invalid SPIR-V file: '{}'", path.string());
 
         std::vector<uint32_t> code(size / 4);
@@ -178,4 +232,4 @@ namespace vaeron::file {
 
         return code;
     }
-} // namespace vaeron::file
+} // namespace aeo::file

@@ -1,0 +1,25 @@
+#version 450
+
+layout(location = 0) in vec3 aPosition;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec2 aTexCoord;
+layout(location = 3) in vec3 aColor;
+
+layout(location = 0) out vec3 vColor;
+
+layout(push_constant) uniform PushConstants {
+    mat4 model;
+} pc;
+
+layout(set = 0, binding = 0) uniform CameraBuffer {
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    vec3  pos;
+    float _pad;
+} cam;
+
+void main() {
+    vColor      = aColor;
+    gl_Position = cam.proj * cam.view * pc.model * vec4(aPosition, 1.0);
+}

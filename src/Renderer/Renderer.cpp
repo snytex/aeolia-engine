@@ -14,30 +14,33 @@
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 
-namespace vaeron::renderer {
+namespace aeo::renderer {
     namespace {
-        constexpr gfx::DescriptorBinding kFrameBindings[] = {
-            {.binding            = 0,
-                .type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-                .descriptorCount = 1,
-                .stages          = VK_SHADER_STAGE_VERTEX_BIT},
-        };
+        constexpr VkDescriptorPoolSize kFramePoolSizes[] = {{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, kMaxFramesInFlight}};
     }
-
-    constexpr VkDescriptorPoolSize kFramePoolSizes[] = {
-        {.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, .descriptorCount = kMaxFramesInFlight},
-    };
-
     Renderer::Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry) :
-        window_        (&window),
-        ctx_           (&ctx),
-        swapchain_     (ctx, {window.FramebufferSize()}),
-        setLayout_     (ctx, kFrameBindings),
-        descriptorPool_(ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
-        pipeline_      (ctx, MakePipelineDesc(registry, swapchain_.Format(), setLayout_.Handle())),
-        imgui_         (window, ctx, swapchain_) {
+        window_         (&window),
+        ctx_            (&ctx),
+        swapchain_      (ctx, {window.FramebufferSize()}),
+        depthImage_     (
+            ctx,
+            swapchain_.Extent(),
+            ctx.DepthFormat(),
+            VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+            VK_IMAGE_ASPECT_DEPTH_BIT
+        ),
+        descriptorPool_ (ctx, {.sizes = kFramePoolSizes, .maxSets = kMaxFramesInFlight}),
+        pipelineManager_(ctx.Device(), kMaxFramesInFlight),
+        imgui_          (window, ctx, swapchain_) {
         VkFormat format = swapchain_.Format();
         logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
+
+        // InitPipelineBuffers(kMaxFramesInFlight);
+
+        layouts_.Create(ctx.Device());
+        pipelineManager_.SetSharedLayout(layouts_.pipeline);
+        pipelineIds_ = renderer::CreateAllPipelines(pipelineManager_, registry, swapchain_.Format(), ctx.DepthFormat());
+
         InitFrames();
         SetCameraBuffer(frames_.at(frameIndex_).camBuffer);
     }
@@ -47,8 +50,7 @@ namespace vaeron::renderer {
     }
 
     void Renderer::InitFrames() {
-        VkDevice              device    = ctx_->Device();
-        VkDescriptorSetLayout setLayout = setLayout_.Handle();
+        VkDevice device = ctx_->Device();
 
         for (auto& frame : frames_) {
             VkCommandPoolCreateInfo poolInfo{};
@@ -79,12 +81,12 @@ namespace vaeron::renderer {
             setAllocInfo.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
             setAllocInfo.descriptorPool     = descriptorPool_.Handle();
             setAllocInfo.descriptorSetCount = 1;
-            setAllocInfo.pSetLayouts        = &setLayout;
+            setAllocInfo.pSetLayouts        = &layouts_.frame;
 
             VK_CHECK(vkAllocateDescriptorSets(device, &setAllocInfo, &frame.descriptorSet));
 
             frame.camBuffer =
-                gfx::Buffer(*ctx_, sizeof(CameraUBO), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
+                gfx::Buffer(*ctx_, sizeof(CameraBuffer), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
         }
         logger::Get(logger::Channel::Renderer).info("Frames initialized");
     }
@@ -113,18 +115,21 @@ namespace vaeron::renderer {
         vkResetCommandPool(device, frame.commandPool, 0);
 
         // camera
-        CameraUBO cam{};
+        CameraBuffer cam{};
         cam.view     = camera.View();
         cam.proj     = camera.Projection(Aspect());
         cam.viewProj = cam.proj * cam.view;
+        cam.pos      = camera.Position();
 
         gfx::Buffer& camBuffer = frames_.at(frameIndex_).camBuffer;
-        camBuffer.Write(&cam, sizeof(CameraUBO), 0);
+        camBuffer.Write(&cam, sizeof(CameraBuffer), 0);
 
         VkCommandBufferBeginInfo beginInfo{};
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
         VK_CHECK(vkBeginCommandBuffer(frame.commandBuffer, &beginInfo));
+
+        // color
         gfx::BarrierTransition(
             VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -132,7 +137,21 @@ namespace vaeron::renderer {
             VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
             VK_IMAGE_LAYOUT_UNDEFINED,
             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+            VK_IMAGE_ASPECT_COLOR_BIT,
             swapchain_.Image(imageIndex_),
+            frame.commandBuffer
+        );
+
+        // depth
+        gfx::BarrierTransition(
+            VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
+            VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+            VK_IMAGE_ASPECT_DEPTH_BIT,
+            depthImage_.Handle(),
             frame.commandBuffer
         );
 
@@ -144,12 +163,22 @@ namespace vaeron::renderer {
         color.loadOp           = VK_ATTACHMENT_LOAD_OP_CLEAR;
         color.storeOp          = VK_ATTACHMENT_STORE_OP_STORE;
 
+        VkRenderingAttachmentInfo depth{};
+        depth.sType                   = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+        depth.imageLayout             = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+        depth.imageView               = depthImage_.View();
+        depth.resolveMode             = VK_RESOLVE_MODE_NONE;
+        depth.loadOp                  = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        depth.storeOp                 = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        depth.clearValue.depthStencil = {1.0f, 0};
+
         VkRenderingInfo rendering{};
         rendering.sType                = VK_STRUCTURE_TYPE_RENDERING_INFO;
         rendering.colorAttachmentCount = 1;
         rendering.pColorAttachments    = &color;
         rendering.renderArea           = {{0, 0}, swapchain_.Extent()};
         rendering.layerCount           = 1;
+        rendering.pDepthAttachment     = &depth;
 
         vkCmdBeginRendering(frame.commandBuffer, &rendering);
 
@@ -179,6 +208,7 @@ namespace vaeron::renderer {
             0,
             VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            VK_IMAGE_ASPECT_COLOR_BIT,
             swapchain_.Image(imageIndex_),
             frame.commandBuffer
         );
@@ -230,24 +260,45 @@ namespace vaeron::renderer {
         return true;
     }
 
-    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
-        VkCommandBuffer commandBuffer = frames_.at(frameIndex_).commandBuffer;
+    void Renderer::DrawGrid() {
+        VkCommandBuffer cmd = frames_.at(frameIndex_).commandBuffer;
 
-        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_.Handle());
+        const gfx::Pipeline& p = pipelineManager_.GetByID(pipelineIds_.grid);
+        pipelineManager_.Bind(cmd, p);
+
         vkCmdBindDescriptorSets(
-            commandBuffer,
+            cmd,
             VK_PIPELINE_BIND_POINT_GRAPHICS,
-            pipeline_.Layout(),
+            p.Layout(),
             0,
             1,
             &frames_.at(frameIndex_).descriptorSet,
             0,
             nullptr
         );
-        pipeline_.PushConstants(commandBuffer, model, 0);
+        vkCmdDraw(cmd, 3, 1, 0, 0);
+    }
 
-        mesh.Bind(commandBuffer);
-        mesh.Draw(commandBuffer);
+    void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
+        VkCommandBuffer cmd = frames_.at(frameIndex_).commandBuffer;
+
+        const gfx::Pipeline& p = pipelineManager_.GetByID(pipelineIds_.mesh);
+        mesh.Bind(cmd);
+
+        pipelineManager_.PushConstants(cmd, p, model, 0);
+        pipelineManager_.Bind(cmd, p);
+
+        vkCmdBindDescriptorSets(
+            cmd,
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            p.Layout(),
+            0,
+            1,
+            &frames_.at(frameIndex_).descriptorSet,
+            0,
+            nullptr
+        );
+        mesh.Draw(cmd);
     }
 
     void Renderer::SetCameraBuffer(const gfx::Buffer& buffer) {
@@ -255,7 +306,7 @@ namespace vaeron::renderer {
             VkDescriptorBufferInfo bufferInfo{};
             bufferInfo.buffer = buffer.Handle();
             bufferInfo.offset = 0;
-            bufferInfo.range  = sizeof(CameraUBO);
+            bufferInfo.range  = sizeof(CameraBuffer);
 
             VkWriteDescriptorSet write{};
             write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -269,20 +320,6 @@ namespace vaeron::renderer {
         }
     }
 
-    gfx::GraphicsPipelineDesc Renderer::MakePipelineDesc(
-        gfx::ShaderRegistry&  registry,
-        VkFormat              colorFormat,
-        VkDescriptorSetLayout setLayout
-    ) {
-        return {
-            .vertexModule   = registry.Module("Main.vert.spv"),
-            .fragmentModule = registry.Module("Main.frag.spv"),
-            .colorFormat    = colorFormat,
-            .ranges         = {{VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4)}},
-            .setLayouts     = {setLayout}
-        };
-    };
-
     void Renderer::RecreateSwapchain() {
         VkDevice   device = ctx_->Device();
         VkExtent2D extent = window_->FramebufferSize();
@@ -294,7 +331,6 @@ namespace vaeron::renderer {
         }
 
         swapchain_.Recreate(extent);
-        window_->ResetResized();
     }
 
     void Renderer::Destroy() {
@@ -308,4 +344,4 @@ namespace vaeron::renderer {
             vkDestroyCommandPool(device, frame.commandPool, nullptr);
         }
     }
-} // namespace vaeron::renderer
+} // namespace aeo::renderer

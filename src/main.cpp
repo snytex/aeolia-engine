@@ -12,20 +12,23 @@
 #include <exception>
 #include <print>
 
-using namespace vaeron;
+using namespace aeo;
 
 constexpr const char kHeaderArt[] = R"(
- █████   █████                                                 
-▒▒███   ▒▒███                                                  
- ▒███    ▒███   ██████    ██████  ████████   ██████  ████████  
- ▒███    ▒███  ▒▒▒▒▒███  ███▒▒███▒▒███▒▒███ ███▒▒███▒▒███▒▒███ 
- ▒▒███   ███    ███████ ▒███████  ▒███ ▒▒▒ ▒███ ▒███ ▒███ ▒███ 
-  ▒▒▒█████▒    ███▒▒███ ▒███▒▒▒   ▒███     ▒███ ▒███ ▒███ ▒███ 
-    ▒▒███     ▒▒████████▒▒██████  █████    ▒▒██████  ████ █████
-     ▒▒▒       ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒  ▒▒▒▒▒      ▒▒▒▒▒▒  ▒▒▒▒ ▒▒▒▒▒ 
+                                 ░██ ░██           
+                                 ░██               
+ ░██████    ░███████   ░███████  ░██ ░██ ░██████   
+      ░██  ░██    ░██ ░██    ░██ ░██ ░██      ░██  
+ ░███████  ░█████████ ░██    ░██ ░██ ░██ ░███████  
+░██   ░██  ░██        ░██    ░██ ░██ ░██░██   ░██  
+ ░█████░██  ░███████   ░███████  ░██ ░██ ░█████░██
+
 )";
 
 int main(int argc, char** argv) {
+    (void)argc;
+    (void)argv;
+
     logger::Init();
 
     std::println("{}", kHeaderArt);
@@ -33,7 +36,7 @@ int main(int argc, char** argv) {
     const EngineDesc desc{
         .windowWidth        = 1920,
         .windowHeight       = 1080,
-        .applicationName    = "Vaeron Sandbox",
+        .applicationName    = "Aeolia Sandbox",
         .applicationVersion = VK_MAKE_VERSION(0, 1, 0)
     };
 

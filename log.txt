@@ -1,0 +1,74 @@
+
+ █████   █████
+▒▒███   ▒▒███
+ ▒███    ▒███   ██████    ██████  ████████   ██████  ████████
+ ▒███    ▒███  ▒▒▒▒▒███  ███▒▒███▒▒███▒▒███ ███▒▒███▒▒███▒▒███
+ ▒▒███   ███    ███████ ▒███████  ▒███ ▒▒▒ ▒███ ▒███ ▒███ ▒███
+  ▒▒▒█████▒    ███▒▒███ ▒███▒▒▒   ▒███     ▒███ ▒███ ▒███ ▒███
+    ▒▒███     ▒▒████████▒▒██████  █████    ▒▒██████  ████ █████
+     ▒▒▒       ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒  ▒▒▒▒▒      ▒▒▒▒▒▒  ▒▒▒▒ ▒▒▒▒▒
+
+[00:30:12] [info] [Glfw] Window created at: 0x5652c53a1730
+[00:30:12] [info] [Vulkan] Instance created at: 0x5652c546c540
+[00:30:12] [info] [Vulkan] Debug messenger created at: 0x10000000001
+[00:30:12] [info] [Glfw] Surface created at: 0x20000000002
+[00:30:12] [info] [Vulkan] 2 GPU(s) found
+[00:30:12] [info] [Vulkan] Selected GPU: AMD Radeon RX 9060 XT (RADV GFX1200)
+[00:30:12] [info] [Vulkan] Device created at: 0x5652c54c5a50
+[00:30:12] [info] [Vulkan] Allocator created at: 0x5652c5434a40
+[00:30:12] [info] [ShaderRegistry] Loaded 4 shader(s)
+[00:30:12] [info] [Vulkan] Swapchain created at: 0x70000000007
+[00:30:12] [warning] [Vulkan] vkCreateGraphicsPipelines(): pCreateInfos[0].pVertexInputState Vertex attribute at location 0 not consumed by vertex shader.
+[00:30:12] [warning] [Vulkan] vkCreateGraphicsPipelines(): pCreateInfos[0].pVertexInputState Vertex attribute at location 1 not consumed by vertex shader.
+[00:30:12] [warning] [Vulkan] vkCreateGraphicsPipelines(): pCreateInfos[0].pVertexInputState Vertex attribute at location 2 not consumed by vertex shader.
+[00:30:12] [warning] [Vulkan] vkCreateGraphicsPipelines(): pCreateInfos[0].pVertexInputState Vertex attribute at location 3 not consumed by vertex shader.
+[00:30:12] [info] [Vulkan] Graphics pipeline created at 0x1a000000001a
+[00:30:12] [info] [Vulkan] Dear ImGui initialized
+[00:30:12] [info] [Renderer] Chosen swapchain format: VK_FORMAT_B8G8R8A8_SRGB
+[00:30:12] [info] [Renderer] Frames initialized
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 -0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 -0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 -0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 -0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 -0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 -0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 -0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 -0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 -0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 -0.5 -0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (0.5 -0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed vertices: (-0.5 -0.5 0.5)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (1 2 3)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (3 4 1)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (5 6 7)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (7 8 5)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (9 10 11)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (11 12 9)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (13 14 15)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (15 16 13)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (17 18 19)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (19 20 17)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (21 22 23)
+[2026-11-29 00:30:12.596] [info] Pushed indices: (23 24 21)
+[00:30:15] [info] [Vulkan] Pipeline destroyed
+[00:30:15] [info] [Vulkan] Pipeline layout destroyed
+[00:30:15] [info] [Vulkan] 4 image view(s) destroyed
+[00:30:15] [info] [Vulkan] Swapchain destroyed
+[00:30:15] [info] [ShaderRegistry] 4 shaders destroyed
+[00:30:15] [info] [Vulkan] Allocator destroyed
+[00:30:15] [info] [Vulkan] Device destroyed
+[00:30:15] [info] [Vulkan] Surface destroyed
+[00:30:15] [info] [Vulkan] Debug messenger destroyed
+[00:30:15] [info] [Vulkan] Instance destroyed

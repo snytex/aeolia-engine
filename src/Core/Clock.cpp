@@ -9,7 +9,7 @@
 
 #include <Core/Clock.h>
 
-namespace vaeron::core {
+namespace aeo::core {
     float Clock::Tick() {
         auto thisFrame = std::chrono::steady_clock::now();
         auto duration  = std::chrono::duration<float>(thisFrame - lastFrame_);
@@ -17,4 +17,4 @@ namespace vaeron::core {
         lastFrame_ = thisFrame;
         return duration.count();
     }
-} // namespace vaeron::core
+} // namespace aeo::core

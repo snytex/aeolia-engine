@@ -15,10 +15,18 @@
 #include <vk_mem_alloc.h>
 #include <volk.h>
 
-namespace vaeron::gfx {
+namespace aeo::gfx {
     class Image {
     public:
-        Image(VkContext& ctx, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage, VkImageAspectFlags aspect);
+        explicit Image(VkContext& ctx);
+        Image(
+            VkContext&         ctx,
+            VkExtent2D         extent,
+            VkFormat           format,
+            VkImageUsageFlags  usage,
+            VkImageAspectFlags aspect,
+            VkImageCreateFlags flags = 0
+        );
         ~Image();
 
         Image(const Image&)            = delete;
@@ -28,6 +36,7 @@ namespace vaeron::gfx {
 
         [[nodiscard]] VkImage     Handle() const noexcept { return image_; }
         [[nodiscard]] VkImageView View() const noexcept { return imageView_; }
+        void                      Recreate(VkExtent2D extent);
 
     private:
         void Destroy() noexcept;
@@ -39,4 +48,4 @@ namespace vaeron::gfx {
         VkExtent2D    extent_     = {};
         VkFormat      format_     = {};
     };
-} // namespace vaeron::gfx
+} // namespace aeo::gfx

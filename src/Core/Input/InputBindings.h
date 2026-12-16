@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <GLFW/glfw3.h>
 
-namespace vaeron::core {
+namespace aeo::core {
     enum class Action {
         // Window
         ToggleFullscreen,
@@ -41,4 +41,4 @@ namespace vaeron::core {
         {Action::ReduceSpeed, GLFW_KEY_LEFT_CONTROL},
         {Action::ToggleCursor, GLFW_KEY_ESCAPE},
     };
-} // namespace vaeron::core
+} // namespace aeo::core
