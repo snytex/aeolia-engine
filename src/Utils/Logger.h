@@ -27,6 +27,7 @@ namespace {
 namespace aeo::logger {
     enum class Channel {
         Window,
+        Discord,
         Engine,
         Renderer,
         Vulkan,
@@ -39,6 +40,7 @@ namespace aeo::logger {
 
     inline constexpr std::array<std::string_view, size_t(Channel::Count)> kNames = {
         "Window",
+        "Discord",
         "Engine",
         "Renderer",
         "Vulkan",
@@ -53,6 +55,7 @@ namespace aeo::logger {
 
         inline std::unordered_map<Channel, std::string_view> colors = {
             {Channel::Window, "\033[38;2;206;170;0m"},
+            {Channel::Discord, "\033[38;2;128;0;128m"},
             {Channel::Engine, "\033[38;2;0;200;206m"},
             {Channel::Renderer, "\033[38;2;81;194;126m"},
             {Channel::Vulkan, "\033[38;2;194;81;81m"},

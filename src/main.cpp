@@ -12,6 +12,8 @@
 #include <exception>
 #include <print>
 
+#include <Services/DiscordPresence.h>
+
 using namespace aeo;
 
 constexpr const char kHeaderArt[] = R"(

@@ -13,8 +13,7 @@
 #include <Gfx/Resources/Texture.h>
 #include <Gfx/Core/Immediate.h>
 #include <Editor/MeshLoader.h>
-
-#include <spdlog/spdlog.h>
+#include <Services/DiscordPresence.h>
 
 namespace aeo {
     Engine::Engine(const EngineDesc& desc) :
@@ -29,6 +28,9 @@ namespace aeo {
     void Engine::Run() {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+        services::DiscordPresence discord(1582895655427506319);
+        discord.SetActivity("Editing a scene", "Idle");
 
         editor::MeshLoader loader;
         gfx::MeshDesc      quadDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/quad.obj");
@@ -45,6 +47,7 @@ namespace aeo {
             float delta = clock_.Tick();
             input_.Update();
             window_.PollEvents();
+            discord.Update();
             cameraController_.Update(window_.Handle(), input_, camera_, delta);
 
             if (renderer_.BeginFrame(camera_)) {

@@ -41,3 +41,5 @@ tests
 *.log
 
 snui/
+
+third_party/discord_social_sdk/

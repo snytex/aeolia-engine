@@ -84,6 +84,15 @@ target_compile_options(stb_image PRIVATE -w)
 add_library(inplace_vector INTERFACE)
 target_include_directories(inplace_vector SYSTEM INTERFACE third_party/beman)
 
+# Discord Social SDK
+set(DISCORD_SDK "${CMAKE_CURRENT_SOURCE_DIR}/third_party/discord_social_sdk")
+
+add_library(discord_sdk SHARED IMPORTED)
+set_target_properties(discord_sdk PROPERTIES
+  IMPORTED_LOCATION "${DISCORD_SDK}/lib/release/libdiscord_partner_sdk.so"
+  INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_SDK}/include"
+)
+
 # Route the Vulkan backend's calls through volk's function pointers
 target_compile_definitions(imgui PUBLIC 
   IMGUI_IMPL_VULKAN_USE_VOLK)
@@ -107,6 +116,7 @@ target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 target_link_libraries(aeolia PRIVATE
+  discord_sdk
   inplace_vector
   stb_image
   volk

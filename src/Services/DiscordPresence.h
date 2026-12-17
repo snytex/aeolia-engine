@@ -9,18 +9,24 @@
 
 #pragma once
 
+#include <cstdint>
+#include <memory>
+#include <string>
+
 namespace aeo::services {
     class DiscordPresence {
     public:
-        DiscordPresence();
+        explicit DiscordPresence(const uint64_t appId);
         ~DiscordPresence();
 
-        DiscordPresence(const DiscordPresence&)                = delete;
-        DiscordPresence& operator=(const DiscordPresence&)     = delete;
-        DiscordPresence(DiscordPresence&&) noexcept            = delete;
-        DiscordPresence& operator=(DiscordPresence&&) noexcept = delete;
+        void SetActivity(const std::string& details, const std::string& state);
+        void Update();
 
     private:
-        void Connect();
+        struct Impl;
+        std::unique_ptr<Impl> impl_;
+
+        const uint64_t appId_ = 0;
+        bool           ready_ = false;
     };
 } // namespace aeo::services
