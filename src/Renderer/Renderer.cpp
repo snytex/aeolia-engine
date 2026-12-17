@@ -351,5 +351,7 @@ namespace aeo::renderer {
             vkDestroyFence(device, frame.inFlight, nullptr);
             vkDestroyCommandPool(device, frame.commandPool, nullptr);
         }
+
+        layouts_.Destroy(device);
     }
 } // namespace aeo::renderer

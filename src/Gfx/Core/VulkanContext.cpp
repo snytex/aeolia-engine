@@ -27,9 +27,7 @@ const std::vector<const char*> kDeviceExtensions = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 };
 
-constexpr static const char* kEnabledLayers[] = {
-    "VK_LAYER_KHRONOS_validation",
-};
+std::vector<const char*> validationLayers;
 
 static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
     VkDebugUtilsMessageSeverityFlagBitsEXT      severity,
@@ -59,9 +57,16 @@ namespace aeo::gfx {
         instanceExtensions_(desc.instanceExtensions) {
         VK_CHECK(volkInitialize());
 
+        bool v = desc.enableValidation;
+
+        if (v) {
+            validationLayers.push_back("VK_LAYER_KHRONOS_validation");
+        }
+        logger::Get(logger::Channel::Vulkan).info("1.3, validation {}", v ? "on" : "off");
+
         CreateInstance();
 
-        if (desc.enableValidation)
+        if (v)
             CreateDebugMessenger();
 
         surface_ = desc.createSurface(instance_);
@@ -125,12 +130,11 @@ namespace aeo::gfx {
         instanceCreateInfo.pApplicationInfo        = &applicationInfo;
         instanceCreateInfo.enabledExtensionCount   = static_cast<uint32_t>(instanceExtensions_.size());
         instanceCreateInfo.ppEnabledExtensionNames = instanceExtensions_.data();
-        instanceCreateInfo.ppEnabledLayerNames     = kEnabledLayers;
-        instanceCreateInfo.enabledLayerCount       = std::size(kEnabledLayers);
+        instanceCreateInfo.ppEnabledLayerNames     = validationLayers.data();
+        instanceCreateInfo.enabledLayerCount       = static_cast<uint32_t>(validationLayers.size());
 
         VK_CHECK(vkCreateInstance(&instanceCreateInfo, nullptr, &instance_));
         logger::Get(logger::Channel::Vulkan).debug("Instance created", fmt::ptr(instance_));
-        logger::Get(logger::Channel::Vulkan).info("1.3, validation {}", "on");
 
         volkLoadInstance(instance_);
     }
@@ -329,26 +333,26 @@ namespace aeo::gfx {
     void VkContext::Destroy() noexcept {
         if (allocator_) {
             vmaDestroyAllocator(allocator_);
-            logger::Get(logger::Channel::Vulkan).info("Allocator destroyed");
+            logger::Get(logger::Channel::Vulkan).debug("Allocator destroyed");
         }
 
         if (device_) {
             vkDestroyDevice(device_, nullptr);
-            logger::Get(logger::Channel::Vulkan).info("Device destroyed");
+            logger::Get(logger::Channel::Vulkan).debug("Device destroyed");
         }
 
         if (surface_) {
             vkDestroySurfaceKHR(instance_, surface_, nullptr);
-            logger::Get(logger::Channel::Vulkan).info("Surface destroyed");
+            logger::Get(logger::Channel::Vulkan).debug("Surface destroyed");
         }
 
         if (debugMessenger_) {
             vkDestroyDebugUtilsMessengerEXT(instance_, debugMessenger_, nullptr);
-            logger::Get(logger::Channel::Vulkan).info("Debug messenger destroyed");
+            logger::Get(logger::Channel::Vulkan).debug("Debug messenger destroyed");
         }
         if (instance_) {
             vkDestroyInstance(instance_, nullptr);
-            logger::Get(logger::Channel::Vulkan).info("Instance destroyed");
+            logger::Get(logger::Channel::Vulkan).debug("Instance destroyed");
         }
     }
 } // namespace aeo::gfx

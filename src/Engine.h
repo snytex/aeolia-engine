@@ -19,6 +19,7 @@
 #include <Scene/CameraController.h>
 #include <volk.h>
 #include <string>
+#include <chrono>
 
 namespace aeo {
     struct EngineDesc {
@@ -44,8 +45,8 @@ namespace aeo {
         static gfx::VkContextDesc MakeContextDesc(const EngineDesc& desc, core::Window& window);
         void                      WaitIdle();
 
-        core::Window            window_;
         core::Clock             clock_;
+        core::Window            window_;
         core::InputManager      input_;
         gfx::VkContext          ctx_;
         gfx::ShaderRegistry     shaderRegistry_;

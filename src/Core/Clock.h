@@ -24,6 +24,7 @@ namespace aeo::core {
         float Tick();
 
     private:
-        std::chrono::steady_clock::time_point lastFrame_ = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point initialFrame_ = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point lastFrame_    = initialFrame_;
     };
 } // namespace aeo::core

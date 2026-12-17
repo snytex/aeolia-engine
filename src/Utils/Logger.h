@@ -83,7 +83,7 @@ namespace aeo::logger {
         std::string_view color = it != detail::colors.end() ? it->second : kLightGrey;
 
         detail::loggers[size_t(channel)]->set_pattern(
-            std::format("[{}%T{}] [%^%l%$] [{}%n\033[0m] %v", kDarkGrey, kWhite, color)
+            std::format("{}%T{} %^%-5l%$ {}%-9n\033[0m %v", kDarkGrey, kWhite, color)
         );
 
         return *detail::loggers[size_t(channel)];

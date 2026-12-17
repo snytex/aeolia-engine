@@ -234,7 +234,6 @@ namespace aeo::gfx {
         for (auto& imageView : imageViews_)
             vkDestroyImageView(device, imageView, nullptr);
 
-        logger::Get(logger::Channel::Vulkan).info("{} image view(s) destroyed", ImageCount());
         imageViews_.clear();
     }
 
@@ -243,7 +242,7 @@ namespace aeo::gfx {
 
         vkDestroySwapchainKHR(device, swapchain_, nullptr);
 
-        logger::Get(logger::Channel::Vulkan).info("Swapchain destroyed");
+        logger::Get(logger::Channel::Vulkan).debug("Swapchain destroyed");
     }
 
     void Swapchain::CreateImageViews() {

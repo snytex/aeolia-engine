@@ -140,5 +140,4 @@ namespace aeo::gfx {
 
         return pipelines_.at(id);
     }
-
 } // namespace aeo::gfx

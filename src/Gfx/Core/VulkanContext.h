@@ -31,12 +31,7 @@ namespace aeo::gfx {
         const uint32_t                          applicationVersion;
         std::vector<const char*>                instanceExtensions;
         std::function<VkSurfaceKHR(VkInstance)> createSurface;
-
-#ifdef NDEBUG
-        bool enableValidation = false;
-#else
-        bool enableValidation = true;
-#endif
+        bool                                    enableValidation = false;
     };
 
     class VkContext {
