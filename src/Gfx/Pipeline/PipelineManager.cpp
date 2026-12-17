@@ -33,24 +33,12 @@ namespace aeo::gfx {
         stages[1].module = desc.fragmentShader;
         stages[1].pName  = "main";
 
-        VkVertexInputBindingDescription binding{};
-        binding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-        binding.stride    = static_cast<uint32_t>(sizeof(Vertex));
-        binding.binding   = 0;
-
-        VkVertexInputAttributeDescription attributes[] = {
-            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, position)},
-            {1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, normal)},
-            {2, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, uv)},
-            {3, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color)},
-        };
-
         VkPipelineVertexInputStateCreateInfo vertexInput{};
         vertexInput.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-        vertexInput.vertexBindingDescriptionCount   = 1;
-        vertexInput.pVertexBindingDescriptions      = &binding;
-        vertexInput.vertexAttributeDescriptionCount = 4;
-        vertexInput.pVertexAttributeDescriptions    = attributes;
+        vertexInput.vertexBindingDescriptionCount   = static_cast<uint32_t>(desc.vertexBindings.size());
+        vertexInput.pVertexBindingDescriptions      = desc.vertexBindings.data();
+        vertexInput.vertexAttributeDescriptionCount = static_cast<uint32_t>(desc.vertexAttributes.size());
+        vertexInput.pVertexAttributeDescriptions    = desc.vertexAttributes.data();
 
         VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
         inputAssembly.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -131,8 +119,6 @@ namespace aeo::gfx {
                                                          // should own everything
 
         pipelines_.try_emplace(static_cast<PipelineID>(nextId_), device_, pipeline, sharedLayout_);
-
-        logger::Get(logger::Channel::Renderer).info("Created pipeline {} at: {}", nextId_, fmt::ptr(pipeline));
 
         ++nextId_;
         return next;

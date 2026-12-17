@@ -103,10 +103,11 @@ namespace aeo::gfx {
     }
 
     void VkContext::CreateInstance() {
-        uint32_t apiVersion = VK_API_VERSION_1_0;
+        constexpr uint32_t kTargetApiVersion = VK_API_VERSION_1_3;
+        uint32_t           apiVersion        = VK_API_VERSION_1_0;
         vkEnumerateInstanceVersion(&apiVersion);
 
-        if (apiVersion < VK_API_VERSION_1_3) {
+        if (apiVersion < kTargetApiVersion) {
             logger::Get(logger::Channel::Vulkan)
                 .error("Vulkan API version 1.3 required, but only version {} was found", apiVersion);
         }
@@ -117,7 +118,7 @@ namespace aeo::gfx {
         applicationInfo.applicationVersion = applicationVersion_;
         applicationInfo.pEngineName        = "Aeolia Engine";
         applicationInfo.engineVersion      = VK_MAKE_VERSION(0, 1, 0);
-        applicationInfo.apiVersion         = VK_API_VERSION_1_3;
+        applicationInfo.apiVersion         = kTargetApiVersion;
 
         VkInstanceCreateInfo instanceCreateInfo{};
         instanceCreateInfo.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -128,7 +129,8 @@ namespace aeo::gfx {
         instanceCreateInfo.enabledLayerCount       = std::size(kEnabledLayers);
 
         VK_CHECK(vkCreateInstance(&instanceCreateInfo, nullptr, &instance_));
-        logger::Get(logger::Channel::Vulkan).info("Instance created at: {}", fmt::ptr(instance_));
+        logger::Get(logger::Channel::Vulkan).debug("Instance created", fmt::ptr(instance_));
+        logger::Get(logger::Channel::Vulkan).info("1.3, validation {}", "on");
 
         volkLoadInstance(instance_);
     }
@@ -145,7 +147,7 @@ namespace aeo::gfx {
         VK_CHECK(
             vkCreateDebugUtilsMessengerEXT(instance_, &debugUtilsMessengerCreateInfoEXT, nullptr, &debugMessenger_)
         );
-        logger::Get(logger::Channel::Vulkan).info("Debug messenger created at: {}", fmt::ptr(debugMessenger_));
+        logger::Get(logger::Channel::Vulkan).debug("Debug messenger created", fmt::ptr(debugMessenger_));
     }
 
     VkFormat VkContext::FindDepthFormat() const {
@@ -237,7 +239,7 @@ namespace aeo::gfx {
     void VkContext::PickPhysicalDevice() {
         uint32_t physicalDeviceCount = 0;
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, nullptr);
-        logger::Get(logger::Channel::Vulkan).info("{} GPU(s) found", physicalDeviceCount);
+        logger::Get(logger::Channel::Vulkan).debug("{} GPU(s) found", physicalDeviceCount);
 
         std::vector<VkPhysicalDevice> physicalDevices(physicalDeviceCount);
         vkEnumeratePhysicalDevices(instance_, &physicalDeviceCount, physicalDevices.data());
@@ -264,7 +266,7 @@ namespace aeo::gfx {
 
         VkPhysicalDeviceProperties physicalDeviceProperties{};
         vkGetPhysicalDeviceProperties(physicalDevice_, &physicalDeviceProperties);
-        aeo::logger::Get(logger::Channel::Vulkan).info("Selected GPU: {}", physicalDeviceProperties.deviceName);
+        aeo::logger::Get(logger::Channel::Vulkan).info("GPU: {}", physicalDeviceProperties.deviceName);
     }
 
     void VkContext::CreateDevice() {
@@ -299,7 +301,7 @@ namespace aeo::gfx {
         deviceCreateInfo.ppEnabledExtensionNames = kDeviceExtensions.data();
 
         VK_CHECK(vkCreateDevice(physicalDevice_, &deviceCreateInfo, nullptr, &device_));
-        aeo::logger::Get(logger::Channel::Vulkan).info("Device created at: {}", fmt::ptr(device_));
+        aeo::logger::Get(logger::Channel::Vulkan).debug("Device created", fmt::ptr(device_));
         volkLoadDevice(device_);
         vkGetDeviceQueue(device_, families_.graphics, 0, &graphicsQueue_);
         vkGetDeviceQueue(device_, families_.present, 0, &presentQueue_);
@@ -319,7 +321,7 @@ namespace aeo::gfx {
         allocatorInfo.pVulkanFunctions = &functions;
 
         VK_CHECK(vmaCreateAllocator(&allocatorInfo, &allocator_));
-        logger::Get(logger::Channel::Vulkan).info("Allocator created at: {}", fmt::ptr(allocator_));
+        logger::Get(logger::Channel::Vulkan).debug("Allocator created", fmt::ptr(allocator_));
     }
 
     void VkContext::InitPipelineCache() {}

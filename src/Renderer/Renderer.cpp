@@ -33,7 +33,6 @@ namespace aeo::renderer {
         pipelineManager_(ctx.Device(), kMaxFramesInFlight),
         imgui_          (window, ctx, swapchain_) {
         VkFormat format = swapchain_.Format();
-        logger::Get(logger::Channel::Renderer).info("Chosen swapchain format: {}", string_VkFormat(format));
 
         // InitPipelineBuffers(kMaxFramesInFlight);
 
@@ -88,7 +87,7 @@ namespace aeo::renderer {
             frame.camBuffer =
                 gfx::Buffer(*ctx_, sizeof(CameraBuffer), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_AUTO);
         }
-        logger::Get(logger::Channel::Renderer).info("Frames initialized");
+        logger::Get(logger::Channel::Renderer).debug("Frames initialized");
     }
 
     bool Renderer::BeginFrame(scene::Camera& camera) {
@@ -299,6 +298,15 @@ namespace aeo::renderer {
             nullptr
         );
         mesh.Draw(cmd);
+    }
+
+    void Renderer::DrawTest() {
+        VkCommandBuffer cmd = frames_.at(frameIndex_).commandBuffer;
+
+        const gfx::Pipeline& p = pipelineManager_.GetByID(pipelineIds_.test);
+        pipelineManager_.Bind(cmd, p);
+
+        vkCmdDraw(cmd, 3, 1, 0, 0);
     }
 
     void Renderer::SetCameraBuffer(const gfx::Buffer& buffer) {

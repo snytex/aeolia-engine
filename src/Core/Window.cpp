@@ -52,9 +52,9 @@ namespace aeo::core {
     void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
         window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
         if (!window_) {
-            logger::Get(logger::Channel::Glfw).error("Couldn't create GLFW window");
+            logger::Get(logger::Channel::Window).error("Couldn't create GLFW window");
         }
-        logger::Get(logger::Channel::Glfw).info("Window created at: {}", fmt::ptr(window_));
+        logger::Get(logger::Channel::Window).info("{}x{}", width, height);
 
         glfwSetWindowUserPointer(window_, &ctx_);
         glfwSetKeyCallback(window_, KeyCallback);
@@ -69,7 +69,7 @@ namespace aeo::core {
         VkSurfaceKHR surface = VK_NULL_HANDLE;
 
         VK_CHECK(glfwCreateWindowSurface(instance, window_, nullptr, &surface));
-        logger::Get(logger::Channel::Glfw).info("Surface created at: {}", fmt::ptr(surface));
+        logger::Get(logger::Channel::Window).debug("Surface created", fmt::ptr(surface));
 
         return surface;
     }

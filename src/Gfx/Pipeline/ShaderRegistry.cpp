@@ -18,7 +18,7 @@ namespace aeo::gfx {
             std::ignore = Load(shaderFile.name);
         }
 
-        logger::Get(logger::Channel::ShaderRegistry).info("Loaded {} shader(s)", shaders_.size());
+        logger::Get(logger::Channel::Shaders).info("{} loaded", shaders_.size());
     }
 
     ShaderRegistry::~ShaderRegistry() {
@@ -44,7 +44,7 @@ namespace aeo::gfx {
         // Create shader module and add it to the vector
         VkShaderModule module{};
         VK_CHECK(vkCreateShaderModule(device, &moduleInfo, nullptr, &module));
-        logger::Get(logger::Channel::ShaderRegistry).debug("Shader loaded: {}", name);
+        logger::Get(logger::Channel::Shaders).debug("Loaded: {}", name);
         shaders_.push_back(module);
 
         // Map the files' name to the right handle
@@ -68,6 +68,6 @@ namespace aeo::gfx {
             vkDestroyShaderModule(device, shaders_.at(i), nullptr);
         }
 
-        logger::Get(logger::Channel::ShaderRegistry).info("{} shaders destroyed", shaderCount);
+        logger::Get(logger::Channel::Shaders).debug("{} shaders destroyed", shaderCount);
     }
 } // namespace aeo::gfx

@@ -65,11 +65,12 @@ namespace aeo::renderer {
         bool BeginFrame(scene::Camera& camera);
         bool EndFrame();
 
-        // --- Shapes -----------------------
+        // --- Drawing -----------------------
         void DrawGrid();
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
+        void DrawTest();
 
         void SetCameraBuffer(const gfx::Buffer& buffer);
 

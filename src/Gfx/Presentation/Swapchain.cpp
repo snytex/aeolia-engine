@@ -7,6 +7,7 @@
  * prohibited.
  */
 
+#include <vulkan/vk_enum_string_helper.h>
 #include <Utils/Logger.h>
 #include <Utils/VulkanCheck.h>
 #include <Gfx/Presentation/Swapchain.h>
@@ -103,7 +104,15 @@ namespace aeo::gfx {
 
         VK_CHECK(vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &swapchain_));
         if (initialCreate_)
-            logger::Get(logger::Channel::Vulkan).info("Swapchain created at: {}", fmt::ptr(swapchain_));
+            logger::Get(logger::Channel::Swapchain)
+                .info(
+                    "{}x{}, {}, {}, {} images",
+                    extent.width,
+                    extent.height,
+                    string_VkPresentModeKHR(presentMode),
+                    string_VkFormat(surfaceFormat.format),
+                    imageCount
+                );
         initialCreate_ = false;
 
         format_ = surfaceFormat.format;

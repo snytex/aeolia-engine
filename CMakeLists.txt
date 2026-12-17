@@ -125,8 +125,8 @@ target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type)
 include(cmake/CompileShaders.cmake)
 
 add_shaders(aeolia_shaders
-  src/Shaders/Main.vert
-  src/Shaders/Main.frag
+  src/Shaders/TriangleTest.vert
+  src/Shaders/TriangleTest.frag
   src/Shaders/Grid.vert
   src/Shaders/Grid.frag
   src/Shaders/Mesh.vert

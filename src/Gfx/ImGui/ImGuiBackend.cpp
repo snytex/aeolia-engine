@@ -60,7 +60,7 @@ namespace aeo::gfx {
         };
 
         ImGui_ImplVulkan_Init(&initInfo);
-        logger::Get(logger::Channel::Vulkan).info("Dear ImGui initialized");
+        logger::Get(logger::Channel::Vulkan).debug("Dear ImGui initialized");
     }
 
     void ImGuiBackend::BeginFrame() {
