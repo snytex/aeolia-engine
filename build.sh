@@ -5,13 +5,13 @@ set -e
 BUILD_TYPE="${1:-Debug}"
 
 case "$BUILD_TYPE" in
-    Debug)
+    -debug)
         BUILD_DIR="build/debug"
         ;;
-    Release)
+    -release)
         BUILD_DIR="build/release"
         ;;
-    RelWithDebInfo)
+    -relWithDebInfo)
         BUILD_DIR="build/relwithdebinfo"
         ;;
     *)

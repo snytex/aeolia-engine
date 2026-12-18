@@ -41,11 +41,13 @@ namespace aeo::gfx {
     private:
         void Destroy() noexcept;
 
-        VkContext*    ctx_        = nullptr;
-        VmaAllocation allocation_ = VK_NULL_HANDLE;
-        VkImage       image_      = VK_NULL_HANDLE;
-        VkImageView   imageView_  = VK_NULL_HANDLE;
-        VkExtent2D    extent_     = {};
-        VkFormat      format_     = {};
+        VkContext*         ctx_        = nullptr;
+        VmaAllocation      allocation_ = VK_NULL_HANDLE;
+        VkImage            image_      = VK_NULL_HANDLE;
+        VkImageView        imageView_  = VK_NULL_HANDLE;
+        VkExtent2D         extent_     = {};
+        VkFormat           format_     = {};
+        VkImageUsageFlags  usage_;
+        VkImageAspectFlags aspect_;
     };
 } // namespace aeo::gfx

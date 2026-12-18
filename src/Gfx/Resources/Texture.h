@@ -29,7 +29,7 @@ namespace aeo::gfx {
 
     class Texture {
     public:
-        Texture(VkContext& ctx, const std::filesystem::path& file);
+        Texture(VkContext& ctx, const std::filesystem::path& file, TextureDesc& desc);
         ~Texture();
 
         [[nodiscard]] VkImage     Image() const noexcept { return image_.Handle(); }

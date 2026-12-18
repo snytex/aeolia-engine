@@ -140,8 +140,10 @@ namespace aeo::renderer {
 
         impl_->imgui.BeginFrame();
 
-        if (impl_->window->WasResized())
+        if (impl_->window->WasResized()) {
             RecreateSwapchain();
+            impl_->depthImage.Recreate(impl_->swapchain.Extent());
+        }
 
         VkSwapchainKHR swapchain = impl_->swapchain.Handle();
         Frame&         frame     = impl_->frames[impl_->frameIndex];

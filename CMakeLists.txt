@@ -8,6 +8,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(AEOLIA_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
+set(AEOLIA_ASSET_OUTPUT_DIR "${CMAKE_BINARY_DIR}/assets")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
@@ -110,7 +111,17 @@ file(GLOB_RECURSE AEOLIA_SOURCES CONFIGURE_DEPENDS
 add_executable(aeolia ${AEOLIA_SOURCES})
 # add_executable(aeolia "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 target_compile_definitions(aeolia PRIVATE
-    AEOLIA_SHADER_DIR="${AEOLIA_SHADER_OUTPUT_DIR}" GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
+    AEOLIA_ASSET_DIR="${AEOLIA_ASSET_OUTPUT_DIR}"
+    AEOLIA_SHADER_DIR="${AEOLIA_SHADER_OUTPUT_DIR}"
+    GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
+
+# --- assets ----------------------------------------------------------------
+add_custom_target(aeolia_assets
+  COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+          "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+          "${AEOLIA_ASSET_OUTPUT_DIR}"
+  COMMENT "Copying assets to ${AEOLIA_ASSET_OUTPUT_DIR}")
+add_dependencies(aeolia aeolia_assets)
 
 target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")

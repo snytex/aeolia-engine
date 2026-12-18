@@ -12,6 +12,8 @@
 #include <exception>
 #include <print>
 
+#include <Gfx/Resources/Texture.h>
+
 #include <Services/DiscordPresence.h>
 
 using namespace aeo;

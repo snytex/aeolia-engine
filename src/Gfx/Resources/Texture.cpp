@@ -14,13 +14,15 @@
 #include <cassert>
 
 namespace aeo::gfx {
-    Texture::Texture(VkContext& ctx, const std::filesystem::path& file) : ctx_(&ctx), image_(ctx) {
+    Texture::Texture(VkContext& ctx, const std::filesystem::path& file, TextureDesc& desc) :
+        ctx_  (&ctx),
+        desc_ (desc),
+        image_(ctx) {
         if (!file::Exists(file))
             logger::Get(logger::Channel::Engine)
                 .error("Texture::Texture() failed; Texture not found: {}", file.string());
 
-        TextureDesc desc = {};
-        stbi_uc*    data = stbi_load(file.c_str(), &desc.width, &desc.height, &desc.channelCount_, 4);
+        stbi_uc* data = stbi_load(file.c_str(), &desc.width, &desc.height, &desc.channelCount_, 4);
         if (desc.Invalid()) {
             logger::Get(logger::Channel::Engine)
                 .error("Texture::Texture() failed; Invalid image file: '{}'", file.string());
@@ -44,7 +46,6 @@ namespace aeo::gfx {
     }
 
     Texture::~Texture() {
-        spdlog::info("Device at: {}", fmt::ptr(ctx_->Device()));
         Destroy();
     }
 
@@ -69,7 +70,6 @@ namespace aeo::gfx {
 
     void Texture::Destroy() noexcept {
         VkDevice device = ctx_->Device();
-
         vkDestroyBuffer(device, buffer_.Handle(), nullptr);
     }
 } // namespace aeo::gfx
