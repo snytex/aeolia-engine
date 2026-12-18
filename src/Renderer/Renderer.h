@@ -27,6 +27,7 @@
 #include <array>
 #include <glm/mat4x4.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <memory>
 
 constexpr uint32_t kMaxFramesInFlight = 2;
 
@@ -51,14 +52,12 @@ namespace aeo::renderer {
         Renderer(Renderer&& o) noexcept;
         Renderer& operator=(Renderer&& o) noexcept;
 
-        [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return commandPool_; }
-        [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return commandBuffer_; }
-        [[nodiscard]] VkSwapchainKHR  Swapchain() const noexcept { return swapchain_.Handle(); }
-        [[nodiscard]] VkExtent2D      Extent() const noexcept { return swapchain_.Extent(); }
-        [[nodiscard]] VkFormat        Format() const noexcept { return swapchain_.Format(); }
-        [[nodiscard]] float           Aspect() const {
-            return static_cast<float>(Extent().width) / static_cast<float>(Extent().height);
-        }
+        [[nodiscard]] VkCommandPool   CommandPool() const noexcept;
+        [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept;
+        [[nodiscard]] VkSwapchainKHR  Swapchain() const noexcept;
+        [[nodiscard]] VkExtent2D      Extent() const noexcept;
+        [[nodiscard]] VkFormat        Format() const noexcept;
+        [[nodiscard]] float           Aspect() const;
 
         static bool Test(core::Window& window, gfx::VkContext& ctx, gfx::Swapchain& swapchain);
 
@@ -72,30 +71,14 @@ namespace aeo::renderer {
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
         void DrawTest();
 
-        void SetCameraBuffer(const gfx::Buffer& buffer);
+        void SetCameraBuffer();
 
     private:
+        struct Impl;
+        std::unique_ptr<Impl> impl_;
+
         void RecreateSwapchain();
         void InitFrames();
         void Destroy();
-
-        std::array<Frame, kMaxFramesInFlight> frames_;
-        VkCommandPool                         commandPool_   = VK_NULL_HANDLE;
-        VkCommandBuffer                       commandBuffer_ = VK_NULL_HANDLE;
-
-        core::Window*        window_ = nullptr;
-        gfx::VkContext*      ctx_    = nullptr;
-        gfx::Swapchain       swapchain_;
-        gfx::Image           depthImage_;
-        gfx::DescriptorPool  descriptorPool_;
-        gfx::PipelineManager pipelineManager_;
-        gfx::ImGuiBackend    imgui_;
-
-        renderer::PipelineIDs pipelineIds_;
-
-        gfx::GlobalLayouts layouts_;
-
-        uint32_t frameIndex_ = 0;
-        uint32_t imageIndex_ = 0;
     };
 } // namespace aeo::renderer

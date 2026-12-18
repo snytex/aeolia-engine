@@ -27,6 +27,5 @@ namespace aeo::services {
         std::unique_ptr<Impl> impl_;
 
         const uint64_t appId_ = 0;
-        bool           ready_ = false;
     };
 } // namespace aeo::services

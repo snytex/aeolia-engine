@@ -18,14 +18,24 @@ namespace aeo::gfx {
             {0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT},
         };
 
+        const VkDescriptorSetLayoutBinding materialBindings[] = {
+            {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT}
+        };
+
         VkDescriptorSetLayoutCreateInfo frameInfo{};
         frameInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
         frameInfo.bindingCount = static_cast<uint32_t>(std::size(frameBindings));
         frameInfo.pBindings    = frameBindings;
 
-        VK_CHECK(vkCreateDescriptorSetLayout(device, &frameInfo, nullptr, &frame));
+        VkDescriptorSetLayoutCreateInfo materialInfo{};
+        materialInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+        materialInfo.bindingCount = 1;
+        materialInfo.pBindings    = materialBindings;
 
-        VkDescriptorSetLayout setLayouts[] = {frame};
+        VK_CHECK(vkCreateDescriptorSetLayout(device, &frameInfo, nullptr, &frame));
+        VK_CHECK(vkCreateDescriptorSetLayout(device, &materialInfo, nullptr, &material));
+
+        VkDescriptorSetLayout setLayouts[] = {frame, material};
 
         VkPushConstantRange pushRange{};
         pushRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
@@ -45,7 +55,10 @@ namespace aeo::gfx {
     void GlobalLayouts::Destroy(VkDevice device) noexcept {
         vkDestroyPipelineLayout(device, pipeline, nullptr);
         vkDestroyDescriptorSetLayout(device, frame, nullptr);
+        vkDestroyDescriptorSetLayout(device, material, nullptr);
+
         pipeline = VK_NULL_HANDLE;
         frame    = VK_NULL_HANDLE;
+        material = VK_NULL_HANDLE;
     }
 } // namespace aeo::gfx
