@@ -14,21 +14,19 @@
 #include <cassert>
 
 namespace aeo::gfx {
-    Texture::Texture(VkContext& ctx, const std::filesystem::path& file, TextureDesc& desc) :
-        ctx_  (&ctx),
-        desc_ (desc),
-        image_(ctx) {
+    Texture::Texture(VkContext& ctx, const std::filesystem::path& file) : ctx_(&ctx), image_(ctx) {
         if (!file::Exists(file))
             logger::Get(logger::Channel::Engine)
                 .error("Texture::Texture() failed; Texture not found: {}", file.string());
 
-        stbi_uc* data = stbi_load(file.c_str(), &desc.width, &desc.height, &desc.channelCount_, 4);
+        TextureDesc desc;
+        stbi_uc*    data = stbi_load(file.c_str(), &desc.width, &desc.height, &desc.channelCount, 4);
         if (desc.Invalid()) {
             logger::Get(logger::Channel::Engine)
                 .error("Texture::Texture() failed; Invalid image file: '{}'", file.string());
         }
 
-        VkDeviceSize size = (desc.width * desc.height) * desc.channelCount_;
+        VkDeviceSize size = (desc.width * desc.height) * desc.channelCount;
 
         buffer_ = gfx::Buffer(ctx, size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VMA_MEMORY_USAGE_AUTO);
         buffer_.Write(data, size, 0);
@@ -43,10 +41,6 @@ namespace aeo::gfx {
             VK_IMAGE_ASPECT_COLOR_BIT
         );
         image_ = std::move(image);
-    }
-
-    Texture::~Texture() {
-        Destroy();
     }
 
     void Texture::Stage(VkCommandBuffer cmd) {
@@ -66,10 +60,5 @@ namespace aeo::gfx {
         vkCmdCopyBufferToImage(cmd, buffer_.Handle(), image_.Handle(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
 
         logger::Get(logger::Channel::Engine).info("{}", fmt::ptr(image_.Handle()));
-    }
-
-    void Texture::Destroy() noexcept {
-        VkDevice device = ctx_->Device();
-        vkDestroyBuffer(device, buffer_.Handle(), nullptr);
     }
 } // namespace aeo::gfx

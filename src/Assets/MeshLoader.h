@@ -27,7 +27,8 @@ namespace aeo::editor {
         MeshLoader(MeshLoader&&) noexcept            = delete;
         MeshLoader& operator=(MeshLoader&&) noexcept = delete;
 
-        [[nodiscard]] gfx::MeshDesc LoadFile(const std::filesystem::path& file);
+        [[nodiscard]] gfx::MeshDesc LoadObj(const std::filesystem::path& file);
+        [[nodiscard]] gfx::MeshDesc LoadGlb(const std::filesystem::path& file);
 
     private:
         std::vector<gfx::Vertex> vertices_;

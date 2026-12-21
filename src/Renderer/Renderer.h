@@ -24,7 +24,6 @@
 #include <Scene/Camera.h>
 #include <volk.h>
 #include <Core/Window.h>
-#include <array>
 #include <glm/mat4x4.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>

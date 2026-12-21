@@ -10,22 +10,13 @@
 #pragma once
 
 #include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Resources/Shader.h>
 #include <filesystem>
 #include <vector>
 #include <unordered_map>
 #include <string>
-#include <limits>
 
 namespace aeo::gfx {
-    enum class ShaderID : uint32_t {
-    };
-    inline constexpr ShaderID kShaderIDMax = static_cast<ShaderID>(std::numeric_limits<uint32_t>::max());
-
-    struct ShaderHandle {
-        ShaderID           id = kShaderIDMax;
-        [[nodiscard]] bool IsValid() const noexcept { return id != kShaderIDMax; }
-    };
-
     class ShaderRegistry {
     public:
         explicit ShaderRegistry(VkContext& ctx);

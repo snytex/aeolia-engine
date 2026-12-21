@@ -29,21 +29,22 @@ namespace aeo {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
+        gfx::Texture t(ctx_, std::filesystem::path(AEOLIA_ASSET_DIR) / "textures/bean.jpg");
+
         services::DiscordPresence discord(1582895655427506319);
         discord.SetActivity("doing absolutely nothing", "placeholder text! im lazy");
 
         editor::MeshLoader loader;
-        gfx::MeshDesc      cubeDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/quad.obj");
-        gfx::Mesh          cube(ctx_, cubeDesc);
-        gfx::MeshDesc      lucyDesc = loader.LoadFile("/home/snytex/Projects/aeolia-engine/assets/models/lucy.obj");
-        gfx::Mesh          lucy(ctx_, lucyDesc);
+        gfx::MeshDesc      carDesc =
+            loader.LoadGlb(std::filesystem::path(AEOLIA_ASSET_DIR) / "models/MultiPrimitiveTest.gltf");
 
-        glm::mat4 lucyMat = glm::mat4(1.0f);
-        glm::mat4 cubeMat = glm::mat4(1.0f);
-
-        lucyMat = glm::translate(lucyMat, glm::vec3(0.0f, 10.0f, 0.0f));
+        gfx::Mesh car(ctx_, carDesc);
 
         logger::Get(logger::Channel::Engine).info("Ready in {:.0f}ms", clock_.Tick() * 1000.0f);
+
+        // model matrices
+        glm::mat4 carMat(1.0f);
+        carMat = glm::translate(carMat, glm::vec3(0.0f, 10.0f, 0.0f));
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();
@@ -54,10 +55,9 @@ namespace aeo {
 
             if (renderer_.BeginFrame(camera_)) {
                 ImGui::ShowDemoWindow();
-                cubeMat = glm::rotate(cubeMat, glm::radians(20.0f * delta), glm::vec3(0.0f, 1.0f, 0.0f));
 
                 renderer_.DrawGrid();
-                renderer_.DrawMesh(lucy, cubeMat);
+                renderer_.DrawMesh(car, carMat);
                 renderer_.EndFrame();
             }
         }

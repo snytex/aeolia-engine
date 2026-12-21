@@ -17,6 +17,6 @@ namespace aeo::gfx {
         glm::vec3 position;
         glm::vec3 normal;
         glm::vec2 uv;
-        glm::vec3 color;
+        glm::vec3 color = glm::vec3(1.0f);
     };
 } // namespace aeo::gfx

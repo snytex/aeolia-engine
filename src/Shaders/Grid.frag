@@ -88,7 +88,11 @@ void main() {
     vec2 v     = vec2(step(dLine, vec2(w)));
 
     float res = max(v.x, v.y) * BRIGHTNESS;
-    outColor  = vec4(res, res, res, 1.0);
+
+    if (res <= EPSILON)
+        discard;
+
+    outColor = vec4(res, res, res, 1.0);
 
     // world space -> clip space
     vec4  clipHit = cam.viewProj * vec4(hit, 1.0);

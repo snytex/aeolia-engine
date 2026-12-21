@@ -18,19 +18,18 @@
 
 namespace aeo::gfx {
     struct TextureDesc {
-        int width         = INT32_MAX;
-        int height        = INT32_MAX;
-        int channelCount_ = INT32_MAX;
+        int width        = INT32_MAX;
+        int height       = INT32_MAX;
+        int channelCount = INT32_MAX;
 
         [[nodiscard]] bool Invalid() const noexcept {
-            return width == INT32_MAX && height == INT32_MAX && channelCount_ == INT32_MAX;
+            return width == INT32_MAX && height == INT32_MAX && channelCount == INT32_MAX;
         }
     };
 
     class Texture {
     public:
-        Texture(VkContext& ctx, const std::filesystem::path& file, TextureDesc& desc);
-        ~Texture();
+        Texture(VkContext& ctx, const std::filesystem::path& file);
 
         [[nodiscard]] VkImage     Image() const noexcept { return image_.Handle(); }
         [[nodiscard]] VkImageView ImageView() const noexcept { return image_.View(); }
@@ -38,8 +37,6 @@ namespace aeo::gfx {
         void Stage(VkCommandBuffer cmd);
 
     private:
-        void Destroy() noexcept;
-
         VkContext*  ctx_ = nullptr;
         TextureDesc desc_;
         gfx::Buffer buffer_;

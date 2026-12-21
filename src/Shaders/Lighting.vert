@@ -1,5 +1,5 @@
 /*
- * @file Main.vert
+ * @file Lighting.vert
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
  * @note This file is part of a proprietary game engine. Unauthorized copying,
@@ -9,22 +9,26 @@
 
 #version 450
 
+layout(location = 0) in vec3 aPosition;
+layout(location = 1) in vec3 aNormal;
+
+layout(location = 0) out vec3 normal;
+
 layout(set = 0, binding = 0) uniform CameraBuffer {
-    mat4 view;
-    mat4 proj;
-    mat4 viewProj;
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    vec3  pos;
+    float _pad;
 } cam;
 
 layout(push_constant) uniform PushConstants {
     mat4 model;
 } pc;
 
-layout(location = 0) in vec3 inPosition;
-layout(location = 3) in vec3 inColor;
-
-layout(location = 0) out vec3 outColor;
-
 void main() {
-    gl_Position = cam.viewProj * pc.model * vec4(inPosition, 1.0);
-    outColor    = inColor;
+    mat4 invViewProj = inverse(cam.viewProj);
+    normal           = invViewProj * normal;
+
+    gl_Position = cam.viewProj * model * aPosition;
 }

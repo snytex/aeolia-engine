@@ -59,6 +59,12 @@ FetchContent_Declare(imgui
   GIT_TAG        v1.92.9)
 FetchContent_MakeAvailable(imgui)
 
+# fastgltf - gltf file loader
+FetchContent_Declare(fastgltf
+  GIT_REPOSITORY https://github.com/spnda/fastgltf.git
+  GIT_TAG        v1.0.2)
+FetchContent_MakeAvailable(fastgltf)
+
 add_subdirectory(snui)
 
 add_library(imgui STATIC
@@ -127,6 +133,7 @@ target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 target_link_libraries(aeolia PRIVATE
+  fastgltf
   discord_sdk
   inplace_vector
   stb_image
