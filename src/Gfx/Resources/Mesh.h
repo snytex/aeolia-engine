@@ -17,8 +17,8 @@
 
 namespace aeo::gfx {
     struct MeshDesc {
-        std::span<const Vertex>   vertices;
-        std::span<const uint32_t> indices;
+        std::vector<Vertex>   vertices;
+        std::vector<uint32_t> indices;
     };
 
     class Mesh {

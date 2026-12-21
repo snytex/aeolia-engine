@@ -12,7 +12,7 @@
 #include <Gfx/Core/Sync.h>
 #include <Gfx/Resources/Texture.h>
 #include <Gfx/Core/Immediate.h>
-#include <Editor/MeshLoader.h>
+#include <Assets/MeshLoader.h>
 #include <Services/DiscordPresence.h>
 
 namespace aeo {

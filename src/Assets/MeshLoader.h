@@ -29,9 +29,5 @@ namespace aeo::editor {
 
         [[nodiscard]] gfx::MeshDesc LoadObj(const std::filesystem::path& file);
         [[nodiscard]] gfx::MeshDesc LoadGlb(const std::filesystem::path& file);
-
-    private:
-        std::vector<gfx::Vertex> vertices_;
-        std::vector<uint32_t>    indices_;
     };
 } // namespace aeo::editor

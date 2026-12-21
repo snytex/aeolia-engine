@@ -8,7 +8,7 @@
  */
 
 #include <Utils/Logger.h>
-#include <Editor/MeshLoader.h>
+#include <Assets/MeshLoader.h>
 #include <Gfx/Resources/Vertex.h>
 #include <Math/GLM.h>
 #include <vector>
@@ -34,6 +34,9 @@ namespace aeo::editor {
                 .error("MeshLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(buffer.error()));
         }
 
+        std::vector<gfx::Vertex> vertices;
+        std::vector<uint32_t>    indices;
+
         fastgltf::Parser  parser;
         fastgltf::Options options = fastgltf::Options::LoadExternalBuffers;
         auto              asset   = parser.loadGltf(buffer.get(), file.parent_path(), options);
@@ -45,7 +48,7 @@ namespace aeo::editor {
 
         for (const auto& mesh : asset->meshes) {
             for (const auto& primitive : mesh.primitives) {
-                size_t size = vertices_.size();
+                size_t size = vertices.size();
 
                 // P O S I T I O N - P A S S
                 {
@@ -61,7 +64,7 @@ namespace aeo::editor {
                         gfx::Vertex v;
                         v.position = pos;
 
-                        vertices_.push_back(v);
+                        vertices.push_back(v);
                     });
                 }
 
@@ -93,7 +96,7 @@ namespace aeo::editor {
                             // - Your name is not 50xo
                             // - Your name is not 50xo
 
-                            vertices_[static_cast<uint32_t>(size) + index].normal = normal;
+                            vertices[static_cast<uint32_t>(size) + index].normal = normal;
                         }
                     );
                 }
@@ -124,13 +127,13 @@ namespace aeo::editor {
                     const auto& accessor = asset->accessors[index];
 
                     fastgltf::iterateAccessor<uint32_t>(*asset, accessor, [&](uint32_t index) {
-                        indices_.push_back(static_cast<uint32_t>(size) + index);
+                        indices.push_back(static_cast<uint32_t>(size) + index);
                     });
                 }
             }
         }
 
-        return gfx::MeshDesc{.vertices = vertices_, .indices = indices_};
+        return gfx::MeshDesc{.vertices = vertices, .indices = indices};
     }
 
 } // namespace aeo::editor
@@ -138,82 +141,3 @@ namespace aeo::editor {
 // redundant code!!!! obj files suck and are losers among all object file
 // formats. i should not let these inside of my codebase ever again. legit just
 // bunch of manual parsing. never doing this ever again
-
-// bool TryParseDouble(std::string_view sv, double& out) {
-//     const auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), out);
-//     return ec == std::errc{} && ptr == sv.data() + sv.size();
-// }
-//
-// bool TryParseUint(std::string_view sv, uint32_t& out) {
-//     const auto             slash  = sv.find('/');
-//     const std::string_view idxStr = (slash == std::string_view::npos) ? sv : sv.substr(0, slash);
-//     const auto [ptr, ec]          = std::from_chars(idxStr.data(), idxStr.data() + idxStr.size(), out);
-//     return ec == std::errc{} && ptr == idxStr.data() + idxStr.size();
-// }
-//
-// bool NextToken(std::string_view& rest, std::string_view& token) {
-//     const auto start = rest.find_first_not_of(" \t\r");
-//     if (start == std::string_view::npos) {
-//         rest = {};
-//         return false;
-//     }
-//     rest.remove_prefix(start);
-//
-//     const auto end = rest.find_first_of(" \t\r");
-//     if (end == std::string_view::npos) {
-//         token = rest;
-//         rest  = {};
-//     } else {
-//         token = rest.substr(0, end);
-//         rest.remove_prefix(end);
-//     }
-//     return true;
-// }
-//
-// gfx::MeshDesc MeshLoader::LoadObj(const std::filesystem::path& file) {
-//     if (!file::Exists(file)) {
-//         logger::Get(logger::Channel::Engine)
-//             .error("MeshLoader::LoadFile() failed; File not found: '{}'", file.string());
-//         return {};
-//     }
-//
-//     std::vector<std::string> source = file::ReadLines(file);
-//
-//     vertices_.clear();
-//     indices_.clear();
-//
-//     for (const std::string& line : source) {
-//         std::string_view rest = line;
-//         std::string_view kind;
-//         if (!NextToken(rest, kind) || kind.size() != 1)
-//             continue;
-//
-//         std::string_view t0, t1, t2;
-//         if (!NextToken(rest, t0) || !NextToken(rest, t1) || !NextToken(rest, t2))
-//             continue;
-//
-//         if (kind[0] == 'v') {
-//             double x = 0.0, y = 0.0, z = 0.0;
-//             if (TryParseDouble(t0, x) && TryParseDouble(t1, y) && TryParseDouble(t2, z)) {
-//                 vertices_.push_back(
-//                     {glm::vec3(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)),
-//                         glm::vec3(1.0f),
-//                         glm::vec2(1.0f),
-//                         glm::vec3(1.0f)}
-//                 );
-//             }
-//         } else if (kind[0] == 'f') {
-//             uint32_t i0 = 0, i1 = 0, i2 = 0;
-//             if (TryParseUint(t0, i0) && TryParseUint(t1, i1) && TryParseUint(t2, i2) && i0 > 0 && i1 > 0
-//                 && i2 > 0) {
-//                 indices_.push_back(i0 - 1);
-//                 indices_.push_back(i1 - 1);
-//                 indices_.push_back(i2 - 1);
-//             }
-//         } else {
-//             continue;
-//         }
-//     }
-//
-//     return gfx::MeshDesc(vertices_, indices_);
-// }
