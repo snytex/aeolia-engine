@@ -16,6 +16,9 @@
 #include <glm/mat4x4.hpp>
 
 namespace aeo::gfx {
+    enum class MeshID : uint32_t {
+    };
+
     struct MeshDesc {
         std::vector<Vertex>   vertices;
         std::vector<uint32_t> indices;
@@ -26,10 +29,10 @@ namespace aeo::gfx {
         Mesh(VkContext& ctx, const MeshDesc& desc);
         ~Mesh();
 
-        Mesh(const Mesh&)                = default;
-        Mesh& operator=(const Mesh&)     = default;
-        Mesh(Mesh&&) noexcept            = default;
-        Mesh& operator=(Mesh&&) noexcept = default;
+        Mesh(const Mesh&)            = default;
+        Mesh& operator=(const Mesh&) = default;
+        Mesh(Mesh&& o) noexcept;
+        Mesh& operator=(Mesh&& o) noexcept = default;
 
         [[nodiscard]] uint32_t IndexCount() const noexcept { return indexCount_; }
 

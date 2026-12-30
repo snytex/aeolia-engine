@@ -12,6 +12,9 @@
 #include <Math/GLM.h>
 
 namespace aeo::scene {
+    enum class CameraID : uint32_t {
+    };
+
     enum class Direction {
         Forward,
         Backward,

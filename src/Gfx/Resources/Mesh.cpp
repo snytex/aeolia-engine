@@ -11,6 +11,7 @@
 #include <Utils/Logger.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Buffer.h>
+#include <utility>
 
 namespace aeo::gfx {
     Mesh::Mesh(VkContext& ctx, const MeshDesc& desc) :
@@ -30,6 +31,11 @@ namespace aeo::gfx {
         vertexBuffer_.Write(desc.vertices.data(), desc.vertices.size() * sizeof(gfx::Vertex), 0);
         indexBuffer_.Write(desc.indices.data(), desc.indices.size() * sizeof(uint32_t), 0);
     }
+
+    Mesh::Mesh(Mesh&& o) noexcept :
+        vertexBuffer_(std::exchange(o.vertexBuffer_, {})),
+        indexBuffer_ (std::exchange(o.indexBuffer_, {})),
+        indexCount_  (std::exchange(o.indexCount_, 0)) {}
 
     Mesh::~Mesh() {}
 

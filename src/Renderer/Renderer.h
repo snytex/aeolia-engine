@@ -21,6 +21,7 @@
 #include <Gfx/Resources/GlobalLayouts.h>
 #include <Renderer/GpuTypes.h>
 #include <Renderer/PipelineSetup.h>
+#include <Scene/Model.h>
 #include <Scene/Camera.h>
 #include <volk.h>
 #include <Core/Window.h>
@@ -68,6 +69,7 @@ namespace aeo::renderer {
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
+        void DrawModel(const scene::Model& model, const glm::mat4& transform);
         void DrawTest();
 
         void SetCameraBuffer();

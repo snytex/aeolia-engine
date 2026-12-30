@@ -9,10 +9,10 @@
 
 #pragma once
 
+#include <Core/Data/IndexedVector.h>
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Resources/Shader.h>
 #include <filesystem>
-#include <vector>
 #include <unordered_map>
 #include <string>
 
@@ -27,17 +27,15 @@ namespace aeo::gfx {
         ShaderRegistry(ShaderRegistry&&) noexcept;
         ShaderRegistry& operator=(ShaderRegistry&&) noexcept;
 
-        [[nodiscard]] VkShaderModule Get(ShaderHandle h) { return shaders_.at(GetID(h)); }
-        [[nodiscard]] size_t         Count() const noexcept { return shaders_.size(); }
+        [[nodiscard]] size_t         Count() const noexcept { return shaders_.Size(); }
         [[nodiscard]] ShaderHandle   Load(const std::filesystem::path& shaderFile);
-        [[nodiscard]] VkShaderModule Module(const std::filesystem::path& name) { return Get(Load(name)); }
+        [[nodiscard]] VkShaderModule Module(const std::filesystem::path& name) { return shaders_[shaderMap_[name].id]; }
 
     private:
-        uint32_t GetID(ShaderHandle h); // helper for ShaderID -> uint32_t
-        void     Destroy() noexcept;
+        void Destroy() noexcept;
 
-        VkContext*                                    ctx_       = nullptr;
-        std::vector<VkShaderModule>                   shaders_   = {};
+        VkContext*                                    ctx_ = nullptr;
+        aeo::IndexedVector<ShaderID, VkShaderModule>  shaders_;
         std::unordered_map<std::string, ShaderHandle> shaderMap_ = {};
     };
 } // namespace aeo::gfx

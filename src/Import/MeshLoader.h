@@ -11,15 +11,13 @@
 
 #include <File/File.h>
 #include <Gfx/Resources/Mesh.h>
+#include <Scene/Model.h>
 #include <filesystem>
-#include <vector>
-#include <string_view>
 
 namespace aeo::editor {
-
     class MeshLoader {
     public:
-        MeshLoader();
+        MeshLoader(gfx::VkContext& ctx);
         ~MeshLoader();
 
         MeshLoader(const MeshLoader&)                = delete;
@@ -28,6 +26,9 @@ namespace aeo::editor {
         MeshLoader& operator=(MeshLoader&&) noexcept = delete;
 
         [[nodiscard]] gfx::MeshDesc LoadObj(const std::filesystem::path& file);
-        [[nodiscard]] gfx::MeshDesc LoadGlb(const std::filesystem::path& file);
+        [[nodiscard]] scene::Model  Load(const std::filesystem::path& file);
+
+    private:
+        gfx::VkContext* ctx_ = nullptr;
     };
 } // namespace aeo::editor

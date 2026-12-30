@@ -61,7 +61,7 @@ namespace aeo::gfx {
         buffer_    (std::exchange(o.buffer_, VK_NULL_HANDLE)),
         allocation_(std::exchange(o.allocation_, VK_NULL_HANDLE)),
         size_      (std::exchange(o.size_, 0)),
-        mapped_    (std::exchange(o.mapped_, VK_NULL_HANDLE)) {}
+        mapped_    (std::exchange(o.mapped_, nullptr)) {}
 
     Buffer& Buffer::operator=(Buffer&& o) noexcept {
         if (this != &o) {

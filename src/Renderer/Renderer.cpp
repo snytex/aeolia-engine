@@ -7,6 +7,7 @@
  * prohibited.
  */
 
+#include <Core/Data/Format.h>
 #include <Renderer/Renderer.h>
 #include <Utils/VulkanCheck.h>
 #include <Utils/Logger.h>
@@ -353,6 +354,19 @@ namespace aeo::renderer {
             nullptr
         );
         mesh.Draw(cmd);
+    }
+
+    void Renderer::DrawModel(const scene::Model& model, const glm::mat4& transform) {
+        if (model.meshes.Empty()) {
+            return;
+        }
+
+        for (const auto& node : model.nodes) {
+            if (!node.meshID.has_value())
+                continue;
+
+            DrawMesh(model.meshes[node.meshID.value()], transform * node.worldMatrix);
+        }
     }
 
     void Renderer::DrawTest() {

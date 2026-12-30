@@ -8,11 +8,10 @@
  */
 
 #include <Engine.h>
-
 #include <Gfx/Core/Sync.h>
 #include <Gfx/Resources/Texture.h>
 #include <Gfx/Core/Immediate.h>
-#include <Assets/MeshLoader.h>
+#include <Import/MeshLoader.h>
 #include <Services/DiscordPresence.h>
 
 namespace aeo {
@@ -34,15 +33,11 @@ namespace aeo {
         services::DiscordPresence discord(1582895655427506319);
         discord.SetActivity("doing absolutely nothing", "placeholder text! im lazy");
 
-        editor::MeshLoader loader;
-        gfx::MeshDesc      carDesc =
-            loader.LoadGlb(std::filesystem::path(AEOLIA_ASSET_DIR) / "models/MultiPrimitiveTest.gltf");
-
-        gfx::Mesh car(ctx_, carDesc);
+        editor::MeshLoader loader(ctx_);
+        scene::Model       carModel = loader.Load(std::filesystem::path(AEOLIA_ASSET_DIR) / "models/CarConcept.glb");
 
         logger::Get(logger::Channel::Engine).info("Ready in {:.0f}ms", clock_.Tick() * 1000.0f);
 
-        // model matrices
         glm::mat4 carMat(1.0f);
         carMat = glm::translate(carMat, glm::vec3(0.0f, 10.0f, 0.0f));
 
@@ -57,7 +52,7 @@ namespace aeo {
                 ImGui::ShowDemoWindow();
 
                 renderer_.DrawGrid();
-                renderer_.DrawMesh(car, carMat);
+                renderer_.DrawModel(carModel, glm::mat4(1.0f));
                 renderer_.EndFrame();
             }
         }
