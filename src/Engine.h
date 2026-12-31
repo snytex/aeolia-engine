@@ -48,7 +48,7 @@ namespace aeo {
         core::InputManager      input_;
         gfx::VkContext          ctx_;
         gfx::ShaderRegistry     shaderRegistry_;
-        renderer::Renderer      renderer_;
+        gfx::renderer::Renderer renderer_;
         scene::Camera           camera_;
         scene::CameraController cameraController_;
         scene::SceneManager     scenes_;

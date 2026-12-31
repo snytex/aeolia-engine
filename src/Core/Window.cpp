@@ -5,10 +5,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <Utils/VulkanCheck.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <Core/Input/InputManager.h>
 #include <Core/Window.h>
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
 #include <volk.h>
 #include <utility>
 #include <stdexcept>
@@ -89,7 +89,7 @@ namespace aeo::core {
         glfwPollEvents();
     }
 
-    void Window::KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int) {
+    void Window::KeyCallback(GLFWwindow* window, int key, int, int action, int) {
         auto* ctx = static_cast<WindowContext*>(glfwGetWindowUserPointer(window));
         if (ctx->pInputManager)
             ctx->pInputManager->OnKey(key, action);

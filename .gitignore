@@ -40,8 +40,8 @@ tests
 # Logs
 *.log
 
-snui/
-
 third_party/discord_social_sdk/
 
 src/Scene/*.scene
+imgui.ini
+

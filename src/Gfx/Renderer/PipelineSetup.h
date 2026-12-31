@@ -14,17 +14,13 @@
 #include <Gfx/Resources/Vertex.h>
 #include <vector>
 
-#include <spdlog/spdlog.h>
-
-namespace aeo::renderer {
+namespace aeo::gfx::renderer {
     namespace {
-
-        inline void InitPipelineBuffers(const uint32_t framesInFlight) {}
-
         struct PipelineIDs {
             gfx::PipelineID test;
             gfx::PipelineID grid;
             gfx::PipelineID mesh;
+            gfx::PipelineID sky;
         };
 
         inline PipelineIDs CreateAllPipelines(
@@ -86,14 +82,31 @@ namespace aeo::renderer {
             _meshDesc.cullMode     = VK_CULL_MODE_NONE;
             _meshDesc.frontFace    = VK_FRONT_FACE_CLOCKWISE;
 
+            gfx::PipelineDesc _skyDesc;
+            _skyDesc.vertexShader     = registry.Module("Sky.vert.spv");
+            _skyDesc.fragmentShader   = registry.Module("Sky.frag.spv");
+            _skyDesc.vertexBindings   = {};
+            _skyDesc.vertexAttributes = {};
+            _skyDesc.colorFormats     = {colorFormat};
+            _skyDesc.depthFormat      = depthFormat;
+            _skyDesc.compareOp        = VK_COMPARE_OP_LESS;
+            _skyDesc.depthWrite       = true;
+            _skyDesc.depthTest        = true;
+            _skyDesc.alphaBlend       = true;
+            _skyDesc.polygonMode      = VK_POLYGON_MODE_FILL;
+            _skyDesc.topology         = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+            _skyDesc.cullMode         = VK_CULL_MODE_NONE;
+            _skyDesc.frontFace        = VK_FRONT_FACE_CLOCKWISE;
+
             // Creation sequence
             PipelineIDs ids{};
 
             ids.test = pipelines.Create(_testDesc);
             ids.grid = pipelines.Create(_gridDesc);
             ids.mesh = pipelines.Create(_meshDesc);
+            ids.sky  = pipelines.Create(_skyDesc);
 
             return ids;
         }
     } // namespace
-} // namespace aeo::renderer
+} // namespace aeo::gfx::renderer

@@ -30,7 +30,7 @@
 
 constexpr uint32_t kMaxFramesInFlight = 2;
 
-namespace aeo::renderer {
+namespace aeo::gfx::renderer {
     struct Frame {
         VkCommandPool   commandPool;
         VkCommandBuffer commandBuffer;
@@ -46,10 +46,10 @@ namespace aeo::renderer {
         Renderer(core::Window& window, gfx::VkContext& ctx, gfx::ShaderRegistry& registry);
         ~Renderer();
 
-        Renderer(const Renderer&)            = delete;
-        Renderer& operator=(const Renderer&) = delete;
-        Renderer(Renderer&& o) noexcept;
-        Renderer& operator=(Renderer&& o) noexcept;
+        Renderer(const Renderer&)                  = delete;
+        Renderer& operator=(const Renderer&)       = delete;
+        Renderer(Renderer&& o) noexcept            = delete;
+        Renderer& operator=(Renderer&& o) noexcept = delete;
 
         [[nodiscard]] VkCommandPool   CommandPool() const noexcept;
         [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept;
@@ -66,11 +66,10 @@ namespace aeo::renderer {
         void BindTexture(VkCommandBuffer cmd, VkPipelineLayout layout, uint32_t descriptorSetID);
 
         // --- Drawing -----------------------
-        void DrawGrid();
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
-        void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
         void DrawModel(const scene::Model& model);
+        void DrawFullscreen(const gfx::PipelineID pipeline);
         void DrawTest();
 
         // --- Scene Rendering ---------------
@@ -82,8 +81,9 @@ namespace aeo::renderer {
         struct Impl;
         std::unique_ptr<Impl> impl_;
 
+        void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
         void RecreateSwapchain();
         void InitFrames();
         void Destroy();
     };
-} // namespace aeo::renderer
+} // namespace aeo::gfx::renderer

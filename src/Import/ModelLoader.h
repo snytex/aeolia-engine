@@ -1,5 +1,5 @@
 /**
- * @file MeshLoader.h
+ * @file ModelLoader.h
  * @copyright Copyright (c) 2026 snytex.
  *
  * SPDX-License-Identifier: MIT
@@ -12,16 +12,16 @@
 #include <Scene/Model.h>
 #include <filesystem>
 
-namespace aeo::scene {
-    class MeshLoader {
+namespace aeo::import {
+    class ModelLoader {
     public:
-        MeshLoader(gfx::VkContext& ctx);
-        ~MeshLoader();
+        ModelLoader(gfx::VkContext& ctx);
+        ~ModelLoader();
 
-        MeshLoader(const MeshLoader&)                = delete;
-        MeshLoader& operator=(const MeshLoader&)     = delete;
-        MeshLoader(MeshLoader&&) noexcept            = delete;
-        MeshLoader& operator=(MeshLoader&&) noexcept = delete;
+        ModelLoader(const ModelLoader&)                = delete;
+        ModelLoader& operator=(const ModelLoader&)     = delete;
+        ModelLoader(ModelLoader&&) noexcept            = delete;
+        ModelLoader& operator=(ModelLoader&&) noexcept = delete;
 
         [[nodiscard]] gfx::MeshDesc LoadObj(const std::filesystem::path& file);
         [[nodiscard]] scene::Model  Load(const std::filesystem::path& file);
@@ -29,4 +29,4 @@ namespace aeo::scene {
     private:
         gfx::VkContext* ctx_ = nullptr;
     };
-} // namespace aeo::scene
+} // namespace aeo::import

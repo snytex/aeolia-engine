@@ -14,7 +14,7 @@
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 
-namespace aeo::renderer {
+namespace aeo::gfx::renderer {
     namespace {
         constexpr VkDescriptorPoolSize kFramePoolSizes[] = {{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, kMaxFramesInFlight}};
     }
@@ -325,26 +325,6 @@ namespace aeo::renderer {
     //     );
     // }
 
-    void Renderer::DrawGrid() {
-        const Frame&    frame = impl_->frames[impl_->frameIndex];
-        VkCommandBuffer cmd   = frame.commandBuffer;
-
-        const gfx::Pipeline& p = impl_->pipelines.GetByID(impl_->pipelineIds.grid);
-        impl_->pipelines.Bind(cmd, p);
-
-        vkCmdBindDescriptorSets(
-            cmd,
-            VK_PIPELINE_BIND_POINT_GRAPHICS,
-            p.Layout(),
-            0,
-            1,
-            &frame.descriptorSet,
-            0,
-            nullptr
-        );
-        vkCmdDraw(cmd, 3, 1, 0, 0);
-    }
-
     void Renderer::DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model) {
         const Frame&    frame = impl_->frames[impl_->frameIndex];
         VkCommandBuffer cmd   = frame.commandBuffer;
@@ -377,8 +357,28 @@ namespace aeo::renderer {
             if (!node.meshID.has_value())
                 continue;
 
-            DrawMesh(model.meshes[node.meshID.value()], model.modelMatrix * node.worldMatrix);
+            DrawMesh(model.meshes[node.meshID.value()], model.transform.Matrix() * node.worldMatrix);
         }
+    }
+
+    void Renderer::DrawFullscreen(const gfx::PipelineID pipeline) {
+        const Frame&    frame = impl_->frames[impl_->frameIndex];
+        VkCommandBuffer cmd   = frame.commandBuffer;
+
+        const gfx::Pipeline& p = impl_->pipelines.GetByID(pipeline);
+        impl_->pipelines.Bind(cmd, p);
+
+        vkCmdBindDescriptorSets(
+            cmd,
+            VK_PIPELINE_BIND_POINT_GRAPHICS,
+            p.Layout(),
+            0,
+            1,
+            &frame.descriptorSet,
+            0,
+            nullptr
+        );
+        vkCmdDraw(cmd, 3, 1, 0, 0);
     }
 
     void Renderer::DrawTest() {
@@ -443,4 +443,4 @@ namespace aeo::renderer {
         impl_->layouts.Destroy(device);
         impl_ = nullptr;
     }
-} // namespace aeo::renderer
+} // namespace aeo::gfx::renderer

@@ -25,40 +25,34 @@ namespace aeo::scene {
         std::vector<scene::NodeID>                 rootNodes;
         std::vector<scene::Node>                   nodes;
         aeo::IndexedVector<gfx::MeshID, gfx::Mesh> meshes;
-        glm::mat4                                  modelMatrix;
+        math::Transform                            transform;
 
         Model() {}
         Model(const Model&)            = delete;
         Model& operator=(const Model&) = delete;
 
         Model(Model&& o) noexcept :
-            rootNodes  (std::exchange(o.rootNodes, {})),
-            nodes      (std::exchange(o.nodes, {})),
-            meshes     (std::exchange(o.meshes, {})),
-            modelMatrix(std::exchange(o.modelMatrix, {})) {}
+            rootNodes(std::exchange(o.rootNodes, {})),
+            nodes    (std::exchange(o.nodes, {})),
+            meshes   (std::exchange(o.meshes, {})),
+            transform(std::exchange(o.transform, {})) {}
 
         Model& operator=(Model&& o) noexcept {
             if (this != &o) {
-                rootNodes   = std::exchange(o.rootNodes, {});
-                nodes       = std::exchange(o.nodes, {});
-                meshes      = std::exchange(o.meshes, {});
-                modelMatrix = std::exchange(o.modelMatrix, {});
+                rootNodes = std::exchange(o.rootNodes, {});
+                nodes     = std::exchange(o.nodes, {});
+                meshes    = std::exchange(o.meshes, {});
+                transform = std::exchange(o.transform, {});
             }
             return *this;
         }
 
-        // void Translate(const glm::vec3& translation, float delta = 1.0f) {
-        //     modelMatrix = glm::translate(modelMatrix, translation) * delta;
-        // }
-        // void Rotate(const glm::vec3& axis, float angle, const float delta = 1.0f) {
-        //     modelMatrix = glm::rotate(modelMatrix, glm::radians(angle) * delta, axis);
-        // }
-        // void Rotate(const glm::quat rotation, const float delta = 1.0f) {
-        //     modelMatrix = glm::mat4_cast(rotation) * modelMatrix;
-        // }
-        // void Scale(const glm::vec3& scale) { modelMatrix = glm::scale(modelMatrix, scale); }
-
-        void Translate(const glm::vec3& translation, float delta = 1.0f) {}
+        void Translate(const glm::vec3& translation) { transform.translation = translation + transform.translation; }
+        void Rotate(const glm::vec3& axis, float angle) {
+            transform.rotation = glm::angleAxis(angle, axis) * transform.rotation;
+        }
+        void Rotate(const glm::quat rotation) { transform.rotation = rotation * transform.rotation; }
+        void Scale(const glm::vec3& scale) { transform.scale = scale * transform.scale; }
 
         void UpdateWorldMatrices() {
             for (const NodeID root : rootNodes) {

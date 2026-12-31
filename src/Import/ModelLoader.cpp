@@ -1,5 +1,5 @@
 /**
- * @file MeshLoader.cpp
+ * @file ModelLoader.cpp
  * @copyright Copyright (c) 2026 snytex.
  *
  * SPDX-License-Identifier: MIT
@@ -7,7 +7,7 @@
 
 #include <Core/Data/Format.h>
 #include <Core/Logger.h>
-#include <Import/MeshLoader.h>
+#include <Import/ModelLoader.h>
 #include <Gfx/Resources/Vertex.h>
 #include <Scene/Model.h>
 #include <Math/GLM.h>
@@ -17,17 +17,17 @@
 #include <fastgltf/tools.hpp>
 #include <fastgltf/glm_element_traits.hpp>
 
-namespace aeo::scene {
-    MeshLoader::MeshLoader(gfx::VkContext& ctx) : ctx_(&ctx) {}
-    MeshLoader::~MeshLoader() {}
+namespace aeo::import {
+    ModelLoader::ModelLoader(gfx::VkContext& ctx) : ctx_(&ctx) {}
+    ModelLoader::~ModelLoader() {}
 
     // TODO: Clean this up and seperate it into subfunctions!!!!!!!!!!!!
-    scene::Model MeshLoader::Load(const std::filesystem::path& file) {
+    scene::Model ModelLoader::Load(const std::filesystem::path& file) {
         auto buffer = fastgltf::GltfDataBuffer::FromPath(file);
 
         if (buffer.error() != fastgltf::Error::None) {
             logger::Get(logger::Channel::Renderer)
-                .error("MeshLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(buffer.error()));
+                .error("ModelLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(buffer.error()));
         }
 
         constexpr auto supportedExtensions = fastgltf::Extensions::KHR_mesh_quantization
@@ -40,7 +40,7 @@ namespace aeo::scene {
 
         if (asset.error() != fastgltf::Error::None) {
             logger::Get(logger::Channel::Renderer)
-                .error("MeshLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(asset.error()));
+                .error("ModelLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(asset.error()));
         }
 
         scene::Model model;
@@ -147,12 +147,11 @@ namespace aeo::scene {
                 model.rootNodes.push_back(static_cast<scene::NodeID>(root));
         }
 
-        model.modelMatrix = glm::mat4(1.0f);
         model.UpdateWorldMatrices();
 
         return model;
     }
-} // namespace aeo::scene
+} // namespace aeo::import
 
 // redundant code!!!! obj files suck and are losers among all object file
 // formats. i should not let these inside of my codebase ever again. legit just

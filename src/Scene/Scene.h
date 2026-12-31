@@ -32,7 +32,7 @@ namespace aeo::scene {
         [[nodiscard]] size_t      ModelCount() const noexcept { return models_.Size(); }
         [[nodiscard]] const auto& Models() const noexcept { return models_; }
 
-        ModelID Add(Model model, const glm::mat4& transform = glm::mat4(1.0f));
+        ModelID Add(Model model, const math::Transform& transform);
 
     private:
         bool                                 loaded_ = false;

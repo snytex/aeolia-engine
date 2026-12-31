@@ -10,7 +10,6 @@
 #include <Core/Logger.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <GLFW/glfw3.h>
-#include <iterator>
 #include <set>
 #include <string>
 #include <vector>

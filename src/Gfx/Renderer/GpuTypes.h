@@ -9,7 +9,7 @@
 
 #include <Math/GLM.h>
 
-namespace aeo::renderer {
+namespace aeo::gfx::renderer {
     struct CameraBuffer {
         glm::mat4 view;
         glm::mat4 proj;
@@ -18,4 +18,4 @@ namespace aeo::renderer {
         float     _pad;
     };
     static_assert(sizeof(CameraBuffer) == 208);
-} // namespace aeo::renderer
+} // namespace aeo::gfx::renderer

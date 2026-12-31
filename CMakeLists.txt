@@ -168,7 +168,9 @@ add_shaders(aeolia_shaders
   src/Shaders/Grid.vert
   src/Shaders/Grid.frag
   src/Shaders/Mesh.vert
-  src/Shaders/Mesh.frag)
+  src/Shaders/Mesh.frag
+  src/Shaders/Sky.vert
+  src/Shaders/Sky.frag)
 add_dependencies(aeolia aeolia_shaders)
 
 # --- tests ------------------------------------------------------------------

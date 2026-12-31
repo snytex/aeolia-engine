@@ -5,10 +5,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <Gfx/Core/VulkanContext.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Math/GLM.h>
-#include <Utils/Logger.h>
-#include <Import/MeshLoader.h>
+#include <Import/ModelLoader.h>
 #include <Scene/Core/Parser.h>
 #include <stdexcept>
 
@@ -41,10 +41,8 @@ namespace aeo::scene {
         padded_string    json = padded_string::load(file.c_str());
         auto             doc  = parser.iterate(json);
 
-        std::string_view name = doc["name"].get_string();
-
-        MeshLoader         loader(*ctx_);
-        std::vector<Model> models;
+        import::ModelLoader loader(*ctx_);
+        std::vector<Model>  models;
 
         for (auto modelEntry : doc["model"].get_array()) {
             std::string_view path = modelEntry["path"].get_string();
@@ -61,9 +59,11 @@ namespace aeo::scene {
 
             Model model = loader.Load(path);
             model.Translate(position);
-            model.Rotate();
+            model.Rotate(rotation);
+            model.Scale(scale);
             models.push_back(loader.Load(path));
         }
+        return models;
     }
 
 } // namespace aeo::scene

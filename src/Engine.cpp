@@ -7,11 +7,10 @@
 
 #include <Engine.h>
 #include <Gfx/Backend/Vulkan/Immediate.h>
-#include <Gfx/Backend/Vulkan/Sync.h>
 #include <Editor/Panel.h>
-#include <Gfx/Resources/Texture.h>
-#include <Import/MeshLoader.h>
 #include <Services/DiscordPresence.h>
+
+#include <Import/ModelLoader.h>
 
 namespace aeo {
     Engine::Engine(const EngineDesc& desc) :
@@ -30,19 +29,17 @@ namespace aeo {
         services::DiscordPresence discord(AEOLIA_DISCORD_APP_ID);
         discord.SetActivity("doing absolutely nothing", "placeholder text! im lazy");
 
-        scene::MeshLoader loader(ctx_);
-        scene::Model      jerome = loader.Load(std::filesystem::path(AEOLIA_ASSET_DIR) / "models/bunny.glb");
-        jerome.Scale(glm::vec3(20.0f, 20.0f, 20.0f));
-        jerome.Translate(glm::vec3(0.0f, 0.5f, 0.0f));
-
-        logger::Get(logger::Channel::Engine).info("Ready in {:.0f}ms\n", clock_.Tick() * 1000.0f);
+        // example for object loading (just here temporarily)
+        // import::ModelLoader loader(ctx_);
+        // scene::Model        myModel = loader.Load(std::filesystem::path(AEOLIA_ASSET_DIR) /
+        // "models/<modelfilename>");
 
         scene::SceneID scene = scenes_.CreateScene("MainScene");
         scenes_.SetActiveScene(scene);
 
         scene::Scene& sceneInstance = scenes_.ActiveScene();
-        sceneInstance.Add(std::move(jerome));
 
+        logger::Get(logger::Channel::Engine).info("Ready in {:.0f}ms", clock_.Tick() * 1000.0f);
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();
             input_.Update();
@@ -54,8 +51,16 @@ namespace aeo {
             if (renderer_.BeginFrame(camera_)) {
                 editor::ShowPanels();
 
-                renderer_.DrawGrid();
+                // draw the loaded model
+                // renderer_.DrawModel(myModel);
+
+                // hehe funny magic numbers in my code 🥶🥶🥶🥶🥶🥶🥶🥶🥶🥶
+                // ( Shoutout to Pirate Software )
+                // (no this is getting removed soon, im just ina rush)
                 renderer_.RenderScene(sceneInstance);
+
+                renderer_.DrawFullscreen((gfx::PipelineID)2);
+                renderer_.DrawFullscreen((gfx::PipelineID)4);
                 renderer_.EndFrame();
             }
         }

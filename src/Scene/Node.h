@@ -25,17 +25,6 @@ namespace aeo::scene {
         math::Transform localTransform;
         math::Transform worldTransform;
 
-        glm::mat4 LocalMatrix() const {
-            glm::mat4 t = glm::mat4(1.0f);
-            glm::mat4 r = glm::mat4(0.0f);
-            glm::mat4 s = glm::mat4(1.0f);
-            t           = glm::translate(t, localTransform.translation);
-            r           = glm::mat4_cast(localTransform.rotation);
-            s           = glm::scale(s, localTransform.scale);
-
-            return t * r * s;
-        }
-
         glm::mat4 localMatrix = glm::mat4(1.0f);
         glm::mat4 worldMatrix = glm::mat4(1.0f);
     };

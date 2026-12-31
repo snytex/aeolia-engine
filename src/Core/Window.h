@@ -9,7 +9,6 @@
 
 #define GLFW_INCLUDE_VULKAN
 
-#include <Core/Annotations.h>
 #include <GLFW/glfw3.h>
 #include <vector>
 #include <string>
@@ -50,7 +49,7 @@ namespace aeo::core {
         void        ToggleFullscreen();
 
     private:
-        static void KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int);
+        static void KeyCallback(GLFWwindow* window, int key, int, int action, int);
 
         WindowContext ctx_                  = {};
         GLFWwindow*   window_               = nullptr;
