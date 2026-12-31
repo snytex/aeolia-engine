@@ -128,12 +128,18 @@ target_compile_definitions(aeolia PRIVATE
     GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
 
 # --- assets ----------------------------------------------------------------
-add_custom_target(aeolia_assets
-  COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-          "${CMAKE_CURRENT_SOURCE_DIR}/assets"
-          "${AEOLIA_ASSET_OUTPUT_DIR}"
-  COMMENT "Copying assets to ${AEOLIA_ASSET_OUTPUT_DIR}")
-add_dependencies(aeolia aeolia_assets)
+file(MAKE_DIRECTORY "${AEOLIA_ASSET_OUTPUT_DIR}")
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+  add_custom_target(aeolia_assets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "${AEOLIA_ASSET_OUTPUT_DIR}"
+    COMMENT "Copying assets to ${AEOLIA_ASSET_OUTPUT_DIR}")
+  add_dependencies(aeolia aeolia_assets)
+else()
+  message(WARNING "No assets/ folder found, building without assets")
+endif()
 
 target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
