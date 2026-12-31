@@ -1,10 +1,8 @@
 /**
  * @file VmaImpl.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
 /*  vk_mem_alloc.h is a header-only library and the compiler will slime you if

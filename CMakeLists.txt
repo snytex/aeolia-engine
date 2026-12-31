@@ -65,7 +65,6 @@ FetchContent_Declare(fastgltf
   GIT_TAG        v1.0.2)
 FetchContent_MakeAvailable(fastgltf)
 
-add_subdirectory(snui)
 
 add_library(imgui STATIC
   ${imgui_SOURCE_DIR}/imgui.cpp
@@ -92,13 +91,20 @@ add_library(inplace_vector INTERFACE)
 target_include_directories(inplace_vector SYSTEM INTERFACE third_party/beman)
 
 # Discord Social SDK
-set(DISCORD_SDK "${CMAKE_CURRENT_SOURCE_DIR}/third_party/discord_social_sdk")
 
-add_library(discord_sdk SHARED IMPORTED)
-set_target_properties(discord_sdk PROPERTIES
-  IMPORTED_LOCATION "${DISCORD_SDK}/lib/release/libdiscord_partner_sdk.so"
-  INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_SDK}/include"
-)
+option(AEOLIA_DISCORD "Enable Discord Rich Presence" OFF)
+set(AEOLIA_DISCORD_APP_ID "" CACHE STRING "Discord application ID")
+
+if(AEOLIA_DISCORD)
+  if(NOT AEOLIA_DISCORD_APP_ID)
+    message(FATAL_ERROR "Set AEOLIA_DISCORD_APP_ID")
+  endif()
+  set(DISCORD_SDK "${CMAKE_CURRENT_SOURCE_DIR}/third_party/discord_social_sdk")
+  add_library(discord_sdk SHARED IMPORTED)
+  set_target_properties(discord_sdk PROPERTIES
+    IMPORTED_LOCATION "${DISCORD_SDK}/lib/release/libdiscord_partner_sdk.so"
+    INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_SDK}/include")
+endif()
 
 # Route the Vulkan backend's calls through volk's function pointers
 target_compile_definitions(imgui PUBLIC 
@@ -134,7 +140,6 @@ target_include_directories(aeolia PRIVATE
 
 target_link_libraries(aeolia PRIVATE
   fastgltf
-  discord_sdk
   inplace_vector
   stb_image
   volk
@@ -143,9 +148,13 @@ target_link_libraries(aeolia PRIVATE
   glfw
   glm::glm
   GPUOpen::VulkanMemoryAllocator
-  spdlog::spdlog
-  snui::glfw
-  snui::vulkan)
+  spdlog::spdlog)
+
+if(AEOLIA_DISCORD)
+  target_link_libraries(aeolia PRIVATE discord_sdk)
+  target_compile_definitions(aeolia PRIVATE
+    AEOLIA_DISCORD AEOLIA_DISCORD_APP_ID=${AEOLIA_DISCORD_APP_ID}ULL)
+endif()
 
 target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type -fsanitize=address,undefined -fno-omit-frame-pointer)
 target_link_options(aeolia PRIVATE -fsanitize=address,undefined)

@@ -21,7 +21,12 @@ case "${1:--debug}" in
         ;;
 esac
 
-cmake -S . -B "$BUILD_DIR" -G Ninja \
+DISCORD_ARGS=(-DAEOLIA_DISCORD=OFF)
+if [[ -n "${AEOLIA_DISCORD_APP_ID:-}" ]]; then
+    DISCORD_ARGS=(-DAEOLIA_DISCORD=ON "-DAEOLIA_DISCORD_APP_ID=$AEOLIA_DISCORD_APP_ID")
+fi
+
+cmake -S . -B "$BUILD_DIR" -G Ninja "${DISCORD_ARGS[@]}" \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
 
 cmake --build "$BUILD_DIR" -j"$(nproc)"

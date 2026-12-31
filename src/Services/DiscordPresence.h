@@ -1,10 +1,7 @@
 /*
  * @file DiscordPresence.h
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
- *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * @copyright Copyright (c) 2026 snytex.
+ * SPDX-License-Identifier: MIT
  */
 
 #pragma once
@@ -22,10 +19,13 @@ namespace aeo::services {
         void SetActivity(const std::string& details, const std::string& state);
         void Update();
 
+#ifdef AEOLIA_DISCORD
+
     private:
         struct Impl;
         std::unique_ptr<Impl> impl_;
 
         const uint64_t appId_ = 0;
+#endif
     };
 } // namespace aeo::services
