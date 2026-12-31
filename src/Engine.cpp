@@ -26,8 +26,10 @@ namespace aeo {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
+        #ifdef AEOLIA_DISCORD
         services::DiscordPresence discord(AEOLIA_DISCORD_APP_ID);
         discord.SetActivity("doing absolutely nothing", "placeholder text! im lazy");
+        #endif
 
         // example for object loading (just here temporarily)
         // import::ModelLoader loader(ctx_);
