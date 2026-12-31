@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
 #include <Services/DiscordPresence.h>
 #include <string>
 

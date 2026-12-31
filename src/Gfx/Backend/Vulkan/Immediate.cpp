@@ -7,8 +7,8 @@
  * prohibited.
  */
 
-#include <Utils/VulkanCheck.h>
-#include <Gfx/Core/Immediate.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Gfx/Backend/Vulkan/Immediate.h>
 
 namespace aeo::gfx {
     ImSubmitter::ImSubmitter(VkContext& ctx) : ctx_(ctx) {

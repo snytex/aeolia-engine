@@ -9,7 +9,6 @@
 
 #include <Scene/CameraController.h>
 #include <imgui.h>
-#include <spdlog/spdlog.h>
 
 namespace aeo::scene {
 

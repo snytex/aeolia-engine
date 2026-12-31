@@ -7,10 +7,10 @@
  * prohibited.
  */
 
-#include <Gfx/Core/Sync.h>
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
-#include <Gfx/Core/Sync.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Gfx/Backend/Vulkan/Sync.h>
+#include <Gfx/Backend/Vulkan/Immediate.h>
 #include <Gfx/Resources/Texture.h>
 #include <cassert>
 

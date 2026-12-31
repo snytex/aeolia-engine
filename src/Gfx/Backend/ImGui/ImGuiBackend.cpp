@@ -7,9 +7,9 @@
  * prohibited.
  */
 
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
-#include <Gfx/ImGui/ImGuiBackend.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Gfx/Backend/ImGui/ImGuiBackend.h>
 
 namespace aeo::gfx {
     ImGuiBackend::ImGuiBackend(core::Window& window, VkContext& ctx, Swapchain& swapchain) :

@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <functional>
 
 namespace aeo::gfx {

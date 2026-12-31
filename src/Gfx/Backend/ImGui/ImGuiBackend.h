@@ -10,8 +10,8 @@
 #pragma once
 
 #include <Core/Window.h>
-#include <Gfx/Core/VulkanContext.h>
-#include <Gfx/Presentation/Swapchain.h>
+#include <Gfx/Backend/Vulkan/Context.h>
+#include <Gfx/Backend/Vulkan/Swapchain.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_vulkan.h>

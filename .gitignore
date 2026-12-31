@@ -43,3 +43,5 @@ tests
 snui/
 
 third_party/discord_social_sdk/
+
+src/Scene/*.scene

@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Gfx/Core/Sync.h>
+#include <Gfx/Backend/Vulkan/Sync.h>
 
 namespace aeo::gfx {
     void BarrierTransition(

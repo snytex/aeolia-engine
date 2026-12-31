@@ -7,10 +7,10 @@
  * prohibited.
  */
 
+#include <Gfx/Backend/Vulkan/Swapchain.h>
 #include <vulkan/vk_enum_string_helper.h>
-#include <Utils/Logger.h>
-#include <Utils/VulkanCheck.h>
-#include <Gfx/Presentation/Swapchain.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <utility>

@@ -9,9 +9,9 @@
 
 #pragma once
 
-#include <Utils/Logger.h>
-#include <Utils/VulkanCheck.h>
-#include <Gfx/Core/VulkanContext.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <vk_mem_alloc.h>
 #include <volk.h>
 

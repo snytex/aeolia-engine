@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
 #include <Core/Data/IndexedVector.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Math/Transform.h>
@@ -49,13 +49,18 @@ namespace aeo::scene {
             return *this;
         }
 
-        void Translate(const glm::vec3& translation, float delta = 1.0f) {
-            modelMatrix = glm::translate(modelMatrix, translation) * delta;
-        }
-        void Rotate(const glm::vec3& axis, float angle, const float delta = 1.0f) {
-            modelMatrix = glm::rotate(modelMatrix, glm::radians(angle) * delta, axis);
-        }
-        void Scale(const glm::vec3& scale) { modelMatrix = glm::scale(modelMatrix, scale); }
+        // void Translate(const glm::vec3& translation, float delta = 1.0f) {
+        //     modelMatrix = glm::translate(modelMatrix, translation) * delta;
+        // }
+        // void Rotate(const glm::vec3& axis, float angle, const float delta = 1.0f) {
+        //     modelMatrix = glm::rotate(modelMatrix, glm::radians(angle) * delta, axis);
+        // }
+        // void Rotate(const glm::quat rotation, const float delta = 1.0f) {
+        //     modelMatrix = glm::mat4_cast(rotation) * modelMatrix;
+        // }
+        // void Scale(const glm::vec3& scale) { modelMatrix = glm::scale(modelMatrix, scale); }
+
+        void Translate(const glm::vec3& translation, float delta = 1.0f) {}
 
         void UpdateWorldMatrices() {
             for (const NodeID root : rootNodes) {

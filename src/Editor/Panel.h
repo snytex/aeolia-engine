@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/ImGui/ImGuiBackend.h>
+#include <Gfx/Backend/ImGui/ImGuiBackend.h>
 
 namespace aeo::editor {
     inline void ShowPanels() {

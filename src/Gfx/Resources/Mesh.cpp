@@ -7,8 +7,8 @@
  * prohibited.
  */
 
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Buffer.h>
 #include <utility>

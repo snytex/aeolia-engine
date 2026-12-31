@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Utils/VulkanCheck.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <Gfx/Pipeline/DescriptorManager.h>
 #include <vector>
 

@@ -9,8 +9,8 @@
 
 #pragma once
 
-#include <Gfx/Core/Immediate.h>
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
+#include <Gfx/Backend/Vulkan/Immediate.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Image.h>
 #include <File/File.h>

@@ -9,10 +9,10 @@
 
 #include <Gfx/Resources/GlobalLayouts.h>
 #include <Core/Data/Format.h>
-#include <Renderer/Renderer.h>
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
-#include <Gfx/Core/Sync.h>
+#include <Gfx/Renderer/Renderer.h>
+#include <Gfx/Backend/Vulkan/Sync.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Core/Logger.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <volk.h>
 

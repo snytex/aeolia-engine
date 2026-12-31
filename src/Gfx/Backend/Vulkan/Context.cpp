@@ -1,5 +1,5 @@
 /*
- * @file VulkanContext.cpp
+ * @file Context.cpp
  * @copyright Copyright (c) 2026 snytex. All rights reserved.
  *
  * @note This file is part of a proprietary game engine. Unauthorized copying,
@@ -7,9 +7,9 @@
  * prohibited.
  */
 
-#include <Gfx/Core/VulkanContext.h>
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
+#include <Gfx/Backend/Vulkan/Context.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Core/Logger.h>
 #include <vulkan/vk_enum_string_helper.h>
 #include <GLFW/glfw3.h>
 #include <iterator>

@@ -10,7 +10,7 @@
 #pragma once
 
 #include <volk.h>
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Vertex.h>
 #include <glm/mat4x4.hpp>

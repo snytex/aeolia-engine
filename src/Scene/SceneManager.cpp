@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
 #include <Scene/SceneManager.h>
 #include <Scene/Scene.h>
 
@@ -41,7 +41,11 @@ namespace aeo::scene {
     }
 
     void SceneManager::Load(const SceneID scene) {
-        // SetActiveScene(scene);
-        // Scene& instance = scenes_[scene];
+        SetActiveScene(scene);
+        Scene& instance = scenes_[scene];
+    }
+
+    void SceneManager::Unload() {
+        Scene& instance = scenes_[activeScene_];
     }
 } // namespace aeo::scene

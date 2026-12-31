@@ -9,9 +9,12 @@
 
 #pragma once
 
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <volk.h>
 #include <vk_mem_alloc.h>
+
+// this is the only file, in which you'll see me add signature help to my
+// methods
 
 namespace aeo::gfx {
     class Buffer {

@@ -7,7 +7,7 @@
  * prohibited.
  */
 
-#include <Utils/VulkanCheck.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <Gfx/Resources/GlobalLayouts.h>
 #include <Gfx/Resources/PushConstants.h>
 #include <stdexcept>

@@ -8,10 +8,10 @@
  */
 
 #include <Engine.h>
-#include <Gfx/Core/Sync.h>
+#include <Gfx/Backend/Vulkan/Immediate.h>
+#include <Gfx/Backend/Vulkan/Sync.h>
 #include <Editor/Panel.h>
 #include <Gfx/Resources/Texture.h>
-#include <Gfx/Core/Immediate.h>
 #include <Import/MeshLoader.h>
 #include <Services/DiscordPresence.h>
 

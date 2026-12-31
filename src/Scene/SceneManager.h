@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Scene/Scene.h>
 #include <Scene/Camera.h>
 
@@ -32,7 +32,7 @@ namespace aeo::scene {
 
     private:
         void Load(const SceneID scene);
-        void Unload(const SceneID scene);
+        void Unload();
 
         VkDevice                           device_;
         aeo::IndexedVector<SceneID, Scene> scenes_;

@@ -9,18 +9,18 @@
 
 #pragma once
 
-#include <Gfx/Core/VulkanContext.h>
-#include <Gfx/Presentation/Swapchain.h>
+#include <Gfx/Backend/Vulkan/Context.h>
+#include <Gfx/Backend/Vulkan/Swapchain.h>
 #include <Gfx/Pipeline/DescriptorManager.h>
 #include <Gfx/Pipeline/PipelineManager.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
-#include <Gfx/ImGui/ImGuiBackend.h>
+#include <Gfx/Backend/ImGui/ImGuiBackend.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Gfx/Resources/Image.h>
 #include <Gfx/Resources/GlobalLayouts.h>
-#include <Renderer/GpuTypes.h>
-#include <Renderer/PipelineSetup.h>
+#include <Gfx/Renderer/GpuTypes.h>
+#include <Gfx/Renderer/PipelineSetup.h>
 #include <Scene/Scene.h>
 #include <Scene/Model.h>
 #include <Scene/Camera.h>

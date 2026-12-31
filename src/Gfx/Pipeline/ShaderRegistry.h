@@ -10,7 +10,7 @@
 #pragma once
 
 #include <Core/Data/IndexedVector.h>
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Gfx/Resources/Shader.h>
 #include <filesystem>
 #include <unordered_map>

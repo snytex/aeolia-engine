@@ -8,7 +8,7 @@
  */
 
 #include <Core/Data/Format.h>
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
 #include <Import/MeshLoader.h>
 #include <Gfx/Resources/Vertex.h>
 #include <Scene/Model.h>
