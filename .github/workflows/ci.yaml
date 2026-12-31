@@ -1,4 +1,4 @@
-name: Vaeron CI
+name: Aeolia CI
 
 on:
   push:
