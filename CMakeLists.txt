@@ -8,6 +8,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(AEOLIA_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
+set(AEOLIA_ASSET_OUTPUT_DIR "${CMAKE_BINARY_DIR}/assets")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
@@ -58,7 +59,12 @@ FetchContent_Declare(imgui
   GIT_TAG        v1.92.9)
 FetchContent_MakeAvailable(imgui)
 
-add_subdirectory(snui)
+# fastgltf - gltf file loader
+FetchContent_Declare(fastgltf
+  GIT_REPOSITORY https://github.com/spnda/fastgltf.git
+  GIT_TAG        v1.0.2)
+FetchContent_MakeAvailable(fastgltf)
+
 
 add_library(imgui STATIC
   ${imgui_SOURCE_DIR}/imgui.cpp
@@ -84,6 +90,22 @@ target_compile_options(stb_image PRIVATE -w)
 add_library(inplace_vector INTERFACE)
 target_include_directories(inplace_vector SYSTEM INTERFACE third_party/beman)
 
+# Discord Social SDK
+
+option(AEOLIA_DISCORD "Enable Discord Rich Presence" OFF)
+set(AEOLIA_DISCORD_APP_ID "" CACHE STRING "Discord application ID")
+
+if(AEOLIA_DISCORD)
+  if(NOT AEOLIA_DISCORD_APP_ID)
+    message(FATAL_ERROR "Set AEOLIA_DISCORD_APP_ID")
+  endif()
+  set(DISCORD_SDK "${CMAKE_CURRENT_SOURCE_DIR}/third_party/discord_social_sdk")
+  add_library(discord_sdk SHARED IMPORTED)
+  set_target_properties(discord_sdk PROPERTIES
+    IMPORTED_LOCATION "${DISCORD_SDK}/lib/release/libdiscord_partner_sdk.so"
+    INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_SDK}/include")
+endif()
+
 # Route the Vulkan backend's calls through volk's function pointers
 target_compile_definitions(imgui PUBLIC 
   IMGUI_IMPL_VULKAN_USE_VOLK)
@@ -101,12 +123,32 @@ file(GLOB_RECURSE AEOLIA_SOURCES CONFIGURE_DEPENDS
 add_executable(aeolia ${AEOLIA_SOURCES})
 # add_executable(aeolia "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 target_compile_definitions(aeolia PRIVATE
-    AEOLIA_SHADER_DIR="${AEOLIA_SHADER_OUTPUT_DIR}" GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
+    AEOLIA_ASSET_DIR="${AEOLIA_ASSET_OUTPUT_DIR}"
+    AEOLIA_SHADER_DIR="${AEOLIA_SHADER_OUTPUT_DIR}"
+    GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
+
+# --- assets ----------------------------------------------------------------
+file(MAKE_DIRECTORY "${AEOLIA_ASSET_OUTPUT_DIR}")
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+  add_custom_target(aeolia_assets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "${AEOLIA_ASSET_OUTPUT_DIR}"
+    COMMENT "Copying assets to ${AEOLIA_ASSET_OUTPUT_DIR}")
+  add_dependencies(aeolia aeolia_assets)
+else()
+  message(WARNING "No assets/ folder found, building without assets")
+endif()
 
 target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
+target_include_directories(aeolia SYSTEM PRIVATE
+  "${fastgltf_BINARY_DIR}/simdjson")
+
 target_link_libraries(aeolia PRIVATE
+  fastgltf
   inplace_vector
   stb_image
   volk
@@ -115,22 +157,29 @@ target_link_libraries(aeolia PRIVATE
   glfw
   glm::glm
   GPUOpen::VulkanMemoryAllocator
-  spdlog::spdlog
-  snui::glfw
-  snui::vulkan)
+  spdlog::spdlog)
 
-target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type)
+if(AEOLIA_DISCORD)
+  target_link_libraries(aeolia PRIVATE discord_sdk)
+  target_compile_definitions(aeolia PRIVATE
+    AEOLIA_DISCORD AEOLIA_DISCORD_APP_ID=${AEOLIA_DISCORD_APP_ID}ULL)
+endif()
+
+target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type -fsanitize=address,undefined -fno-omit-frame-pointer)
+target_link_options(aeolia PRIVATE -fsanitize=address,undefined)
 
 # --- shaders ----------------------------------------------------------------
 include(cmake/CompileShaders.cmake)
 
 add_shaders(aeolia_shaders
-  src/Shaders/Main.vert
-  src/Shaders/Main.frag
+  src/Shaders/TriangleTest.vert
+  src/Shaders/TriangleTest.frag
   src/Shaders/Grid.vert
   src/Shaders/Grid.frag
   src/Shaders/Mesh.vert
-  src/Shaders/Mesh.frag)
+  src/Shaders/Mesh.frag
+  src/Shaders/Sky.vert
+  src/Shaders/Sky.frag)
 add_dependencies(aeolia aeolia_shaders)
 
 # --- tests ------------------------------------------------------------------

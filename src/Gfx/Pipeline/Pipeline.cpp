@@ -1,10 +1,8 @@
-/*
+/**
  * @file Pipeline.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
 #include <Gfx/Pipeline/Pipeline.h>
@@ -40,8 +38,6 @@ namespace aeo::gfx {
             return;
 
         vkDestroyPipeline(device_, pipeline_, nullptr);
-        vkDestroyPipelineLayout(device_, layout_, nullptr);
         pipeline_ = VK_NULL_HANDLE;
-        layout_   = VK_NULL_HANDLE;
     }
 } // namespace aeo::gfx

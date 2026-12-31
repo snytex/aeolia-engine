@@ -1,14 +1,12 @@
-/*
+/**
  * @file ShaderRegistry.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
-#include <Utils/Logger.h>
-#include <Utils/VulkanCheck.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <File/File.h>
 
@@ -18,7 +16,7 @@ namespace aeo::gfx {
             std::ignore = Load(shaderFile.name);
         }
 
-        logger::Get(logger::Channel::ShaderRegistry).info("Loaded {} shader(s)", shaders_.size());
+        logger::Get(logger::Channel::Shaders).info("{} loaded", shaders_.Size());
     }
 
     ShaderRegistry::~ShaderRegistry() {
@@ -44,19 +42,15 @@ namespace aeo::gfx {
         // Create shader module and add it to the vector
         VkShaderModule module{};
         VK_CHECK(vkCreateShaderModule(device, &moduleInfo, nullptr, &module));
-        logger::Get(logger::Channel::ShaderRegistry).debug("Shader loaded: {}", name);
-        shaders_.push_back(module);
+        logger::Get(logger::Channel::Shaders).debug("Loaded: {}", name);
+        shaders_.PushBack(module);
 
         // Map the files' name to the right handle
-        ShaderID     id = static_cast<ShaderID>(shaders_.size() - 1);
+        ShaderID     id = static_cast<ShaderID>(shaders_.Size() - 1);
         ShaderHandle handle{id};
         shaderMap_.emplace(name, handle);
 
         return ShaderHandle{id};
-    }
-
-    uint32_t ShaderRegistry::GetID(ShaderHandle h) {
-        return static_cast<uint32_t>(h.id);
     }
 
     void ShaderRegistry::Destroy() noexcept {
@@ -65,9 +59,9 @@ namespace aeo::gfx {
         const size_t shaderCount = Count();
 
         for (size_t i = 0; i < shaderCount; ++i) {
-            vkDestroyShaderModule(device, shaders_.at(i), nullptr);
+            vkDestroyShaderModule(device, shaders_[static_cast<ShaderID>(i)], nullptr);
         }
 
-        logger::Get(logger::Channel::ShaderRegistry).info("{} shaders destroyed", shaderCount);
+        logger::Get(logger::Channel::Shaders).debug("{} shaders destroyed", shaderCount);
     }
 } // namespace aeo::gfx

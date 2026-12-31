@@ -1,14 +1,12 @@
-/*
+/**
  * @file PipelineManager.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <File/File.h>
 #include <Gfx/Pipeline/PipelineManager.h>
 #include <Gfx/Resources/Vertex.h>
@@ -33,24 +31,12 @@ namespace aeo::gfx {
         stages[1].module = desc.fragmentShader;
         stages[1].pName  = "main";
 
-        VkVertexInputBindingDescription binding{};
-        binding.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-        binding.stride    = static_cast<uint32_t>(sizeof(Vertex));
-        binding.binding   = 0;
-
-        VkVertexInputAttributeDescription attributes[] = {
-            {0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, position)},
-            {1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, normal)},
-            {2, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, uv)},
-            {3, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color)},
-        };
-
         VkPipelineVertexInputStateCreateInfo vertexInput{};
         vertexInput.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-        vertexInput.vertexBindingDescriptionCount   = 1;
-        vertexInput.pVertexBindingDescriptions      = &binding;
-        vertexInput.vertexAttributeDescriptionCount = 4;
-        vertexInput.pVertexAttributeDescriptions    = attributes;
+        vertexInput.vertexBindingDescriptionCount   = static_cast<uint32_t>(desc.vertexBindings.size());
+        vertexInput.pVertexBindingDescriptions      = desc.vertexBindings.data();
+        vertexInput.vertexAttributeDescriptionCount = static_cast<uint32_t>(desc.vertexAttributes.size());
+        vertexInput.pVertexAttributeDescriptions    = desc.vertexAttributes.data();
 
         VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
         inputAssembly.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -73,6 +59,13 @@ namespace aeo::gfx {
         multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
 
         VkPipelineColorBlendAttachmentState blendAttachment{};
+        blendAttachment.blendEnable         = desc.alphaBlend;
+        blendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+        blendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        blendAttachment.colorBlendOp        = VK_BLEND_OP_ADD;
+        blendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+        blendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+        blendAttachment.alphaBlendOp        = VK_BLEND_OP_ADD;
         blendAttachment.colorWriteMask =
             VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
 
@@ -132,8 +125,6 @@ namespace aeo::gfx {
 
         pipelines_.try_emplace(static_cast<PipelineID>(nextId_), device_, pipeline, sharedLayout_);
 
-        logger::Get(logger::Channel::Renderer).info("Created pipeline {} at: {}", nextId_, fmt::ptr(pipeline));
-
         ++nextId_;
         return next;
     }
@@ -144,15 +135,14 @@ namespace aeo::gfx {
 
     const Pipeline& PipelineManager::GetByID(PipelineID id) const {
         if (id >= static_cast<PipelineID>(nextId_)) {
-            throw(std::runtime_error(
+            throw std::runtime_error(
                 std::format(
                     "PipelineManager::GetByID() failed; Pipeline with ID: '{}' does not exist.",
                     static_cast<uint32_t>(id)
                 )
-            ));
+            );
         }
 
         return pipelines_.at(id);
     }
-
 } // namespace aeo::gfx

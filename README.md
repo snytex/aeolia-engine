@@ -8,6 +8,10 @@ A Vulkan game engine written from scratch in C++. Linux only for now.
 
 soon
 
+## Architecture
+
+![image](docs/architecture.png)
+
 ## My motivation to work on this project (lots of yap ahead)
 Ever since the 24th of december in 2025, I've been watching the streamer tokyospliff on youtube, working on his own game engine.
 I have never worked with any graphics api before. The only thing closest to one I have used before, was SFML. Though I decided, game dev wasn't for me. That is also why I really just watched the streams alongside whatever I was doing, without even being interested in the field of developing he was working in. Though a few weeks later I figured, I would just try out https://learnopengl.com for fun, since tokyospliff has mentioned it several times, and I had nothing to do at that time anyways. When I had rendered my first triangle in OpenGL in a few hours, I was happy, even though I did not understand a single thing about what I was doing. I kept following the tutorials on the website until i had a 3D scene rendered and I got texture loading working.

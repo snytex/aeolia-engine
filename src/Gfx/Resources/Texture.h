@@ -1,15 +1,14 @@
-/*
+/**
  * @file Texture.h
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
 #pragma once
 
-#include <Gfx/Core/VulkanContext.h>
+#include <Gfx/Backend/Vulkan/Context.h>
+#include <Gfx/Backend/Vulkan/Immediate.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Image.h>
 #include <File/File.h>
@@ -18,31 +17,27 @@
 
 namespace aeo::gfx {
     struct TextureDesc {
-        int width         = INT32_MAX;
-        int height        = INT32_MAX;
-        int channelCount_ = INT32_MAX;
+        int width              = INT32_MAX;
+        int height             = INT32_MAX;
+        int channelCount       = 4;
+        int actualChannelCount = INT32_MAX;
 
         [[nodiscard]] bool Invalid() const noexcept {
-            return width == INT32_MAX && height == INT32_MAX && channelCount_ == INT32_MAX;
+            return width == INT32_MAX && height == INT32_MAX && channelCount == INT32_MAX;
         }
     };
 
     class Texture {
     public:
-        Texture(VkContext& ctx, const std::filesystem::path& file);
-        ~Texture();
+        Texture(VkImage image, VkImageView imageView);
 
-        [[nodiscard]] VkImage     Image() const noexcept { return image_.Handle(); }
-        [[nodiscard]] VkImageView ImageView() const noexcept { return image_.View(); }
-
-        void Stage(VkCommandBuffer cmd);
+        [[nodiscard]] VkImage     Image() const noexcept { return image_; }
+        [[nodiscard]] VkImageView ImageView() const noexcept { return imageView_; }
 
     private:
-        void Destroy() noexcept;
-
-        VkContext*  ctx_ = nullptr;
-        TextureDesc desc_;
-        gfx::Buffer buffer_;
-        gfx::Image  image_;
+        VkImage     image_     = VK_NULL_HANDLE;
+        VkImageView imageView_ = VK_NULL_HANDLE;
     };
+
+    Texture LoadTexture(VkContext& ctx, ImSubmitter& submitter, const std::filesystem::path& file);
 } // namespace aeo::gfx

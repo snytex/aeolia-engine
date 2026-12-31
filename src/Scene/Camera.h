@@ -1,10 +1,8 @@
-/*
+/**
  * @file Camera.h
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
 #pragma once
@@ -12,6 +10,9 @@
 #include <Math/GLM.h>
 
 namespace aeo::scene {
+    enum class CameraID : uint32_t {
+    };
+
     enum class Direction {
         Forward,
         Backward,
@@ -31,6 +32,7 @@ namespace aeo::scene {
         [[nodiscard]] float     Fov() const noexcept { return fov_; }
         [[nodiscard]] float     NearPlane() const noexcept { return near_; }
         [[nodiscard]] float     FarPlane() const noexcept { return far_; }
+        [[nodiscard]] bool      Active() const noexcept { return active_; }
         void                    Move(Direction direction, float delta);
         void                    Rotate(const float deltaX, const float deltaY);
         void                    SetSpeed(const float speed) { speed_ = speed; }
@@ -43,6 +45,7 @@ namespace aeo::scene {
         glm::vec3 right_    = {1.0f, 0.0f, 0.0f};
         glm::vec3 up_       = {0.0f, 1.0f, 0.0f};
 
+        bool  active_      = false;
         float sensitivity_ = 0.1f;
         float speed_       = 10.0f;
         float yaw_         = -90.0f;

@@ -1,15 +1,13 @@
-/*
+/**
  * @file Buffer.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
-#include <Utils/VulkanCheck.h>
-#include <Utils/Logger.h>
-#include <Gfx/Core/VulkanContext.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Gfx/Resources/Buffer.h>
 #include <cassert>
 
@@ -61,7 +59,7 @@ namespace aeo::gfx {
         buffer_    (std::exchange(o.buffer_, VK_NULL_HANDLE)),
         allocation_(std::exchange(o.allocation_, VK_NULL_HANDLE)),
         size_      (std::exchange(o.size_, 0)),
-        mapped_    (std::exchange(o.mapped_, VK_NULL_HANDLE)) {}
+        mapped_    (std::exchange(o.mapped_, nullptr)) {}
 
     Buffer& Buffer::operator=(Buffer&& o) noexcept {
         if (this != &o) {

@@ -1,11 +1,20 @@
+/**
+ * @file Mesh.vert
+ * @copyright Copyright (c) 2026 snytex.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
 #version 450
 
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
-layout(location = 2) in vec2 aTexCoord;
+layout(location = 2) in vec2 aUv;
 layout(location = 3) in vec3 aColor;
 
 layout(location = 0) out vec3 vColor;
+layout(location = 1) out vec3 vNormal;
+layout(location = 2) out vec2 vUv;
 
 layout(push_constant) uniform PushConstants {
     mat4 model;
@@ -20,6 +29,8 @@ layout(set = 0, binding = 0) uniform CameraBuffer {
 } cam;
 
 void main() {
-    vColor      = aColor;
     gl_Position = cam.proj * cam.view * pc.model * vec4(aPosition, 1.0);
+
+    vUv     = aUv;
+    vNormal = aNormal;
 }

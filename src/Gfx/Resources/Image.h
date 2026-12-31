@@ -1,17 +1,15 @@
-/*
+/**
  * @file Image.h
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
 #pragma once
 
-#include <Utils/Logger.h>
-#include <Utils/VulkanCheck.h>
-#include <Gfx/Core/VulkanContext.h>
+#include <Core/Logger.h>
+#include <Gfx/Backend/Vulkan/Check.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <vk_mem_alloc.h>
 #include <volk.h>
 
@@ -41,11 +39,13 @@ namespace aeo::gfx {
     private:
         void Destroy() noexcept;
 
-        VkContext*    ctx_        = nullptr;
-        VmaAllocation allocation_ = VK_NULL_HANDLE;
-        VkImage       image_      = VK_NULL_HANDLE;
-        VkImageView   imageView_  = VK_NULL_HANDLE;
-        VkExtent2D    extent_     = {};
-        VkFormat      format_     = {};
+        VkContext*         ctx_        = nullptr;
+        VmaAllocation      allocation_ = VK_NULL_HANDLE;
+        VkImage            image_      = VK_NULL_HANDLE;
+        VkImageView        imageView_  = VK_NULL_HANDLE;
+        VkExtent2D         extent_     = {};
+        VkFormat           format_     = {};
+        VkImageUsageFlags  usage_;
+        VkImageAspectFlags aspect_;
     };
 } // namespace aeo::gfx

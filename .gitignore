@@ -2,6 +2,7 @@
 build/
 build-*/
 out/
+assets/
 
 # CMake-generated / symlinked
 compile_commands.json
@@ -34,10 +35,13 @@ Thumbs.db
 *.so
 *.dylib
 *.exe
-vaeron
 tests
 
 # Logs
 *.log
 
-snui/
+third_party/discord_social_sdk/
+
+src/Scene/*.scene
+imgui.ini
+

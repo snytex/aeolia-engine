@@ -1,16 +1,18 @@
-/*
+/**
  * @file main.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
-#include <Utils/Logger.h>
-#include <Core/Engine.h>
+#include <Core/Logger.h>
+#include <Engine.h>
 #include <exception>
 #include <print>
+
+#include <Gfx/Resources/Texture.h>
+
+#include <Services/DiscordPresence.h>
 
 using namespace aeo;
 

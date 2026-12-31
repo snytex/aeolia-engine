@@ -1,16 +1,14 @@
-/*
+/**
  * @file Window.cpp
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
-#include <Utils/VulkanCheck.h>
+#include <Gfx/Backend/Vulkan/Check.h>
 #include <Core/Input/InputManager.h>
 #include <Core/Window.h>
-#include <Utils/Logger.h>
+#include <Core/Logger.h>
 #include <volk.h>
 #include <utility>
 #include <stdexcept>
@@ -43,8 +41,10 @@ namespace aeo::core {
     }
 
     void Window::Init() {
+        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+
         if (!glfwInit()) {
-            throw(std::runtime_error("glfwInit() failed"));
+            throw std::runtime_error("glfwInit() failed");
         }
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
@@ -52,9 +52,9 @@ namespace aeo::core {
     void Window::CreateWindow(uint32_t width, uint32_t height, const char* title) {
         window_ = glfwCreateWindow(width, height, title, nullptr, nullptr);
         if (!window_) {
-            logger::Get(logger::Channel::Glfw).error("Couldn't create GLFW window");
+            logger::Get(logger::Channel::Window).error("Couldn't create GLFW window");
         }
-        logger::Get(logger::Channel::Glfw).info("Window created at: {}", fmt::ptr(window_));
+        logger::Get(logger::Channel::Window).info("{}x{}", width, height);
 
         glfwSetWindowUserPointer(window_, &ctx_);
         glfwSetKeyCallback(window_, KeyCallback);
@@ -69,7 +69,7 @@ namespace aeo::core {
         VkSurfaceKHR surface = VK_NULL_HANDLE;
 
         VK_CHECK(glfwCreateWindowSurface(instance, window_, nullptr, &surface));
-        logger::Get(logger::Channel::Glfw).info("Surface created at: {}", fmt::ptr(surface));
+        logger::Get(logger::Channel::Window).debug("Surface created", fmt::ptr(surface));
 
         return surface;
     }
@@ -89,7 +89,7 @@ namespace aeo::core {
         glfwPollEvents();
     }
 
-    void Window::KeyCallback(V_REQUIRED GLFWwindow* window, int key, V_UNUSED int, int action, V_UNUSED int) {
+    void Window::KeyCallback(GLFWwindow* window, int key, int, int action, int) {
         auto* ctx = static_cast<WindowContext*>(glfwGetWindowUserPointer(window));
         if (ctx->pInputManager)
             ctx->pInputManager->OnKey(key, action);
@@ -100,6 +100,6 @@ namespace aeo::core {
     }
 
     void Window::ToggleFullscreen() {
-        // TODO
+        // TODO: implement
     }
 } // namespace aeo::core

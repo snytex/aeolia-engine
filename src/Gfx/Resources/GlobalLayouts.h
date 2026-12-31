@@ -1,10 +1,8 @@
-/*
+/**
  * @file GlobalLayouts.h
- * @copyright Copyright (c) 2026 snytex. All rights reserved.
+ * @copyright Copyright (c) 2026 snytex.
  *
- * @note This file is part of a proprietary game engine. Unauthorized copying,
- * modification, distribution, or use of this file, via any medium, is strictly
- * prohibited.
+ * SPDX-License-Identifier: MIT
  */
 
 #pragma once
@@ -13,7 +11,8 @@
 
 namespace aeo::gfx {
     struct GlobalLayouts {
-        VkDescriptorSetLayout frame    = VK_NULL_HANDLE; // set 0
+        VkDescriptorSetLayout frame; // set 0
+        VkDescriptorSetLayout material; // set 1
         VkPipelineLayout      pipeline = VK_NULL_HANDLE; // shared
 
         void Create(VkDevice device);
