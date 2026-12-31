@@ -263,9 +263,9 @@ namespace aeo::gfx {
         }
 
         if (physicalDevice_ == VK_NULL_HANDLE) {
-            throw(std::runtime_error(
+            throw std::runtime_error(
                 "VkContext::PickPhysicalDevice() failed; could not find any gpu compatible with dynamic rendering + synchronization2"
-            ));
+            );
         }
 
         VkPhysicalDeviceProperties physicalDeviceProperties{};

@@ -2,6 +2,7 @@
 build/
 build-*/
 out/
+assets/
 
 # CMake-generated / symlinked
 compile_commands.json

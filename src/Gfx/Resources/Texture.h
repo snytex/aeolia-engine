@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <Gfx/Core/Immediate.h>
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Resources/Buffer.h>
 #include <Gfx/Resources/Image.h>
@@ -18,9 +19,10 @@
 
 namespace aeo::gfx {
     struct TextureDesc {
-        int width        = INT32_MAX;
-        int height       = INT32_MAX;
-        int channelCount = INT32_MAX;
+        int width              = INT32_MAX;
+        int height             = INT32_MAX;
+        int channelCount       = 4;
+        int actualChannelCount = INT32_MAX;
 
         [[nodiscard]] bool Invalid() const noexcept {
             return width == INT32_MAX && height == INT32_MAX && channelCount == INT32_MAX;
@@ -29,17 +31,15 @@ namespace aeo::gfx {
 
     class Texture {
     public:
-        Texture(VkContext& ctx, const std::filesystem::path& file);
+        Texture(VkImage image, VkImageView imageView);
 
-        [[nodiscard]] VkImage     Image() const noexcept { return image_.Handle(); }
-        [[nodiscard]] VkImageView ImageView() const noexcept { return image_.View(); }
-
-        void Stage(VkCommandBuffer cmd);
+        [[nodiscard]] VkImage     Image() const noexcept { return image_; }
+        [[nodiscard]] VkImageView ImageView() const noexcept { return imageView_; }
 
     private:
-        VkContext*  ctx_ = nullptr;
-        TextureDesc desc_;
-        gfx::Buffer buffer_;
-        gfx::Image  image_;
+        VkImage     image_     = VK_NULL_HANDLE;
+        VkImageView imageView_ = VK_NULL_HANDLE;
     };
+
+    Texture LoadTexture(VkContext& ctx, ImSubmitter& submitter, const std::filesystem::path& file);
 } // namespace aeo::gfx

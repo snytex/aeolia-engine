@@ -137,12 +137,12 @@ namespace aeo::gfx {
 
     const Pipeline& PipelineManager::GetByID(PipelineID id) const {
         if (id >= static_cast<PipelineID>(nextId_)) {
-            throw(std::runtime_error(
+            throw std::runtime_error(
                 std::format(
                     "PipelineManager::GetByID() failed; Pipeline with ID: '{}' does not exist.",
                     static_cast<uint32_t>(id)
                 )
-            ));
+            );
         }
 
         return pipelines_.at(id);

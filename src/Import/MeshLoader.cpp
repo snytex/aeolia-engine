@@ -19,10 +19,11 @@
 #include <fastgltf/tools.hpp>
 #include <fastgltf/glm_element_traits.hpp>
 
-namespace aeo::editor {
+namespace aeo::scene {
     MeshLoader::MeshLoader(gfx::VkContext& ctx) : ctx_(&ctx) {}
     MeshLoader::~MeshLoader() {}
 
+    // TODO: Clean this up and seperate it into subfunctions!!!!!!!!!!!!
     scene::Model MeshLoader::Load(const std::filesystem::path& file) {
         auto buffer = fastgltf::GltfDataBuffer::FromPath(file);
 
@@ -31,7 +32,11 @@ namespace aeo::editor {
                 .error("MeshLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(buffer.error()));
         }
 
-        fastgltf::Parser  parser;
+        constexpr auto supportedExtensions = fastgltf::Extensions::KHR_mesh_quantization
+            | fastgltf::Extensions::KHR_texture_transform | fastgltf::Extensions::KHR_materials_unlit
+            | fastgltf::Extensions::KHR_meshopt_compression | fastgltf::Extensions::EXT_texture_webp;
+
+        fastgltf::Parser  parser(supportedExtensions);
         fastgltf::Options options = fastgltf::Options::LoadExternalBuffers;
         auto              asset   = parser.loadGltf(buffer.get(), file.parent_path(), options);
 
@@ -144,11 +149,12 @@ namespace aeo::editor {
                 model.rootNodes.push_back(static_cast<scene::NodeID>(root));
         }
 
+        model.modelMatrix = glm::mat4(1.0f);
         model.UpdateWorldMatrices();
 
         return model;
     }
-} // namespace aeo::editor
+} // namespace aeo::scene
 
 // redundant code!!!! obj files suck and are losers among all object file
 // formats. i should not let these inside of my codebase ever again. legit just

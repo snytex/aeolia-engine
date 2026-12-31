@@ -7,6 +7,7 @@
  * prohibited.
  */
 
+#include <Gfx/Resources/GlobalLayouts.h>
 #include <Core/Data/Format.h>
 #include <Renderer/Renderer.h>
 #include <Utils/VulkanCheck.h>
@@ -313,6 +314,19 @@ namespace aeo::renderer {
         return true;
     }
 
+    // void Renderer::BindTexture(VkCommandBuffer cmd, VkPipelineLayout layout, uint32_t descriptorSetID) {
+    //     vkCmdBindDescriptorSets(
+    //         cmd,
+    //         VK_PIPELINE_BIND_POINT_GRAPHICS,
+    //         layout,
+    //         descriptorSetID,
+    //         1,
+    //         gfx::GlobalLayouts::material,
+    //         0,
+    //         nullptr
+    //     );
+    // }
+
     void Renderer::DrawGrid() {
         const Frame&    frame = impl_->frames[impl_->frameIndex];
         VkCommandBuffer cmd   = frame.commandBuffer;
@@ -356,7 +370,7 @@ namespace aeo::renderer {
         mesh.Draw(cmd);
     }
 
-    void Renderer::DrawModel(const scene::Model& model, const glm::mat4& transform) {
+    void Renderer::DrawModel(const scene::Model& model) {
         if (model.meshes.Empty()) {
             return;
         }
@@ -365,7 +379,7 @@ namespace aeo::renderer {
             if (!node.meshID.has_value())
                 continue;
 
-            DrawMesh(model.meshes[node.meshID.value()], transform * node.worldMatrix);
+            DrawMesh(model.meshes[node.meshID.value()], model.modelMatrix * node.worldMatrix);
         }
     }
 
@@ -377,6 +391,12 @@ namespace aeo::renderer {
         impl_->pipelines.Bind(cmd, p);
 
         vkCmdDraw(cmd, 3, 1, 0, 0);
+    }
+
+    void Renderer::RenderScene(const scene::Scene& scene) {
+        for (const auto& model : scene.Models()) {
+            DrawModel(model);
+        }
     }
 
     void Renderer::SetCameraBuffer() {

@@ -9,6 +9,7 @@
 
 #include <Engine.h>
 #include <Gfx/Core/Sync.h>
+#include <Editor/Panel.h>
 #include <Gfx/Resources/Texture.h>
 #include <Gfx/Core/Immediate.h>
 #include <Import/MeshLoader.h>
@@ -28,31 +29,35 @@ namespace aeo {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-        gfx::Texture t(ctx_, std::filesystem::path(AEOLIA_ASSET_DIR) / "textures/bean.jpg");
-
         services::DiscordPresence discord(1582895655427506319);
         discord.SetActivity("doing absolutely nothing", "placeholder text! im lazy");
 
-        editor::MeshLoader loader(ctx_);
-        scene::Model       carModel = loader.Load(std::filesystem::path(AEOLIA_ASSET_DIR) / "models/CarConcept.glb");
+        scene::MeshLoader loader(ctx_);
+        scene::Model      jerome = loader.Load(std::filesystem::path(AEOLIA_ASSET_DIR) / "models/bunny.glb");
+        jerome.Scale(glm::vec3(20.0f, 20.0f, 20.0f));
+        jerome.Translate(glm::vec3(0.0f, 0.5f, 0.0f));
 
-        logger::Get(logger::Channel::Engine).info("Ready in {:.0f}ms", clock_.Tick() * 1000.0f);
+        logger::Get(logger::Channel::Engine).info("Ready in {:.0f}ms\n", clock_.Tick() * 1000.0f);
 
-        glm::mat4 carMat(1.0f);
-        carMat = glm::translate(carMat, glm::vec3(0.0f, 10.0f, 0.0f));
+        scene::SceneID scene = scenes_.CreateScene("MainScene");
+        scenes_.SetActiveScene(scene);
+
+        scene::Scene& sceneInstance = scenes_.ActiveScene();
+        sceneInstance.Add(std::move(jerome));
 
         while (!window_.ShouldClose()) {
             float delta = clock_.Tick();
             input_.Update();
             window_.PollEvents();
             discord.Update();
+
             cameraController_.Update(window_.Handle(), input_, camera_, delta);
 
             if (renderer_.BeginFrame(camera_)) {
-                ImGui::ShowDemoWindow();
+                editor::ShowPanels();
 
                 renderer_.DrawGrid();
-                renderer_.DrawModel(carModel, glm::mat4(1.0f));
+                renderer_.RenderScene(sceneInstance);
                 renderer_.EndFrame();
             }
         }

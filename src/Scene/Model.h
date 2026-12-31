@@ -16,13 +16,46 @@
 #include <Math/GLM.h>
 #include <Scene/Node.h>
 #include <vector>
+#include <utility>
 
 namespace aeo::scene {
+    enum class ModelID : uint32_t {
+    };
+
     class Model {
     public:
         std::vector<scene::NodeID>                 rootNodes;
         std::vector<scene::Node>                   nodes;
         aeo::IndexedVector<gfx::MeshID, gfx::Mesh> meshes;
+        glm::mat4                                  modelMatrix;
+
+        Model() {}
+        Model(const Model&)            = delete;
+        Model& operator=(const Model&) = delete;
+
+        Model(Model&& o) noexcept :
+            rootNodes  (std::exchange(o.rootNodes, {})),
+            nodes      (std::exchange(o.nodes, {})),
+            meshes     (std::exchange(o.meshes, {})),
+            modelMatrix(std::exchange(o.modelMatrix, {})) {}
+
+        Model& operator=(Model&& o) noexcept {
+            if (this != &o) {
+                rootNodes   = std::exchange(o.rootNodes, {});
+                nodes       = std::exchange(o.nodes, {});
+                meshes      = std::exchange(o.meshes, {});
+                modelMatrix = std::exchange(o.modelMatrix, {});
+            }
+            return *this;
+        }
+
+        void Translate(const glm::vec3& translation, float delta = 1.0f) {
+            modelMatrix = glm::translate(modelMatrix, translation) * delta;
+        }
+        void Rotate(const glm::vec3& axis, float angle, const float delta = 1.0f) {
+            modelMatrix = glm::rotate(modelMatrix, glm::radians(angle) * delta, axis);
+        }
+        void Scale(const glm::vec3& scale) { modelMatrix = glm::scale(modelMatrix, scale); }
 
         void UpdateWorldMatrices() {
             for (const NodeID root : rootNodes) {

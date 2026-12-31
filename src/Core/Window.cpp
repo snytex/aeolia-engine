@@ -46,7 +46,7 @@ namespace aeo::core {
         glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
 
         if (!glfwInit()) {
-            throw(std::runtime_error("glfwInit() failed"));
+            throw std::runtime_error("glfwInit() failed");
         }
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     }
@@ -102,6 +102,6 @@ namespace aeo::core {
     }
 
     void Window::ToggleFullscreen() {
-        // TODO
+        // TODO: implement
     }
 } // namespace aeo::core

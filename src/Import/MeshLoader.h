@@ -14,7 +14,7 @@
 #include <Scene/Model.h>
 #include <filesystem>
 
-namespace aeo::editor {
+namespace aeo::scene {
     class MeshLoader {
     public:
         MeshLoader(gfx::VkContext& ctx);
@@ -31,4 +31,4 @@ namespace aeo::editor {
     private:
         gfx::VkContext* ctx_ = nullptr;
     };
-} // namespace aeo::editor
+} // namespace aeo::scene

@@ -13,8 +13,8 @@
 
 namespace aeo::gfx {
     struct GlobalLayouts {
-        VkDescriptorSetLayout frame    = VK_NULL_HANDLE; // set 0
-        VkDescriptorSetLayout material = VK_NULL_HANDLE; // set 1
+        VkDescriptorSetLayout frame; // set 0
+        VkDescriptorSetLayout material; // set 1
         VkPipelineLayout      pipeline = VK_NULL_HANDLE; // shared
 
         void Create(VkDevice device);

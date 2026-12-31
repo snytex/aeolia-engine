@@ -18,6 +18,10 @@ namespace aeo::gfx {
         explicit ImSubmitter(VkContext& ctx);
         ~ImSubmitter();
 
+        [[nodiscard]] VkCommandPool   CommandPool() const noexcept { return imPool_; }
+        [[nodiscard]] VkCommandBuffer CommandBuffer() const noexcept { return imCommandBuffer_; }
+        [[nodiscard]] VkFence         Fence() const noexcept { return imFence_; }
+
         ImSubmitter(const ImSubmitter&)                = delete;
         ImSubmitter& operator=(const ImSubmitter&)     = delete;
         ImSubmitter(ImSubmitter&&) noexcept            = delete;

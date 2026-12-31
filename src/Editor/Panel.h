@@ -12,5 +12,7 @@
 #include <Gfx/ImGui/ImGuiBackend.h>
 
 namespace aeo::editor {
-    class Panel {};
+    inline void ShowPanels() {
+        ImGui::ShowDemoWindow();
+    }
 } // namespace aeo::editor

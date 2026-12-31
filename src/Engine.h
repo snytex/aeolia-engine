@@ -15,6 +15,7 @@
 #include <Gfx/Core/VulkanContext.h>
 #include <Gfx/Pipeline/ShaderRegistry.h>
 #include <Renderer/Renderer.h>
+#include <Scene/SceneManager.h>
 #include <Scene/Camera.h>
 #include <Scene/CameraController.h>
 #include <volk.h>
@@ -53,5 +54,6 @@ namespace aeo {
         renderer::Renderer      renderer_;
         scene::Camera           camera_;
         scene::CameraController cameraController_;
+        scene::SceneManager     scenes_;
     };
 } // namespace aeo

@@ -33,5 +33,6 @@ layout(set = 0, binding = 0) uniform CameraBuffer {
 void main() {
     gl_Position = cam.proj * cam.view * pc.model * vec4(aPosition, 1.0);
 
-    vUv = aUv;
+    vUv     = aUv;
+    vNormal = aNormal;
 }

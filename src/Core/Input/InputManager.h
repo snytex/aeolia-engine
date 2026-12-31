@@ -36,7 +36,6 @@ namespace aeo::core {
         void Update();
 
     private:
-        ;
         [[nodiscard]] glm::dvec2 CursorPos() const;
 
         GLFWwindow* window_ = nullptr;

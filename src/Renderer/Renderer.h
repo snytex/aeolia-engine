@@ -21,6 +21,7 @@
 #include <Gfx/Resources/GlobalLayouts.h>
 #include <Renderer/GpuTypes.h>
 #include <Renderer/PipelineSetup.h>
+#include <Scene/Scene.h>
 #include <Scene/Model.h>
 #include <Scene/Camera.h>
 #include <volk.h>
@@ -64,13 +65,18 @@ namespace aeo::renderer {
         bool BeginFrame(scene::Camera& camera);
         bool EndFrame();
 
+        void BindTexture(VkCommandBuffer cmd, VkPipelineLayout layout, uint32_t descriptorSetID);
+
         // --- Drawing -----------------------
         void DrawGrid();
         void DrawTriangle(const glm::mat4& model);
         void DrawRectangle(const glm::mat4& model);
         void DrawMesh(const gfx::Mesh& mesh, const glm::mat4& model);
-        void DrawModel(const scene::Model& model, const glm::mat4& transform);
+        void DrawModel(const scene::Model& model);
         void DrawTest();
+
+        // --- Scene Rendering ---------------
+        void RenderScene(const scene::Scene& scene);
 
         void SetCameraBuffer();
 

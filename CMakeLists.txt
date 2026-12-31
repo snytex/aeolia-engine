@@ -147,7 +147,8 @@ target_link_libraries(aeolia PRIVATE
   snui::glfw
   snui::vulkan)
 
-target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type)
+target_compile_options(aeolia PRIVATE -Wall -Wextra -Werror=return-type -fsanitize=address,undefined -fno-omit-frame-pointer)
+target_link_options(aeolia PRIVATE -fsanitize=address,undefined)
 
 # --- shaders ----------------------------------------------------------------
 include(cmake/CompileShaders.cmake)
