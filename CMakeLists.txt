@@ -144,6 +144,9 @@ endif()
 target_include_directories(aeolia PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
+target_include_directories(aeolia SYSTEM PRIVATE
+  "${fastgltf_BINARY_DIR}/simdjson")
+
 target_link_libraries(aeolia PRIVATE
   fastgltf
   inplace_vector
