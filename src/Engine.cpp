@@ -46,7 +46,10 @@ namespace aeo {
             float delta = clock_.Tick();
             input_.Update();
             window_.PollEvents();
+
+            #ifdef AEOLIA_DISCORD
             discord.Update();
+            #endif
 
             cameraController_.Update(window_.Handle(), input_, camera_, delta);
 
