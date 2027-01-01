@@ -18,11 +18,11 @@
 #include <fastgltf/glm_element_traits.hpp>
 
 namespace aeo::import {
-    ModelLoader::ModelLoader(gfx::VkContext& ctx) : ctx_(&ctx) {}
+    ModelLoader::ModelLoader() {}
     ModelLoader::~ModelLoader() {}
 
     // TODO: Clean this up and seperate it into subfunctions!!!!!!!!!!!!
-    scene::Model ModelLoader::Load(const std::filesystem::path& file) {
+    scene::ModelDesc ModelLoader::Load(const std::filesystem::path& file) {
         auto buffer = fastgltf::GltfDataBuffer::FromPath(file);
 
         if (buffer.error() != fastgltf::Error::None) {
@@ -30,6 +30,7 @@ namespace aeo::import {
                 .error("ModelLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(buffer.error()));
         }
 
+        // Hook up the gltf parser and extensions
         constexpr auto supportedExtensions = fastgltf::Extensions::KHR_mesh_quantization
             | fastgltf::Extensions::KHR_texture_transform | fastgltf::Extensions::KHR_materials_unlit
             | fastgltf::Extensions::KHR_meshopt_compression | fastgltf::Extensions::EXT_texture_webp;
@@ -43,7 +44,9 @@ namespace aeo::import {
                 .error("ModelLoader::LoadGlb() failed; '{}'", fastgltf::getErrorMessage(asset.error()));
         }
 
-        scene::Model model;
+        scene::ModelDesc model;
+
+        // MESH PASSES
 
         for (size_t i = 0; i < asset->meshes.size(); ++i) {
             std::vector<gfx::Vertex> vertices;
@@ -117,8 +120,10 @@ namespace aeo::import {
                     });
                 }
             }
-            model.meshes.PushBack(gfx::Mesh(*ctx_, {vertices, indices}));
+            model.meshes.emplace_back(gfx::MeshDesc(vertices, indices));
         }
+
+        // traverse each scene node
 
         for (const auto& node : asset->nodes) {
             scene::Node n;
@@ -146,8 +151,6 @@ namespace aeo::import {
             for (const auto root : asset->scenes[sceneIndex].nodeIndices)
                 model.rootNodes.push_back(static_cast<scene::NodeID>(root));
         }
-
-        model.UpdateWorldMatrices();
 
         return model;
     }

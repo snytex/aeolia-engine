@@ -26,15 +26,12 @@ namespace aeo {
         window_.SetInputManager(&input_);
         glfwSetInputMode(window_.Handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-        #ifdef AEOLIA_DISCORD
+#ifdef AEOLIA_DISCORD
         services::DiscordPresence discord(AEOLIA_DISCORD_APP_ID);
         discord.SetActivity("doing absolutely nothing", "placeholder text! im lazy");
-        #endif
+#endif
 
-        // example for object loading (just here temporarily)
-        // import::ModelLoader loader(ctx_);
-        // scene::Model        myModel = loader.Load(std::filesystem::path(AEOLIA_ASSET_DIR) /
-        // "models/<modelfilename>");
+        // example for object loading
 
         scene::SceneID scene = scenes_.CreateScene("MainScene");
         scenes_.SetActiveScene(scene);
@@ -47,21 +44,15 @@ namespace aeo {
             input_.Update();
             window_.PollEvents();
 
-            #ifdef AEOLIA_DISCORD
+#ifdef AEOLIA_DISCORD
             discord.Update();
-            #endif
+#endif
 
             cameraController_.Update(window_.Handle(), input_, camera_, delta);
 
             if (renderer_.BeginFrame(camera_)) {
                 editor::ShowPanels();
 
-                // draw the loaded model
-                // renderer_.DrawModel(myModel);
-
-                // hehe funny magic numbers in my code 🥶🥶🥶🥶🥶🥶🥶🥶🥶🥶
-                // ( Shoutout to Pirate Software )
-                // (no this is getting removed soon, im just ina rush)
                 renderer_.RenderScene(sceneInstance);
 
                 renderer_.DrawFullscreen((gfx::PipelineID)2);

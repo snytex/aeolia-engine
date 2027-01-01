@@ -9,18 +9,19 @@
 using namespace simdjson;
 
 namespace aeo::scene {
+    using SceneData = std::expected<std::vector<Model>, simdjson::error_code>;
+
     class Parser {
     public:
-        Parser(gfx::VkContext& ctx);
+        Parser();
 
-        Parser(const Parser&)                = delete;
-        Parser& operator=(const Parser&)     = delete;
-        Parser(Parser&&) noexcept            = delete;
-        Parser& operator=(Parser&&) noexcept = delete;
+        Parser(const Parser&)            = delete;
+        Parser& operator=(const Parser&) = delete;
+        Parser(Parser&&) noexcept;
+        Parser& operator=(Parser&&) noexcept;
 
-        std::expected<std::vector<Model>, simdjson::error_code> Load(const std::filesystem::path& file);
+        SceneData Load(const std::filesystem::path& file);
 
     private:
-        gfx::VkContext* ctx_ = nullptr;
     };
 } // namespace aeo::scene

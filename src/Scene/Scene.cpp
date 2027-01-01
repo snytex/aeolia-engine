@@ -11,7 +11,7 @@ namespace aeo::scene {
     Scene::Scene() {}
 
     ModelID Scene::Add(Model model, const math::Transform& transform) {
-        model.transform += transform;
+        model.desc.transform += transform;
         models_.PushBack(std::move(model));
 
         return static_cast<ModelID>(models_.Size() - 1);

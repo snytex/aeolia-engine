@@ -13,7 +13,13 @@
 #include <stdexcept>
 
 namespace aeo::scene {
-    Parser::Parser(gfx::VkContext& ctx) : ctx_(&ctx) {}
+    Parser::Parser() {}
+
+    Parser::Parser(Parser&&) noexcept {}
+
+    Parser& Parser::operator=(Parser&&) noexcept {
+        return *this;
+    }
 
     glm::vec3 ReadVec3(simdjson::ondemand::array array) {
         glm::vec3 result;
@@ -32,7 +38,7 @@ namespace aeo::scene {
         return result;
     }
 
-    std::expected<std::vector<Model>, simdjson::error_code> Parser::Load(const std::filesystem::path& file) {
+    SceneData Parser::Load(const std::filesystem::path& file) {
         if (!file::Exists(file))
             logger::Get(logger::Channel::SceneManager)
                 .error("scene::Parser::Load() failed; file does not exist: '{}'", file.c_str());
@@ -41,8 +47,7 @@ namespace aeo::scene {
         padded_string    json = padded_string::load(file.c_str());
         auto             doc  = parser.iterate(json);
 
-        import::ModelLoader loader(*ctx_);
-        std::vector<Model>  models;
+        std::vector<Model> models;
 
         for (auto modelEntry : doc["model"].get_array()) {
             std::string_view path = modelEntry["path"].get_string();
@@ -56,12 +61,6 @@ namespace aeo::scene {
             glm::vec3 position = ReadVec3(modelEntry["position"].get_array());
             glm::vec3 rotation = ReadVec3(modelEntry["rotation"].get_array());
             glm::vec3 scale    = ReadVec3(modelEntry["scale"].get_array());
-
-            Model model = loader.Load(path);
-            model.Translate(position);
-            model.Rotate(rotation);
-            model.Scale(scale);
-            models.push_back(loader.Load(path));
         }
         return models;
     }

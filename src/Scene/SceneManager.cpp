@@ -5,14 +5,40 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Core/Logger.h>
+#include <File/File.h>
 #include <Scene/SceneManager.h>
 #include <Scene/Scene.h>
+#include <fstream>
+#include <stdexcept>
+#include <string>
+#include <format>
 
 namespace aeo::scene {
     SceneManager::SceneManager() {}
 
+    void SceneManager::InitScenes() {}
+
     SceneID SceneManager::CreateScene(std::string_view name) {
+        std::string           fileLocation = std::format("/scenes/{}.aeoscene", name);
+        std::filesystem::path filePath(AEOLIA_ASSET_DIR + fileLocation);
+        if (file::Exists(filePath)) {
+            logger::Get(logger::Channel::SceneManager)
+                .error("scene::SceneManager::CreateScene() failed; a scene with the name '{}' already exists", name);
+
+            return {};
+        }
+
+        std::ofstream file(filePath, std::ios::binary);
+        if (!file) {
+            throw std::runtime_error("scene::SceneManager::CreateScene() failed; file stream could not be established");
+        }
+
+        std::string base = std::format(R"({{"aeo_version": {}, "name": "{}"}})", AEOLIA_SCENE_VERSION, name);
+        file.write(base.c_str(), base.size());
+        file.close();
+
         scenes_.PushBack({});
 
         SceneID scene        = static_cast<SceneID>(scenes_.Size() - 1);

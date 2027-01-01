@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(AEOLIA_SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
 set(AEOLIA_ASSET_OUTPUT_DIR "${CMAKE_BINARY_DIR}/assets")
+set(AEOLIA_SCENE_VERSION 1)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # --- dependencies -----------------------------------------------------------
@@ -125,6 +126,7 @@ add_executable(aeolia ${AEOLIA_SOURCES})
 target_compile_definitions(aeolia PRIVATE
     AEOLIA_ASSET_DIR="${AEOLIA_ASSET_OUTPUT_DIR}"
     AEOLIA_SHADER_DIR="${AEOLIA_SHADER_OUTPUT_DIR}"
+    AEOLIA_SCENE_VERSION=1
     GLM_FORCE_DEPTH_ZERO_TO_ONE VK_NO_PROTOTYPES)
 
 # --- assets ----------------------------------------------------------------

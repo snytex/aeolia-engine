@@ -353,11 +353,11 @@ namespace aeo::gfx::renderer {
             return;
         }
 
-        for (const auto& node : model.nodes) {
+        for (const auto& node : model.desc.nodes) {
             if (!node.meshID.has_value())
                 continue;
 
-            DrawMesh(model.meshes[node.meshID.value()], model.transform.Matrix() * node.worldMatrix);
+            DrawMesh(model.meshes[node.meshID.value()], model.desc.transform.Matrix() * node.worldMatrix);
         }
     }
 

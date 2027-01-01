@@ -15,7 +15,7 @@
 namespace aeo::import {
     class ModelLoader {
     public:
-        ModelLoader(gfx::VkContext& ctx);
+        ModelLoader();
         ~ModelLoader();
 
         ModelLoader(const ModelLoader&)                = delete;
@@ -23,10 +23,7 @@ namespace aeo::import {
         ModelLoader(ModelLoader&&) noexcept            = delete;
         ModelLoader& operator=(ModelLoader&&) noexcept = delete;
 
-        [[nodiscard]] gfx::MeshDesc LoadObj(const std::filesystem::path& file);
-        [[nodiscard]] scene::Model  Load(const std::filesystem::path& file);
-
-    private:
-        gfx::VkContext* ctx_ = nullptr;
+        [[nodiscard]] gfx::MeshDesc    LoadObj(const std::filesystem::path& file);
+        [[nodiscard]] scene::ModelDesc Load(const std::filesystem::path& file);
     };
 } // namespace aeo::import

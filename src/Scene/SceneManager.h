@@ -8,6 +8,7 @@
 #pragma once
 
 #include <Gfx/Backend/Vulkan/Context.h>
+#include <Scene/Core/Parser.h>
 #include <Scene/Scene.h>
 #include <Scene/Camera.h>
 
@@ -25,6 +26,7 @@ namespace aeo::scene {
         [[nodiscard]] Scene&       ActiveScene() noexcept { return scenes_[activeScene_]; }
         [[nodiscard]] CameraID     ActiveCamera() const noexcept { return activeCamera_; }
 
+        void                  InitScenes();
         [[nodiscard]] SceneID CreateScene(std::string_view name);
         void                  SetActiveScene(SceneID scene);
 
@@ -34,6 +36,7 @@ namespace aeo::scene {
 
         VkDevice                           device_;
         aeo::IndexedVector<SceneID, Scene> scenes_;
+        Parser                             parser_;
         SceneID                            activeScene_  = static_cast<SceneID>(0);
         CameraID                           activeCamera_ = static_cast<CameraID>(0);
     };

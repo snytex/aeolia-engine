@@ -9,6 +9,7 @@
 
 #include <Core/Logger.h>
 #include <Core/Data/IndexedVector.h>
+#include <Gfx/Backend/Vulkan/Context.h>
 #include <Gfx/Resources/Mesh.h>
 #include <Math/Transform.h>
 #include <Math/GLM.h>
@@ -20,53 +21,46 @@ namespace aeo::scene {
     enum class ModelID : uint32_t {
     };
 
+    struct ModelDesc {
+        std::vector<scene::NodeID> rootNodes;
+        std::vector<scene::Node>   nodes;
+        std::vector<gfx::MeshDesc> meshes;
+        math::Transform            transform;
+
+        ModelDesc() = default;
+
+        ModelDesc(const ModelDesc& o)            = default;
+        ModelDesc& operator=(const ModelDesc& o) = default;
+        ModelDesc(ModelDesc&& o) noexcept;
+        ModelDesc& operator=(ModelDesc&& o) noexcept;
+    };
+
     class Model {
     public:
-        std::vector<scene::NodeID>                 rootNodes;
-        std::vector<scene::Node>                   nodes;
-        aeo::IndexedVector<gfx::MeshID, gfx::Mesh> meshes;
-        math::Transform                            transform;
+        Model(ModelDesc& desc);
+        Model(const Model&)            = default;
+        Model& operator=(const Model&) = default;
 
-        Model() {}
-        Model(const Model&)            = delete;
-        Model& operator=(const Model&) = delete;
-
-        Model(Model&& o) noexcept :
-            rootNodes(std::exchange(o.rootNodes, {})),
-            nodes    (std::exchange(o.nodes, {})),
-            meshes   (std::exchange(o.meshes, {})),
-            transform(std::exchange(o.transform, {})) {}
-
-        Model& operator=(Model&& o) noexcept {
-            if (this != &o) {
-                rootNodes = std::exchange(o.rootNodes, {});
-                nodes     = std::exchange(o.nodes, {});
-                meshes    = std::exchange(o.meshes, {});
-                transform = std::exchange(o.transform, {});
-            }
-            return *this;
+        void Translate(const glm::vec3& translation) {
+            desc.transform.translation = translation + desc.transform.translation;
         }
 
-        void Translate(const glm::vec3& translation) { transform.translation = translation + transform.translation; }
         void Rotate(const glm::vec3& axis, float angle) {
-            transform.rotation = glm::angleAxis(angle, axis) * transform.rotation;
+            desc.transform.rotation = glm::angleAxis(angle, axis) * desc.transform.rotation;
         }
-        void Rotate(const glm::quat rotation) { transform.rotation = rotation * transform.rotation; }
-        void Scale(const glm::vec3& scale) { transform.scale = scale * transform.scale; }
 
-        void UpdateWorldMatrices() {
-            for (const NodeID root : rootNodes) {
-                UpdateNode(root, glm::mat4(1.0f));
-            }
-        }
+        void Rotate(const glm::quat rotation) { desc.transform.rotation = rotation * desc.transform.rotation; }
+
+        void Scale(const glm::vec3& scale) { desc.transform.scale = scale * desc.transform.scale; }
+
+        void UpdateWorldMatrices();
+
+        aeo::IndexedVector<gfx::MeshID, gfx::Mesh> meshes;
+        ModelDesc                                  desc;
 
     private:
-        void UpdateNode(NodeID node, glm::mat4 parentWorld) {
-            Node& n       = nodes[(uint32_t)node];
-            n.worldMatrix = parentWorld * n.localMatrix;
-
-            for (const NodeID child : n.childNodes)
-                UpdateNode(child, n.worldMatrix);
-        }
+        void UpdateNode(NodeID node, glm::mat4 parentWorld);
     };
+
+    Model CreateModel(ModelDesc& desc);
 } // namespace aeo::scene

@@ -42,6 +42,6 @@ tests
 
 third_party/discord_social_sdk/
 
-src/Scene/*.scene
+src/Scene/*.aeoscene
 imgui.ini
 
